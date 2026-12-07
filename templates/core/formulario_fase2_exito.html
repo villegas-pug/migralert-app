@@ -1,0 +1,363 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Formulario Fase 2 - Registro Exitoso{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Estilos del header igual al de vista_administrador */
+    .header {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        height: 60px !important;
+        background: linear-gradient(135deg, #0079c1, #005a8b) !important;
+        color: #ffffff !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        padding: 0 20px !important;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1) !important;
+        z-index: 1000 !important;
+    }
+    
+    .header .d-flex {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    
+    .header .d-flex.align-items-center {
+        gap: 15px;
+    }
+    
+    /* Logo en el header */
+    .header .header-logo {
+        width: 135px;
+        height: auto;
+        filter: brightness(0) invert(1);
+        transition: filter 0.3s ease;
+    }
+    
+    .header .header-logo:hover {
+        filter: brightness(0) invert(1) drop-shadow(0 0 8px rgba(255, 255, 255, 0.3));
+    }
+    
+    .header h1,
+    .header .h4 {
+        margin: 0 !important;
+        font-size: 20px !important;
+        font-weight: 600 !important;
+        color: #ffffff !important;
+    }
+    
+    .header .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .header .user-dropdown {
+        position: relative;
+    }
+    
+    .header .user-avatar-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: transparent;
+        border: none;
+        color: #ffffff;
+        cursor: pointer;
+        padding: 5px 10px;
+        border-radius: 4px;
+        transition: background 0.3s ease;
+    }
+    
+    .header .user-avatar-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+    
+    .header .user-avatar {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+    
+    .header .user-name {
+        font-size: 14px;
+        font-weight: 500;
+        color: #ffffff;
+    }
+    
+    .header .dropdown-menu {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        background: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        min-width: 200px;
+        padding: 8px 0;
+        z-index: 10000 !important;
+    }
+    
+    .header .dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 16px;
+        color: #1e1e1e;
+        text-decoration: none;
+        font-size: 14px;
+        transition: background 0.3s ease;
+    }
+    
+    .header .dropdown-item:hover {
+        background: #f8f9fa;
+        color: #0079c1;
+    }
+    
+    .header .dropdown-divider {
+        height: 1px;
+        background: #e0e0e0;
+        margin: 8px 0;
+    }
+    
+    /* Botón Vista Administrador en el header */
+    .header .btn-vista-admin {
+        background: rgba(255, 255, 255, 0.1);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 6px 16px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        margin-right: 15px;
+    }
+    
+    .header .btn-vista-admin:hover {
+        background: rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.5);
+    }
+    
+    /* Contenedor principal */
+    .main-content {
+        margin-top: 60px;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        min-height: calc(100vh - 60px);
+        padding: 40px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .success-container {
+        max-width: 600px;
+        width: 100%;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        padding: 40px;
+        text-align: center;
+    }
+    
+    .success-icon {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #10b981, #059669);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        color: white;
+        font-size: 40px;
+    }
+    
+    .success-title {
+        font-size: 28px;
+        font-weight: 700;
+        color: #1e3a5f;
+        margin-bottom: 15px;
+    }
+    
+    .success-message {
+        font-size: 16px;
+        color: #64748b;
+        margin-bottom: 30px;
+        line-height: 1.6;
+    }
+    
+    .formulario-info {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 30px;
+        text-align: left;
+    }
+    
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .info-row:last-child {
+        border-bottom: none;
+    }
+    
+    .info-label {
+        font-weight: 600;
+        color: #475569;
+    }
+    
+    .info-value {
+        color: #1e3a5f;
+    }
+    
+    .btn-group {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #0079c1 0%, #005a8b 100%);
+        border: none;
+        border-radius: 8px;
+        padding: 12px 32px;
+        font-weight: 600;
+        color: white;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 121, 193, 0.3);
+        color: white;
+    }
+    
+    .btn-secondary {
+        background: #6c757d;
+        border: none;
+        border-radius: 8px;
+        padding: 12px 32px;
+        font-weight: 600;
+        color: white;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-secondary:hover {
+        background: #5a6268;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block page_title %}Formulario Fase 2 - Registro Exitoso{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="success-container">
+        <div class="success-icon">
+            <i class="fas fa-check"></i>
+        </div>
+        <h2 class="success-title">¡Registro Completado Exitosamente!</h2>
+        <p class="success-message">
+            El Formulario Fase 2 ha sido registrado correctamente en el sistema.
+            La información ha sido guardada y está disponible para consulta.
+        </p>
+        
+        <div class="formulario-info">
+            <div class="info-row">
+                <span class="info-label">Puesto de Control:</span>
+                <span class="info-value">{{ formulario.nombre_puesto }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Código:</span>
+                <span class="info-value">{{ formulario.codigo_puesto }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Tipo:</span>
+                <span class="info-value">
+                    {% if formulario.tipo_establecimiento == 'PCM' %}
+                        Puesto de Control Migratorio (PCM)
+                    {% elif formulario.tipo_establecimiento == 'JZ' %}
+                        Jefatura Zonal (JZ)
+                    {% else %}
+                        {{ formulario.tipo_establecimiento }}
+                    {% endif %}
+                </span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Fecha de Anomalía:</span>
+                <span class="info-value">{{ formulario.fecha_anomalia|date:"d/m/Y" }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Fecha de Registro:</span>
+                <span class="info-value">{{ formulario.fecha_creacion|date:"d/m/Y H:i" }}</span>
+            </div>
+        </div>
+        
+        <div class="btn-group">
+            <a href="{% url 'core:formulario_fase2_puesto' codigo_puesto=formulario.codigo_puesto %}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Nuevo Formulario
+            </a>
+            <a href="{% url 'core:dashboard_principal' %}" class="btn btn-secondary">
+                <i class="fas fa-home me-2"></i>Volver al Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Agregar logo al header (igual que en formulario_fase2 y vista_administrador)
+    document.addEventListener('DOMContentLoaded', function() {
+        const header = document.querySelector('.header');
+        if (header) {
+            const headerLeft = header.querySelector('.d-flex.align-items-center');
+            if (headerLeft) {
+                // Agregar logo antes del título si no existe
+                if (!headerLeft.querySelector('.header-logo')) {
+                    const logo = document.createElement('img');
+                    logo.src = 'https://agenciavirtual.migraciones.gob.pe/agencia-virtual/assets/img/migraciones-logo-small.png';
+                    logo.alt = 'Migraciones';
+                    logo.className = 'header-logo';
+                    logo.style.cssText = 'width: 135px; height: auto; filter: brightness(0) invert(1); margin-right: 15px;';
+                    headerLeft.insertBefore(logo, headerLeft.firstChild);
+                }
+                
+                // Agregar botón Vista Administrador en el header-actions si no existe y el usuario está autenticado
+                const headerActions = header.querySelector('.header-actions');
+                if (headerActions && !headerActions.querySelector('.btn-vista-admin')) {
+                    {% if user.is_authenticated %}
+                    const btnVistaAdmin = document.createElement('a');
+                    btnVistaAdmin.href = '{% url "core:seguimiento_anomalias" %}';
+                    btnVistaAdmin.className = 'btn-vista-admin';
+                    btnVistaAdmin.innerHTML = '<i class="fas fa-clipboard-list me-2"></i>Seguimiento de Anomalías';
+                    headerActions.insertBefore(btnVistaAdmin, headerActions.firstChild);
+                    {% endif %}
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
+

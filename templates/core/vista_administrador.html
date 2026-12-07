@@ -1,0 +1,612 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Seguimiento de Anomalías{% endblock %}
+
+{% block page_title %}Seguimiento de Anomalías{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Estilos del header igual al del mapa */
+    .header {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        height: 60px !important;
+        background: linear-gradient(135deg, #0079c1, #005a8b) !important;
+        color: #ffffff !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        padding: 0 20px !important;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1) !important;
+        z-index: 1000 !important;
+    }
+    
+    .header .d-flex {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    
+    .header .d-flex.align-items-center {
+        gap: 15px;
+    }
+    
+    /* Logo en el header */
+    .header .header-logo {
+        width: 135px;
+        height: auto;
+        filter: brightness(0) invert(1);
+        transition: filter 0.3s ease;
+    }
+    
+    .header .header-logo:hover {
+        filter: brightness(0) invert(1) drop-shadow(0 0 8px rgba(255, 255, 255, 0.3));
+    }
+    
+    .header h1,
+    .header .h4 {
+        margin: 0 !important;
+        font-size: 20px !important;
+        font-weight: 600 !important;
+        color: #ffffff !important;
+    }
+    
+    .header .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .header .user-dropdown {
+        position: relative;
+    }
+    
+    .header .user-avatar-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: transparent;
+        border: none;
+        color: #ffffff;
+        cursor: pointer;
+        padding: 5px 10px;
+        border-radius: 4px;
+        transition: background 0.3s ease;
+    }
+    
+    .header .user-avatar-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+    
+    .header .user-avatar {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+    
+    .header .user-name {
+        font-size: 14px;
+        font-weight: 500;
+        color: #ffffff;
+    }
+    
+    .header .dropdown-menu {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        background: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        min-width: 200px;
+        padding: 8px 0;
+        z-index: 10000 !important;
+    }
+    
+    .header .dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 16px;
+        color: #1e1e1e;
+        text-decoration: none;
+        font-size: 14px;
+        transition: background 0.3s ease;
+    }
+    
+    .header .dropdown-item:hover {
+        background: #f8f9fa;
+        color: #0079c1;
+    }
+    
+    .header .dropdown-divider {
+        height: 1px;
+        background: #e0e0e0;
+        margin: 8px 0;
+    }
+    
+    /* Botón Vista Administrador en el header */
+    .header .btn-vista-admin {
+        background: rgba(255, 255, 255, 0.1);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 6px 16px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        margin-right: 15px;
+    }
+    
+    .header .btn-vista-admin:hover {
+        background: rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.5);
+    }
+    
+    /* Ocultar sidebar y bottom panel */
+    .sidebar {
+        display: none !important;
+    }
+    
+    .bottom-panel {
+        display: none !important;
+    }
+    
+    /* Contenedor de administrador */
+    .admin-container {
+        padding: 20px;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        min-height: calc(100vh - 60px);
+        margin-top: 60px;
+    }
+    
+    .stats-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+    
+    .stat-card h3 {
+        font-size: 2rem;
+        margin: 0;
+        color: #0079c1;
+    }
+    
+    .stat-card p {
+        margin: 10px 0 0 0;
+        color: #6c757d;
+        font-weight: 500;
+    }
+    
+    .filters-card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+    
+    .filters-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+    
+    .table-card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        overflow-x: auto;
+    }
+    
+    .table-responsive {
+        overflow-x: auto;
+    }
+    
+    .table thead {
+        background: linear-gradient(135deg, #0079c1 0%, #005a8b 100%);
+        color: white;
+    }
+    
+    .table thead th {
+        border: none;
+        padding: 15px;
+        font-weight: 600;
+    }
+    
+    .table tbody tr {
+        transition: background 0.2s;
+    }
+    
+    .table tbody tr:hover {
+        background: #f8f9fa;
+    }
+    
+    .badge-pcm {
+        background: #2196f3;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+    }
+    
+    .badge-jz {
+        background: #4caf50;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+    }
+    
+    .btn-filter {
+        background: linear-gradient(135deg, #0079c1 0%, #005a8b 100%);
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    
+    .btn-filter:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 121, 193, 0.3);
+    }
+    
+    .btn-clear {
+        background: #6c757d;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+    }
+    
+    .pagination {
+        margin-top: 20px;
+    }
+    
+    .pagination .page-link {
+        color: #0079c1;
+    }
+    
+    .pagination .page-item.active .page-link {
+        background: linear-gradient(135deg, #0079c1 0%, #005a8b 100%);
+        border-color: #0079c1;
+    }
+    
+    /* Ocultar completamente el mapa y todos sus elementos */
+    body {
+        overflow: auto !important;
+    }
+    
+    #viewDiv {
+        display: none !important;
+        visibility: hidden !important;
+        height: 0 !important;
+        width: 0 !important;
+        position: absolute !important;
+        left: -9999px !important;
+        top: -9999px !important;
+    }
+    
+    
+    .bottom-panel {
+        display: none !important;
+        visibility: hidden !important;
+    }
+    
+    /* Contenedor de administrador que ocupa toda la pantalla */
+    .admin-container {
+        padding: 20px;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        min-height: calc(100vh - 60px);
+        margin-top: 60px;
+        position: fixed !important;
+        top: 60px !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        overflow-y: auto !important;
+        z-index: 100 !important;
+        width: 100% !important;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Agregar logo y botón Vista Administrador al header
+    document.addEventListener('DOMContentLoaded', function() {
+        const header = document.querySelector('.header');
+        if (header) {
+            const headerLeft = header.querySelector('.d-flex.align-items-center');
+            if (headerLeft) {
+                // Agregar logo antes del título si no existe
+                if (!headerLeft.querySelector('.header-logo')) {
+                    const logo = document.createElement('img');
+                    logo.src = 'https://agenciavirtual.migraciones.gob.pe/agencia-virtual/assets/img/migraciones-logo-small.png';
+                    logo.alt = 'Migraciones';
+                    logo.className = 'header-logo';
+                    logo.style.cssText = 'width: 135px; height: auto; filter: brightness(0) invert(1); margin-right: 15px;';
+                    headerLeft.insertBefore(logo, headerLeft.firstChild);
+                }
+                
+                // Agregar enlaces al dropdown del usuario si no existen
+                const userDropdown = header.querySelector('.user-dropdown');
+                if (userDropdown) {
+                    const dropdownMenu = userDropdown.querySelector('.dropdown-menu');
+                    if (dropdownMenu) {
+                        // Verificar si ya existen los enlaces
+                            if (!dropdownMenu.querySelector('a[href*="reporte-anomalias"]')) {
+                            const seguimientoLink = document.createElement('a');
+                            seguimientoLink.href = '{% url "core:reporte_anomalias" %}';
+                            seguimientoLink.className = 'dropdown-item';
+                            seguimientoLink.innerHTML = '<i class="fas fa-chart-line"></i> Reporte de Anomalías';
+                            dropdownMenu.insertBefore(seguimientoLink, dropdownMenu.firstChild);
+                        }
+                        if (!dropdownMenu.querySelector('a[href*="seguimiento-anomalias"]')) {
+                            const adminLink = document.createElement('a');
+                            adminLink.href = '{% url "core:seguimiento_anomalias" %}';
+                            adminLink.className = 'dropdown-item';
+                            adminLink.innerHTML = '<i class="fas fa-clipboard-list"></i> Seguimiento de Anomalías';
+                            const seguimientoLink = dropdownMenu.querySelector('a[href*="reporte-anomalias"]');
+                            if (seguimientoLink) {
+                                seguimientoLink.insertAdjacentElement('afterend', adminLink);
+                            } else {
+                                dropdownMenu.insertBefore(adminLink, dropdownMenu.firstChild);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0">
+                <i class="fas fa-clipboard-list me-2"></i>Seguimiento de Anomalías
+            </h2>
+            <a href="{% url 'core:dashboard_principal' %}" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-left me-2"></i>Volver al Dashboard
+            </a>
+        </div>
+        
+        <!-- Estadísticas -->
+        <div class="stats-cards">
+            <div class="stat-card">
+                <h3>{{ total_seguimientos }}</h3>
+                <p>Total Series</p>
+            </div>
+            <div class="stat-card">
+                <h3>{{ total_medio }}</h3>
+                <p>Riesgo Medio</p>
+            </div>
+            <div class="stat-card">
+                <h3>{{ total_alto }}</h3>
+                <p>Riesgo Alto</p>
+            </div>
+            <div class="stat-card">
+                <h3>{{ total_con_comentarios }}</h3>
+                <p>Con Formulario</p>
+            </div>
+            <div class="stat-card">
+                <h3>{{ total_filtrados }}</h3>
+                <p>Resultados Filtrados</p>
+            </div>
+        </div>
+        
+        <!-- Filtros -->
+        <div class="filters-card">
+            <h4 class="mb-3">
+                <i class="fas fa-filter me-2"></i>Filtros
+            </h4>
+            <form method="get" action="{% url 'core:seguimiento_anomalias' %}">
+                <div class="filters-row">
+                    <div>
+                        <label class="form-label">Dependencia</label>
+                        <select name="dependencia" class="form-select">
+                            <option value="">Todas las dependencias</option>
+                            {% for dep in dependencias %}
+                            <option value="{{ dep.codigo }}" {% if filtro_dependencia == dep.codigo %}selected{% endif %}>
+                                {{ dep.nombre }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Tipo de Flujo</label>
+                        <select name="tipo_flujo" class="form-select">
+                            <option value="">Todos</option>
+                            <option value="E" {% if filtro_tipo_flujo == 'E' %}selected{% endif %}>Entradas</option>
+                            <option value="S" {% if filtro_tipo_flujo == 'S' %}selected{% endif %}>Salidas</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Riesgo</label>
+                        <select name="riesgo" class="form-select">
+                            <option value="">Todos</option>
+                            <option value="Bajo" {% if filtro_riesgo == 'Bajo' %}selected{% endif %}>Bajo</option>
+                            <option value="Medio" {% if filtro_riesgo == 'Medio' %}selected{% endif %}>Medio</option>
+                            <option value="Alto" {% if filtro_riesgo == 'Alto' %}selected{% endif %}>Alto</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Formulario</label>
+                        <select name="con_comentarios" class="form-select">
+                            <option value="">Todos</option>
+                            <option value="si" {% if filtro_con_comentarios == 'si' %}selected{% endif %}>Con Formulario</option>
+                            <option value="no" {% if filtro_con_comentarios == 'no' %}selected{% endif %}>Sin Formulario</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Puesto (Nombre o Código)</label>
+                        <input type="text" name="puesto" class="form-control" value="{{ filtro_puesto }}" placeholder="Buscar puesto...">
+                    </div>
+                    <div>
+                        <label class="form-label">Fecha Desde</label>
+                        <input type="date" name="fecha_desde" class="form-control" value="{{ filtro_fecha_desde }}">
+                    </div>
+                    <div>
+                        <label class="form-label">Fecha Hasta</label>
+                        <input type="date" name="fecha_hasta" class="form-control" value="{{ filtro_fecha_hasta }}">
+                    </div>
+                </div>
+                <div class="d-flex gap-2 mt-3">
+                    <button type="submit" class="btn btn-filter">
+                        <i class="fas fa-search me-2"></i>Aplicar Filtros
+                    </button>
+                    <a href="{% url 'core:seguimiento_anomalias' %}" class="btn btn-clear">
+                        <i class="fas fa-eraser me-2"></i>Limpiar
+                    </a>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Tabla de Seguimientos de Anomalías -->
+        <div class="table-card">
+            <h4 class="mb-3">
+                <i class="fas fa-list me-2"></i>Series Enviadas en Correos
+            </h4>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Fecha Envío</th>
+                            <th>Dependencia</th>
+                            <th>Serie</th>
+                            <th>Tipo</th>
+                            <th>Nacionalidad</th>
+                            <th>Etareo</th>
+                            <th>Sexo</th>
+                            <th>Riesgo</th>
+                            <th>Formulario</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for seguimiento in seguimientos %}
+                        <tr>
+                            <td>{{ seguimiento.fecha_envio_correo|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                <strong>{{ seguimiento.nombre_dependencia }}</strong><br>
+                                <small class="text-muted">{{ seguimiento.s_id_dependencia }}</small>
+                            </td>
+                            <td><code>{{ seguimiento.get_llave_serie }}</code></td>
+                            <td>
+                                {% if seguimiento.tipo_flujo == 'E' %}
+                                <span class="badge bg-primary">Entradas</span>
+                                {% else %}
+                                <span class="badge bg-info">Salidas</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ seguimiento.nacionalidad }}</td>
+                            <td>{{ seguimiento.etareo }}</td>
+                            <td>{{ seguimiento.get_sexo_display }}</td>
+                            <td>
+                                {% if seguimiento.riesgo == 'Alto' %}
+                                <span class="badge bg-danger">Alto</span>
+                                {% elif seguimiento.riesgo == 'Medio' %}
+                                <span class="badge bg-warning">Medio</span>
+                                {% else %}
+                                <span class="badge bg-success">Bajo</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if seguimiento.tiene_formulario %}
+                                <span class="badge bg-success">Registrado</span>
+                                <br><small class="text-muted">{{ seguimiento.formulario_fase2.fecha_creacion|date:"d/m/Y H:i" }}</small>
+                                {% if seguimiento.formulario_fase2.usuario %}
+                                <br><small class="text-muted">Por: {{ seguimiento.formulario_fase2.usuario.get_full_name|default:seguimiento.formulario_fase2.usuario.username }}</small>
+                                {% endif %}
+                                {% else %}
+                                <span class="badge bg-warning">Pendiente</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if seguimiento.tiene_formulario %}
+                                <a href="{% url 'core:formulario_fase2_exito' seguimiento.formulario_fase2.id %}" class="btn btn-sm btn-info">
+                                    <i class="fas fa-eye"></i> Ver Formulario
+                                </a>
+                                {% else %}
+                                <a href="{% url 'core:formulario_fase2_desde_seguimiento' seguimiento.id %}" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-clipboard-list"></i> Registrar Formulario
+                                </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="10" class="text-center text-muted py-4">
+                                <i class="fas fa-inbox fa-2x mb-2"></i>
+                                <p>No se encontraron series con los filtros aplicados.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Paginación -->
+            {% if seguimientos.has_other_pages %}
+            <nav aria-label="Paginación">
+                <ul class="pagination justify-content-center">
+                    {% if seguimientos.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1{% if filtro_dependencia %}&dependencia={{ filtro_dependencia }}{% endif %}{% if filtro_tipo_flujo %}&tipo_flujo={{ filtro_tipo_flujo }}{% endif %}{% if filtro_riesgo %}&riesgo={{ filtro_riesgo }}{% endif %}{% if filtro_puesto %}&puesto={{ filtro_puesto }}{% endif %}{% if filtro_fecha_desde %}&fecha_desde={{ filtro_fecha_desde }}{% endif %}{% if filtro_fecha_hasta %}&fecha_hasta={{ filtro_fecha_hasta }}{% endif %}{% if filtro_con_comentarios %}&con_comentarios={{ filtro_con_comentarios }}{% endif %}">Primera</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ seguimientos.previous_page_number }}{% if filtro_dependencia %}&dependencia={{ filtro_dependencia }}{% endif %}{% if filtro_tipo_flujo %}&tipo_flujo={{ filtro_tipo_flujo }}{% endif %}{% if filtro_riesgo %}&riesgo={{ filtro_riesgo }}{% endif %}{% if filtro_puesto %}&puesto={{ filtro_puesto }}{% endif %}{% if filtro_fecha_desde %}&fecha_desde={{ filtro_fecha_desde }}{% endif %}{% if filtro_fecha_hasta %}&fecha_hasta={{ filtro_fecha_hasta }}{% endif %}{% if filtro_con_comentarios %}&con_comentarios={{ filtro_con_comentarios }}{% endif %}">Anterior</a>
+                    </li>
+                    {% endif %}
+                    
+                    <li class="page-item active">
+                        <span class="page-link">
+                            Página {{ seguimientos.number }} de {{ seguimientos.paginator.num_pages }}
+                        </span>
+                    </li>
+                    
+                    {% if seguimientos.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ seguimientos.next_page_number }}{% if filtro_dependencia %}&dependencia={{ filtro_dependencia }}{% endif %}{% if filtro_tipo_flujo %}&tipo_flujo={{ filtro_tipo_flujo }}{% endif %}{% if filtro_riesgo %}&riesgo={{ filtro_riesgo }}{% endif %}{% if filtro_puesto %}&puesto={{ filtro_puesto }}{% endif %}{% if filtro_fecha_desde %}&fecha_desde={{ filtro_fecha_desde }}{% endif %}{% if filtro_fecha_hasta %}&fecha_hasta={{ filtro_fecha_hasta }}{% endif %}{% if filtro_con_comentarios %}&con_comentarios={{ filtro_con_comentarios }}{% endif %}">Siguiente</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ seguimientos.paginator.num_pages }}{% if filtro_dependencia %}&dependencia={{ filtro_dependencia }}{% endif %}{% if filtro_tipo_flujo %}&tipo_flujo={{ filtro_tipo_flujo }}{% endif %}{% if filtro_riesgo %}&riesgo={{ filtro_riesgo }}{% endif %}{% if filtro_puesto %}&puesto={{ filtro_puesto }}{% endif %}{% if filtro_fecha_desde %}&fecha_desde={{ filtro_fecha_desde }}{% endif %}{% if filtro_fecha_hasta %}&fecha_hasta={{ filtro_fecha_hasta }}{% endif %}{% if filtro_con_comentarios %}&con_comentarios={{ filtro_con_comentarios }}{% endif %}">Última</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+</div>
+{% endblock %}
+

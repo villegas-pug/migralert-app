@@ -1,0 +1,266 @@
+{% extends "core/formulario_fase2.html" %}
+
+{% block title %}Registrar Formulario Fase 2 - Serie {{ seguimiento.get_llave_serie }}{% endblock %}
+
+{% block page_title %}Registrar Formulario Fase 2 - Serie {{ seguimiento.get_llave_serie }}{% endblock %}
+
+{% block content %}
+<div class="main-content">
+<div class="container-fluid mt-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-10 col-xl-8">
+            <div class="card shadow-lg border-0" style="border-radius: 16px; overflow: hidden;">
+                <div class="card-header text-white" style="background: linear-gradient(135deg, #0079c1 0%, #005a8b 100%); padding: 24px 32px;">
+                    <h3 class="mb-0" style="font-size: 22px; font-weight: 600; color: #ffffff;">
+                        <i class="fas fa-clipboard-list me-2"></i> Registrar Formulario Fase 2
+                    </h3>
+                    <p class="mb-0 mt-2" style="color: rgba(255, 255, 255, 0.9); font-size: 14px;">
+                        Serie: <strong>{{ seguimiento.get_llave_serie }}</strong> | 
+                        Dependencia: <strong>{{ seguimiento.nombre_dependencia }}</strong> | 
+                        Riesgo: 
+                        {% if seguimiento.riesgo == 'Alto' %}
+                        <span class="badge bg-danger">Alto</span>
+                        {% elif seguimiento.riesgo == 'Medio' %}
+                        <span class="badge bg-warning">Medio</span>
+                        {% else %}
+                        <span class="badge bg-success">Bajo</span>
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="card-body" style="padding: 32px;">
+                    {% if messages %}
+                        {% for message in messages %}
+                            {% if "bienvenido" not in message|lower and "welcome" not in message|lower %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert" style="border-radius: 12px; {% if message.tags == 'success' %}background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none;{% endif %}">
+                                {% if message.tags == 'success' %}
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-check-circle me-3" style="font-size: 2rem;"></i>
+                                        <div class="flex-grow-1">
+                                            <h5 class="mb-2" style="color: white; font-weight: 700;">
+                                                <i class="fas fa-check-circle me-2"></i>¡Formulario Guardado Exitosamente!
+                                            </h5>
+                                            <p class="mb-0" style="color: rgba(255, 255, 255, 0.95); font-size: 1rem;">{{ message }}</p>
+                                        </div>
+                                    </div>
+                                {% else %}
+                                    {{ message }}
+                                {% endif %}
+                                <button type="button" class="btn-close {% if message.tags == 'success' %}btn-close-white{% endif %}" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+
+                    <!-- Información del Seguimiento -->
+                    <div class="alert alert-info border-0 shadow-sm mb-4" style="background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%); color: white;">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-info-circle fa-2x me-3"></i>
+                            <div>
+                                <h4 class="mb-1" style="color: white; font-weight: 700;">
+                                    <i class="fas fa-chart-line"></i> Información de la Serie
+                                </h4>
+                                <p class="mb-0" style="color: rgba(255, 255, 255, 0.9);">
+                                    <strong>Serie:</strong> {{ seguimiento.get_llave_serie }} | 
+                                    <strong>Tipo:</strong> {{ seguimiento.get_tipo_flujo_display }} | 
+                                    <strong>Nacionalidad:</strong> {{ seguimiento.nacionalidad }} | 
+                                    <strong>Etareo:</strong> {{ seguimiento.etareo }} | 
+                                    <strong>Sexo:</strong> {{ seguimiento.get_sexo_display }}<br>
+                                    <strong>Riesgo:</strong> 
+                                    {% if seguimiento.riesgo == 'Alto' %}
+                                    <span class="badge bg-danger">Alto (PR={{ seguimiento.pr }})</span>
+                                    {% elif seguimiento.riesgo == 'Medio' %}
+                                    <span class="badge bg-warning">Medio (PR={{ seguimiento.pr }})</span>
+                                    {% else %}
+                                    <span class="badge bg-success">Bajo (PR={{ seguimiento.pr }})</span>
+                                    {% endif %}
+                                    | <strong>Fecha Envío Correo:</strong> {{ seguimiento.fecha_envio_correo|date:"d/m/Y H:i" }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Información del Puesto -->
+                    {% if seguimiento.s_id_dependencia and seguimiento.nombre_dependencia %}
+                        <div class="alert alert-primary border-0 shadow-sm mb-4" style="background: linear-gradient(135deg, #0079c1 0%, #005a8b 100%); color: white;">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-map-marker-alt fa-2x me-3"></i>
+                                <div>
+                                    <h4 class="mb-1" style="color: white; font-weight: 700;">
+                                        <i class="fas fa-building"></i> Puesto de Control: {{ seguimiento.nombre_dependencia }}
+                                    </h4>
+                                    <p class="mb-0" style="color: rgba(255, 255, 255, 0.9);">
+                                        <strong>Código:</strong> {{ seguimiento.s_id_dependencia }} | 
+                                        <strong>Tipo:</strong> 
+                                        {% if tipo_establecimiento == 'PCM' %}
+                                            Puesto de Control Migratorio (PCM)
+                                        {% elif tipo_establecimiento == 'JZ' %}
+                                            Jefatura Zonal (JZ)
+                                        {% else %}
+                                            No especificado
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <form method="post" id="formularioFase2">
+                        {% csrf_token %}
+                        
+                        <!-- Campos ocultos con información del puesto -->
+                        <input type="hidden" name="codigo_puesto" value="{{ seguimiento.s_id_dependencia|default:'' }}">
+                        <input type="hidden" name="nombre_puesto" value="{{ seguimiento.nombre_dependencia|default:'' }}">
+                        <input type="hidden" name="tipo_establecimiento" value="{{ tipo_establecimiento|default:'' }}">
+                        <input type="hidden" name="fecha_anomalia" id="id_fecha_anomalia" value="{% if form.fecha_anomalia.value %}{{ form.fecha_anomalia.value|date:'Y-m-d' }}{% elif form.initial.fecha_anomalia %}{{ form.initial.fecha_anomalia|date:'Y-m-d' }}{% else %}{% now "Y-m-d" %}{% endif %}">
+                        
+                        <!-- Información del Puesto (solo lectura) -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Código del Puesto</label>
+                                <input type="text" class="form-control" value="{{ seguimiento.s_id_dependencia|default:'No especificado' }}" readonly>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Nombre del Puesto</label>
+                                <input type="text" class="form-control" value="{{ seguimiento.nombre_dependencia|default:'No especificado' }}" readonly>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Pregunta Común: Acciones Operativas -->
+                        <div class="mb-4">
+                            <h5 class="text-primary">
+                                <i class="fas fa-tasks"></i> Acciones Operativas Realizadas y Resultados
+                            </h5>
+                            <p class="text-muted small">
+                                Indique las acciones operativas realizadas y resultados en mérito a la anomalía.
+                            </p>
+                            <div class="form-group">
+                                {{ form.acciones_operativas }}
+                                {% if form.acciones_operativas.errors %}
+                                    <div class="text-danger small mt-1">{{ form.acciones_operativas.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Preguntas Específicas para PCM -->
+                        {% if tipo_establecimiento == 'PCM' %}
+                            <div class="mb-4">                                
+                                <div class="mb-3">
+                                    <label for="{{ form.eventos_justificacion.id_for_label }}" class="form-label">
+                                        ¿Hubo algún evento que justifique la anomalía?
+                                    </label>
+                                    <p class="text-muted small">
+                                        (vuelos repatriados, expulsiones, órdenes de salida, etc.)
+                                    </p>
+                                    {{ form.eventos_justificacion }}
+                                    {% if form.eventos_justificacion.errors %}
+                                        <div class="text-danger small mt-1">{{ form.eventos_justificacion.errors }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label for="{{ form.cantidad_derivados_secundarios.id_for_label }}" class="form-label">
+                                            Cantidad de Ciudadanos Derivados a Control Secundarios
+                                        </label>
+                                        {{ form.cantidad_derivados_secundarios }}
+                                        {% if form.cantidad_derivados_secundarios.errors %}
+                                            <div class="text-danger small mt-1">{{ form.cantidad_derivados_secundarios.errors }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="col-md-4 mb-3">
+                                        <label for="{{ form.cantidad_inadmitidos.id_for_label }}" class="form-label">
+                                            Cantidad de Ciudadanos Inadmitidos
+                                        </label>
+                                        {{ form.cantidad_inadmitidos }}
+                                        {% if form.cantidad_inadmitidos.errors %}
+                                            <div class="text-danger small mt-1">{{ form.cantidad_inadmitidos.errors }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="col-md-4 mb-3">
+                                        <label for="{{ form.cantidad_alertas_migratorias.id_for_label }}" class="form-label">
+                                            Cantidad de Ciudadanos con Anomalías Migratorias
+                                        </label>
+                                        {{ form.cantidad_alertas_migratorias }}
+                                        {% if form.cantidad_alertas_migratorias.errors %}
+                                            <div class="text-danger small mt-1">{{ form.cantidad_alertas_migratorias.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <!-- Preguntas Específicas para JZ -->
+                        {% if tipo_establecimiento == 'JZ' %}
+                            <hr class="my-4">
+                            <div class="mb-4">
+                                <h5 class="text-success">
+                                    <i class="fas fa-globe-americas"></i> Preguntas Específicas para Jefatura Zonal
+                                </h5>
+                                
+                                <div class="mb-3">
+                                    <label for="{{ form.eventos_pais_limitrofe.id_for_label }}" class="form-label">
+                                        ¿Hubo algún evento en el país limítrofe que justifique la anomalía?
+                                    </label>
+                                    {{ form.eventos_pais_limitrofe }}
+                                    {% if form.eventos_pais_limitrofe.errors %}
+                                        <div class="text-danger small mt-1">{{ form.eventos_pais_limitrofe.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <!-- Notas Adicionales -->
+                        <hr class="my-4">
+                        <div class="mb-4">
+                            <label for="{{ form.notas_adicionales.id_for_label }}" class="form-label">
+                                Notas Adicionales
+                            </label>
+                            {{ form.notas_adicionales }}
+                            {% if form.notas_adicionales.errors %}
+                                <div class="text-danger small mt-1">{{ form.notas_adicionales.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Botones de Acción -->
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'core:seguimiento_anomalias' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Volver a Seguimiento
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Guardar Formulario
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<script>
+// Asegurar que fecha_anomalia siempre tenga un valor antes de enviar el formulario
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const fechaInput = document.getElementById('id_fecha_anomalia');
+    
+    if (form && fechaInput) {
+        form.addEventListener('submit', function(e) {
+            // Si el campo hidden está vacío, establecer la fecha actual
+            if (!fechaInput.value || fechaInput.value.trim() === '') {
+                const today = new Date();
+                const year = today.getFullYear();
+                const month = String(today.getMonth() + 1).padStart(2, '0');
+                const day = String(today.getDate()).padStart(2, '0');
+                fechaInput.value = year + '-' + month + '-' + day;
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
+

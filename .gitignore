@@ -1,0 +1,51 @@
+# Grabaciones de reuniones (audio/video): pesadas, se conservan solo en local.
+# Los transcript.md y los .docx de Meet sí se versionan.
+docs/meetings/**/*.mp4
+docs/meetings/**/*.mkv
+docs/meetings/**/*.mov
+docs/meetings/**/*.avi
+docs/meetings/**/*.webm
+docs/meetings/**/*.mp3
+docs/meetings/**/*.m4a
+docs/meetings/**/*.wav
+docs/meetings/**/*.aac
+docs/meetings/**/*.ogg
+docs/meetings/**/*.flac
+
+# --- Python / entorno ---
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+*.log
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Django ---
+db.sqlite3
+db.sqlite3-journal
+*.sqlite3
+staticfiles/
+media/
+
+# --- Configuración local ---
+# Nota: alertas/email_config.py se versiona a propósito (decisión del usuario).
+.env
+.env.*
+!.env.example
+
+# --- Artefactos pesados o generados ---
+Alertas.rar
+*.rar
+*.zip
+*.7z
+*.parquet
+api_response.json
+
+# --- Prototipos y datos masivos de webalertas ---
+# Se conserva solo Departamentos.geojson porque lo sirve /api/geojson/departamentos/.
+templates/webalertas/*
+!templates/webalertas/Departamentos.geojson

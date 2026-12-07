@@ -1,0 +1,669 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Formulario Fase 2 - Acciones Operativas{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Estilos del header igual al de vista_administrador */
+    .header {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        height: 60px !important;
+        background: linear-gradient(135deg, #0079c1, #005a8b) !important;
+        color: #ffffff !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        padding: 0 20px !important;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1) !important;
+        z-index: 1000 !important;
+    }
+    
+    .header .d-flex {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    
+    .header .d-flex.align-items-center {
+        gap: 15px;
+    }
+    
+    /* Logo en el header */
+    .header .header-logo {
+        width: 135px;
+        height: auto;
+        filter: brightness(0) invert(1);
+        transition: filter 0.3s ease;
+    }
+    
+    .header .header-logo:hover {
+        filter: brightness(0) invert(1) drop-shadow(0 0 8px rgba(255, 255, 255, 0.3));
+    }
+    
+    .header h1,
+    .header .h4 {
+        margin: 0 !important;
+        font-size: 20px !important;
+        font-weight: 600 !important;
+        color: #ffffff !important;
+    }
+    
+    .header .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .header .user-dropdown {
+        position: relative;
+    }
+    
+    .header .user-avatar-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: transparent;
+        border: none;
+        color: #ffffff;
+        cursor: pointer;
+        padding: 5px 10px;
+        border-radius: 4px;
+        transition: background 0.3s ease;
+    }
+    
+    .header .user-avatar-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+    
+    .header .user-avatar {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+    
+    .header .user-name {
+        font-size: 14px;
+        font-weight: 500;
+        color: #ffffff;
+    }
+    
+    .header .dropdown-menu {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        background: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        min-width: 220px;
+        padding: 8px 0;
+        z-index: 10000 !important;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-10px);
+        transition: all 0.3s ease;
+        margin-top: 5px;
+        pointer-events: none;
+    }
+    
+    .header .user-dropdown:hover .dropdown-menu,
+    .header .user-dropdown.active .dropdown-menu {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        pointer-events: auto;
+    }
+    
+    /* Asegurar que el dropdown funcione con Bootstrap también */
+    .header .dropdown-menu.show {
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: translateY(0) !important;
+        pointer-events: auto !important;
+    }
+    
+    .header .dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 16px;
+        color: #1e1e1e;
+        text-decoration: none;
+        font-size: 14px;
+        transition: background 0.3s ease;
+    }
+    
+    .header .dropdown-item:hover {
+        background: #f8f9fa;
+        color: #0079c1;
+    }
+    
+    .header .dropdown-divider {
+        height: 1px;
+        background: #e0e0e0;
+        margin: 8px 0;
+    }
+    
+    /* Botón Vista Administrador en el header */
+    .header .btn-vista-admin {
+        background: rgba(255, 255, 255, 0.1);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 6px 16px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        margin-right: 15px;
+    }
+    
+    .header .btn-vista-admin:hover {
+        background: rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.5);
+    }
+    /* Ajustar el contenido para que no quede debajo del header fijo */
+    .main-content {
+        margin-top: 60px; /* Altura del header */
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        min-height: calc(100vh - 60px);
+        padding: 20px 20px 50px 20px; /* 20px arriba, 50px abajo */
+    }
+    
+    .container-fluid.mt-4 {
+        margin-top: 0 !important; /* Eliminar margen superior adicional */
+    }
+    
+    /* Mejorar diseño del formulario - más angosto y centrado */
+    .form-label {
+        font-weight: 600;
+        color: #1e3a5f;
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+    
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+        padding: 10px 14px;
+        transition: all 0.3s ease;
+        font-size: 14px;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #0079c1;
+        box-shadow: 0 0 0 0.2rem rgba(0, 121, 193, 0.25);
+        outline: none;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #0079c1 0%, #005a8b 100%);
+        border: none;
+        border-radius: 8px;
+        padding: 12px 32px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        color: #ffffff;
+    }
+    
+    .btn-primary:hover {
+        background: linear-gradient(135deg, #005a8b 0%, #004070 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 121, 193, 0.3);
+        color: #ffffff;
+    }
+    
+    .btn-secondary {
+        border-radius: 8px;
+        padding: 12px 32px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-secondary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+    
+    /* Mejorar sección de información del puesto */
+    .alert-primary {
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 121, 193, 0.2);
+    }
+    
+    /* Espaciado mejorado */
+    .mb-4 {
+        margin-bottom: 2rem !important;
+    }
+    
+    .mb-3 {
+        margin-bottom: 1.5rem !important;
+    }
+</style>
+{% endblock %}
+
+{% block page_title %}Formulario Fase 2 - Acciones Operativas{% endblock %}
+
+{% block content %}
+<div class="main-content">
+<div class="container-fluid mt-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-10 col-xl-8">
+            <div class="card shadow-lg border-0" style="border-radius: 16px; overflow: hidden;">
+                <div class="card-header text-white" style="background: linear-gradient(135deg, #0079c1 0%, #005a8b 100%); padding: 24px 32px;">
+                    <h3 class="mb-0" style="font-size: 22px; font-weight: 600; color: #ffffff;">
+                        <i class="fas fa-clipboard-list me-2"></i> Formulario Fase 2 - Acciones Operativas y Justificaciones
+                    </h3>
+                </div>
+                <div class="card-body" style="padding: 32px;">
+                    {% if messages %}
+                        {% for message in messages %}
+                            {% if "bienvenido" not in message|lower and "welcome" not in message|lower %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert" style="border-radius: 12px; {% if message.tags == 'success' %}background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none;{% endif %}">
+                                {% if message.tags == 'success' %}
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-check-circle me-3" style="font-size: 2rem;"></i>
+                                        <div class="flex-grow-1">
+                                            <h5 class="mb-2" style="color: white; font-weight: 700;">
+                                                <i class="fas fa-check-circle me-2"></i>¡Formulario Guardado Exitosamente!
+                                            </h5>
+                                            <p class="mb-0" style="color: rgba(255, 255, 255, 0.95); font-size: 1rem;">{{ message }}</p>
+                                        </div>
+                                    </div>
+                                {% else %}
+                                    {{ message }}
+                                {% endif %}
+                                <button type="button" class="btn-close {% if message.tags == 'success' %}btn-close-white{% endif %}" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+
+                    {% if codigo_puesto and nombre_puesto %}
+                        <div class="alert alert-primary border-0 shadow-sm mb-4" style="background: linear-gradient(135deg, #0079c1 0%, #005a8b 100%); color: white;">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-map-marker-alt fa-2x me-3"></i>
+                                <div>
+                                    <h4 class="mb-1" style="color: white; font-weight: 700;">
+                                        <i class="fas fa-building"></i> Puesto de Control: {{ nombre_puesto }}
+                                    </h4>
+                                    <p class="mb-0" style="color: rgba(255, 255, 255, 0.9);">
+                                        <strong>Código:</strong> {{ codigo_puesto }} | 
+                                        <strong>Tipo:</strong> 
+                                        {% if tipo_establecimiento == 'PCM' %}
+                                            Puesto de Control Migratorio (PCM)
+                                        {% elif tipo_establecimiento == 'JZ' %}
+                                            Jefatura Zonal (JZ)
+                                        {% else %}
+                                            No especificado
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    {% elif codigo_puesto %}
+                        <div class="alert alert-warning">
+                            <strong>⚠️ Advertencia:</strong> Se recibió una anomalía para el código de puesto <strong>{{ codigo_puesto }}</strong>, pero no se encontró información completa del puesto.
+                        </div>
+                    {% endif %}
+
+                    <form method="post" id="formularioFase2">
+                        {% csrf_token %}
+                        
+                        <!-- Campos ocultos con información del puesto -->
+                        <input type="hidden" name="codigo_puesto" value="{{ codigo_puesto|default:'' }}">
+                        <input type="hidden" name="nombre_puesto" value="{{ nombre_puesto|default:'' }}">
+                        <input type="hidden" name="tipo_establecimiento" value="{{ tipo_establecimiento|default:'' }}">
+                        <!-- Fecha se establece automáticamente en el servidor -->
+                        <input type="hidden" name="fecha_anomalia" value="{{ form.fecha_anomalia.value|default:'' }}">
+                        
+                        <!-- Información del Puesto (solo lectura) -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Código del Puesto</label>
+                                <input type="text" class="form-control" value="{{ codigo_puesto|default:'No especificado' }}" readonly>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Nombre del Puesto</label>
+                                <input type="text" class="form-control" value="{{ nombre_puesto|default:'No especificado' }}" readonly>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Pregunta Común: Acciones Operativas -->
+                        <div class="mb-4">
+                            <h5 class="text-primary">
+                                <i class="fas fa-tasks"></i> Acciones Operativas Realizadas y Resultados
+                            </h5>
+                            <p class="text-muted small">
+                                Indique las acciones operativas realizadas y resultados en mérito a la anomalía.
+                            </p>
+                            <div class="form-group">
+                                {{ form.acciones_operativas }}
+                                {% if form.acciones_operativas.errors %}
+                                    <div class="text-danger small mt-1">{{ form.acciones_operativas.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Preguntas Específicas para PCM -->
+                        {% if tipo_establecimiento == 'PCM' %}
+                            <div class="mb-4">                                
+                                <div class="mb-3">
+                                    <label for="{{ form.eventos_justificacion.id_for_label }}" class="form-label">
+                                        ¿Hubo algún evento que justifique la anomalía?
+                                    </label>
+                                    <p class="text-muted small">
+                                        (vuelos repatriados, expulsiones, órdenes de salida, etc.)
+                                    </p>
+                                    {{ form.eventos_justificacion }}
+                                    {% if form.eventos_justificacion.errors %}
+                                        <div class="text-danger small mt-1">{{ form.eventos_justificacion.errors }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label for="{{ form.cantidad_derivados_secundarios.id_for_label }}" class="form-label">
+                                            Cantidad de Ciudadanos Derivados a Control Secundarios
+                                        </label>
+                                        {{ form.cantidad_derivados_secundarios }}
+                                        {% if form.cantidad_derivados_secundarios.errors %}
+                                            <div class="text-danger small mt-1">{{ form.cantidad_derivados_secundarios.errors }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="col-md-4 mb-3">
+                                        <label for="{{ form.cantidad_inadmitidos.id_for_label }}" class="form-label">
+                                            Cantidad de Ciudadanos Inadmitidos
+                                        </label>
+                                        {{ form.cantidad_inadmitidos }}
+                                        {% if form.cantidad_inadmitidos.errors %}
+                                            <div class="text-danger small mt-1">{{ form.cantidad_inadmitidos.errors }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="col-md-4 mb-3">
+                                        <label for="{{ form.cantidad_alertas_migratorias.id_for_label }}" class="form-label">
+                                            Cantidad de Ciudadanos con Anomalías Migratorias
+                                        </label>
+                                        {{ form.cantidad_alertas_migratorias }}
+                                        {% if form.cantidad_alertas_migratorias.errors %}
+                                            <div class="text-danger small mt-1">{{ form.cantidad_alertas_migratorias.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <!-- Preguntas Específicas para JZ -->
+                        {% if tipo_establecimiento == 'JZ' %}
+                            <hr class="my-4">
+                            <div class="mb-4">
+                                <h5 class="text-success">
+                                    <i class="fas fa-globe-americas"></i> Preguntas Específicas para Jefatura Zonal
+                                </h5>
+                                
+                                <div class="mb-3">
+                                    <label for="{{ form.eventos_pais_limitrofe.id_for_label }}" class="form-label">
+                                        ¿Hubo algún evento en el país limítrofe que justifique la anomalía?
+                                    </label>
+                                    {{ form.eventos_pais_limitrofe }}
+                                    {% if form.eventos_pais_limitrofe.errors %}
+                                        <div class="text-danger small mt-1">{{ form.eventos_pais_limitrofe.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <!-- Notas Adicionales -->
+                        <hr class="my-4">
+                        <div class="mb-4">
+                            <label for="{{ form.notas_adicionales.id_for_label }}" class="form-label">
+                                Notas Adicionales
+                            </label>
+                            {{ form.notas_adicionales }}
+                            {% if form.notas_adicionales.errors %}
+                                <div class="text-danger small mt-1">{{ form.notas_adicionales.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Botones de Acción -->
+                        <div class="d-flex justify-content-between mt-4">
+                            {% if seguimiento %}
+                            <a href="{% url 'core:seguimiento_anomalias' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Volver a Seguimiento
+                            </a>
+                            {% else %}
+                            <a href="{% url 'core:dashboard_principal' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Volver al Dashboard
+                            </a>
+                            {% endif %}
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Guardar Formulario
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Historial de Formularios Anteriores -->
+                    {% if formularios_anteriores %}
+                        <hr class="my-5">
+                        <div class="mt-4">
+                            <h5 class="text-secondary">
+                                <i class="fas fa-history"></i> Formularios Anteriores para este Puesto
+                            </h5>
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Fecha Anomalía</th>
+                                            <th>Fecha Creación</th>
+                                            <th>Usuario</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for formulario in formularios_anteriores %}
+                                            <tr>
+                                                <td>{{ formulario.fecha_anomalia|date:"d/m/Y" }}</td>
+                                                <td>{{ formulario.fecha_creacion|date:"d/m/Y H:i" }}</td>
+                                                <td>{% if formulario.usuario %}{{ formulario.usuario.get_full_name|default:formulario.usuario.username }}{% else %}N/A{% endif %}</td>
+                                                <td>
+                                                    <button type="button" class="btn btn-sm btn-info" 
+                                                            data-bs-toggle="modal" 
+                                                            data-bs-target="#modalFormulario{{ formulario.id }}">
+                                                        <i class="fas fa-eye"></i> Ver
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Modales para ver formularios anteriores -->
+                        {% for formulario in formularios_anteriores %}
+                            <div class="modal fade" id="modalFormulario{{ formulario.id }}" tabindex="-1">
+                                <div class="modal-dialog modal-lg">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Formulario Fase 2 - {{ formulario.fecha_anomalia|date:"d/m/Y" }}</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <p><strong>Puesto:</strong> {{ formulario.nombre_puesto }}</p>
+                                            <p><strong>Fecha Anomalía:</strong> {{ formulario.fecha_anomalia|date:"d/m/Y" }}</p>
+                                            <p><strong>Acciones Operativas:</strong></p>
+                                            <p class="text-muted">{{ formulario.acciones_operativas }}</p>
+                                            
+                                            {% if formulario.tipo_establecimiento == 'PCM' %}
+                                                {% if formulario.eventos_justificacion %}
+                                                    <p><strong>Eventos que Justifican:</strong></p>
+                                                    <p class="text-muted">{{ formulario.eventos_justificacion }}</p>
+                                                {% endif %}
+                                                <p><strong>Derivados a Secundarios:</strong> {{ formulario.cantidad_derivados_secundarios|default:0 }}</p>
+                                                <p><strong>Inadmitidos:</strong> {{ formulario.cantidad_inadmitidos|default:0 }}</p>
+                                                <p><strong>Con Anomalías:</strong> {{ formulario.cantidad_alertas_migratorias|default:0 }}</p>
+                                            {% elif formulario.tipo_establecimiento == 'JZ' %}
+                                                {% if formulario.eventos_pais_limitrofe %}
+                                                    <p><strong>Eventos en País Limítrofe:</strong></p>
+                                                    <p class="text-muted">{{ formulario.eventos_pais_limitrofe }}</p>
+                                                {% endif %}
+                                            {% endif %}
+                                            
+                                            {% if formulario.notas_adicionales %}
+                                                <p><strong>Notas Adicionales:</strong></p>
+                                                <p class="text-muted">{{ formulario.notas_adicionales }}</p>
+                                            {% endif %}
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<style>
+    .form-control:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    }
+    .card {
+        border: none;
+        border-radius: 10px;
+    }
+    .card-header {
+        border-radius: 10px 10px 0 0 !important;
+    }
+            
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Ocultar sidebar inmediatamente al cargar para evitar parpadeo
+    (function() {
+        // Ocultar antes de que se renderice
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', hideSidebar);
+        } else {
+            hideSidebar();
+        }
+        
+        function hideSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar) {
+                sidebar.style.display = 'none';
+                sidebar.style.visibility = 'hidden';
+                sidebar.style.opacity = '0';
+                sidebar.style.width = '0';
+                sidebar.style.height = '0';
+                sidebar.style.overflow = 'hidden';
+            }
+            
+            const toggleBtn = document.getElementById('toggleSidebarBtn');
+            if (toggleBtn) {
+                toggleBtn.style.display = 'none';
+            }
+            
+            // Asegurar que el main-content ocupe todo el ancho
+            const mainContent = document.querySelector('.main-content');
+            if (mainContent) {
+                mainContent.style.marginLeft = '0';
+                mainContent.style.width = '100%';
+            }
+        }
+        
+        // También ocultar inmediatamente si el elemento ya existe
+        const sidebar = document.getElementById('sidebar');
+        if (sidebar) {
+            hideSidebar();
+        }
+        
+        // Agregar logo al header (igual que en vista_administrador)
+        const header = document.querySelector('.header');
+        if (header) {
+            const headerLeft = header.querySelector('.d-flex.align-items-center');
+            if (headerLeft) {
+                // Agregar logo antes del título si no existe
+                if (!headerLeft.querySelector('.header-logo')) {
+                    const logo = document.createElement('img');
+                    logo.src = 'https://agenciavirtual.migraciones.gob.pe/agencia-virtual/assets/img/migraciones-logo-small.png';
+                    logo.alt = 'Migraciones';
+                    logo.className = 'header-logo';
+                    logo.style.cssText = 'width: 135px; height: auto; filter: brightness(0) invert(1); margin-right: 15px;';
+                    headerLeft.insertBefore(logo, headerLeft.firstChild);
+                }
+                
+                // Agregar enlaces al dropdown del usuario si no existen
+                const userDropdown = header.querySelector('.user-dropdown');
+                if (userDropdown) {
+                    const dropdownMenu = userDropdown.querySelector('.dropdown-menu');
+                    if (dropdownMenu) {
+                        // Verificar si ya existen los enlaces (Bootstrap usa <li>)
+                        const listItems = dropdownMenu.querySelectorAll('li');
+                        let hasSeguimiento = false;
+                        let hasAdmin = false;
+                        
+                        listItems.forEach(li => {
+                            const link = li.querySelector('a');
+                            if (link) {
+                                if (link.href.includes('reporte-anomalias')) hasSeguimiento = true;
+                                if (link.href.includes('seguimiento-anomalias')) hasAdmin = true;
+                            }
+                        });
+                        
+                        // Agregar Reporte de Anomalías si no existe
+                        if (!hasSeguimiento) {
+                            const li = document.createElement('li');
+                            const link = document.createElement('a');
+                            link.href = '{% url "core:reporte_anomalias" %}';
+                            link.className = 'dropdown-item';
+                            link.innerHTML = '<i class="fas fa-chart-line"></i> Reporte de Anomalías';
+                            li.appendChild(link);
+                            dropdownMenu.insertBefore(li, dropdownMenu.firstChild);
+                        }
+                        
+                        // Agregar Seguimiento de Anomalías si no existe
+                        if (!hasAdmin) {
+                            const li = document.createElement('li');
+                            const link = document.createElement('a');
+                            link.href = '{% url "core:seguimiento_anomalias" %}';
+                            link.className = 'dropdown-item';
+                            link.innerHTML = '<i class="fas fa-clipboard-list"></i> Seguimiento de Anomalías';
+                            li.appendChild(link);
+                            const seguimientoLi = dropdownMenu.querySelector('li a[href*="reporte-anomalias"]')?.closest('li');
+                            if (seguimientoLi) {
+                                seguimientoLi.insertAdjacentElement('afterend', li);
+                            } else {
+                                dropdownMenu.insertBefore(li, dropdownMenu.firstChild);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    })();
+</script>
+{% endblock %}
+

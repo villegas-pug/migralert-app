@@ -1,0 +1,124 @@
+sIdDependencia,sNombre,sDireccion,Tipo,DescJZ,JZ,nIdTipoDependencia,cTipoDependencia,sIdUbigeo,sIdPais,lon,lat
+01,JZ TUMBES,AV. Tumbes Norte NÂ°1751- Tumbes,JZ,Jefatura Zonal Tumbes,"18",2,JEFATURA DE MIGRACIONES,"230101",PER,-80.441376334,-3.5550422162
+03,PTO. JULI,"Caseta en sesiÃ³n de uso en el mismo Puerto Juli. 
+Provincia: Chuquito. Distrito: Juli",PCM,Jefatura Zonal Puno,"14",3,PUESTO DE CONTROL MIGRATORIO,"0",PER,-69.4606723692,-16.2034575997
+04,PTO. PUNO,"Puerto Muelle Puno, Referencia: Al final de la Av. Titicaca",PCM,Jefatura Zonal Puno,"14",3,PUESTO DE CONTROL MIGRATORIO,"0",PER,-70.0143745472,-15.8349290944
+05,AEROPUERTO INTERNACIONAL INCA MANCO CAPAC JULIACA,"Av. AviaciÃ³n s/n, Juliaca, Provincia de San RomÃ¡n. 
+Distrito: Juliaca",PCM,Jefatura Zonal Puno,"14",3,PUESTO DE CONTROL MIGRATORIO,"0",PER,-70.1566717202,-15.4703915439
+06,JZ PIURA,Esquina Av. Sullana s/n con IntegraciÃ³n â€“ Piura,JZ,Jefatura Zonal Piura,"11",2,JEFATURA DE MIGRACIONES,"190101",PER,-80.6326923,-5.2016853
+08,TALARA,"Av. Mariscal Castilla y Faustino Sanchez CarriÃ³n Lt. 04 -
+A. Provincia: Talara. Distrito: Talara
+,PCM,Jefatura Zonal Piura,11",3,PUESTO DE CONTROL MIGRATORIO,"0",PER,-81.269509247,-4.5800897059
+09,PAITA,Terminal Portuario Euroandinos - Calle El Ferrocarril S/NÂº. Paita,PCM,Jefatura Zonal Piura,"11",3,PUESTO DE CONTROL MIGRATORIO,"0",PER,-81.1104519,-5.0844648
+10,PCF LA TINA,Ca. Puente Internacional 015 Suyo. Ayabaca,PCF,Jefatura Zonal Piura,"11",4,PUESTO DE CONTROL FRONTERIZO,"0",PER,-80.0027805562,-4.5125427096
+103,PVM YURIMAGUAS,"Jr. Alfonso Ugarte NÂ° 1114 - Provincia: Alto Amazonas. 
+Distrito. Yurimaguas.",PVM,Jefatura Zonal Tarapoto,"16",3,PUESTO DE CONTROL MIGRATORIO,"150201",PER,-76.1189179912,-5.8927807957
+105,PCM TRUJILLO AICMP,"Ruta al Aeropuerto 104, Huanchaco",PCM,Jefatura Zonal Trujillo,"17",3,PUESTO DE CONTROL MIGRATORIO,"0",PER,-79.1079025604,-8.0855055746
+107,BREÃ‘A,ProlongaciÃ³n Av. Espa?a 734 BRE?A â€“ LIMA,AAC,Jefatura Zonal Lima,"10",2,JEFATURA DE MIGRACIONES,"140101",PER,-77.0432363,-12.0582183
+108,LIMAV,ProlongaciÃ³n Av. Espa?a 734 BRE?A â€“ LIMA,AAC,Jefatura Zonal Lima,"10",2,JEFATURA DE MIGRACIONES,"140101",PER,-77.0447899,-12.0581272
+109,PCM TUMBES ACPCR,"Panamericana Norte km 1276, Tumbes. Provincia:",PCM,Jefatura Zonal Tumbes,"18",3,PUESTO DE CONTROL MIGRATORIO,"0",PER,-80.3844788538,-3.5509847274
+11,PCF EL ALAMOR,CaserÃ­o El Alamor (Lancones -Sullana). Provincia: Sullana. Distrito: Lancones,PCF,Jefatura Zonal Piura,"11",4,PUESTO DE CONTROL FRONTERIZO,"0",PER,-80.397714278,-4.4776097839
+110,MAC SURCO (JOCKEY PLAZA),"Centro Comercial Jockey Plaza, Av. Javier Prado Este 4201",AAC,Jefatura Zonal Lima,"10",5,OFICINA DESCONCENTRADA,"140130",PER,-76.9772707628,-12.0850121938
+111,MAC LIMA SUR,"CC. Open Plaza Atocongo. Av. CircunvalaciÃ³n NÂ° 1801, San Juan De Miraflores, Lima",AAC,Jefatura Zonal Lima,"10",5,OFICINA DESCONCENTRADA,"140133",PER,-76.9824419,-12.1472754
+112,JZ CALLAO,"CC. Mall Aventura Plaza, AV. Ã“scar R. Benavides 3866 - MAC CALLAO",JZ,Jefatura Zonal Callao,"2",2,JEFATURA DE MIGRACIONES,"240101",PER,-77.1041305,-12.0561003
+115,CEBAF LA TINA - MACARA,EJE VIAL NÂ°3 MACARÃ - ECUADOR,CEBAF,Jefatura Zonal Piura,"11",4,PUESTO DE CONTROL FRONTERIZO,"190210",PER,-79.9431079973,-4.3835950263
+116,PCM PUERTO MAYOR,"Terminal Portuario Enapu, Av. La Marina 1383, Iquitos",PCM,Jefatura Zonal Iquitos,"9",3,PUESTO DE CONTROL MIGRATORIO,"150101",PER,-73.240834,-3.7302787
+117,PCF TRIPARTITO,POR EL NORTE AVENIDA PRINCIPAL A BOLIVIA-COLINDANTE CON EL MÃ“DULO CÃVICO POLICIAL TRIPARTITO,PCF,Jefatura Zonal Tacna,"14",4,PUESTO DE CONTROL FRONTERIZO,"220107",PER,-69.4700941741,-17.4941306751
+118,PCM PTO CHANCAY,TERMINAL PORTUARIO DE CHANCAY,PCM,Jefatura Zonal Callao,"10",3,PUESTO DE CONTROL MIGRATORIO,"140605",PER,-77.2723253213,-11.5852646518
+119,PCM GRUPO AEREO 8,Aeronaves AV. Bocanegra Callao 07031  ,PCM,Jefatura Zonal Callao,,,,,,-77.1104866796,-12.0118439078
+12,PCM PUERTO LOBITOS,Huarmey,PCM,Jefatura Zonal Chimbote,"5",3,PUESTO DE CONTROL MIGRATORIO,"0",PER,-78.1569385627,-10.065169861
+120,PCM PUCALLPA AIDAR,AV. AEROPUERTO SN - CARRETERA FEDERICO BASADRE KM 5 - YARINACOCHA,PCM,Jefatura Zonal Pucallpa,,,,,,-74.5737344737,-8.3847631812
+121,PCM PUERTO PISCO,"Carretera Punta Pejerrey Km 39, Paracas 11550 â€“ Pisco - Ica",PCM,Jefatura Zonal Ica,"2",3,PUESTO DE CONTROL MIGRATORIO,"100501",PER,-76.2465035956,-13.8115731803
+122,PCM ILO AIGJFMS,Carretera Costanera Sur Km 7 - 8 Pampa De Palos S/N - ILO,PCM,Jefatura Zonal Tacna,"2",,,,,-71.3447696757,-17.6785867649
+123,PCM PTO MALDONADO AIPA,"Carretera Pastora CP La Joya Km. 7, Puerto Maldonado",PCM,Jefatura Zonal Puerto Maldonado,,,,,,-69.2213491813,-12.6035666941
+124,PCF TINICACHI,Plaza de Armas S/N â€“ Tinicachi,PCF,Jefatura Zonal Puno,,,,,,-68.9618401399,-16.1984347334
+14,PCM CUSCO AIAVA,"Av. Velasco Astete S/N. Povincia: Cusco Distrito: 
+Wanchaq",PCM,Jefatura Zonal Cusco,"6",3,PUESTO DE CONTROL MIGRATORIO,"0",PER,-71.9437866763,-13.5381228564
+15,JZ CHICLAYO,"Calle La Plata NÂ° 30, Urb. San Eduardo, Chiclayo",JZ,Jefatura Zonal Chiclayo,"4",2,JEFATURA DE MIGRACIONES,"130101",PER,-79.8369373,-6.7783144
+17,PCF LA BALSA,"Calle Principal Mz.A S/N, CaserÃ­o La Balsa- San Ignacio -
+Cajamarca. Provincia: San Ignacio. Distrito. Namballe",PCF,Jefatura Zonal Cajamarca,"3",4,PUESTO DE CONTROL FRONTERIZO,"0",PER,-79.1256348,-4.9769441
+19,PCM TUMBES APCR,PerÃº: Centro Binacional en AtenciÃ³n Frontera Km 1293 Eje Vial NÂ°01 Provincia Tumbes. Distrito. Zarumilla,PCM,Jefatura Zonal Tumbes,"18",3,PUESTO DE CONTROL MIGRATORIO,"0",PER,-80.2501286703,-3.510603938
+20,JZ TRUJILLO,Av. VÃ­ctor LaAv. Larco NÂ°1216 y Psje. Las Torcazas NÂ°1209 Urb. Los Pinos,JZ,Jefatura Zonal Trujillo,"17",2,JEFATURA DE MIGRACIONES,"120101",PER,-79.0401430916,-8.1256311061
+22,PUERTO SALAVERRY,"PUERTO SALAVERRY, Trujillo, Salaverry",PCM,Jefatura Zonal Trujillo,"17",3,PUESTO DE CONTROL MIGRATORIO,"0",PER,-78.976578939,-8.2241887543
+25,JZ LIMA,"Av. EspaÃ±a NÂ°734, BreÃ±a",JZ,Jefatura Zonal Lima,"10",2,JEFATURA DE MIGRACIONES,"140101",PER,-77.0446960294,-12.0579969892
+26,PUERTO CALLAO,"Av. Manco CÃ¡pac No. 113 Callao, Edificio de D.P World/ Ex Muelle Sur.",PCM,Jefatura Zonal Callao,"2",3,PUESTO DE CONTROL MIGRATORIO,"240101",PER,-77.147059,-12.0589479
+27,A.I.J.CH.,"Av. Elmer Faucett s/n, Callao 07031",PCM,Jefatura Zonal Callao,"2",5,OFICINA DESCONCENTRADA,"240101",PER,-77.1079711457,-12.0226615921
+30,PCM AREQUIPA AIARB,"PCM AEROPUERTO INTERNACIONAL TENIENTE FAP ALFREDO RODRÃGUEZ BALLÃ“N - Av. Aeropuerto S/N Provincia: Arequipa. Distrito: Cerro 
+Colorado
+,PCM,Jefatura Zonal Arequipa,1",3,PUESTO DE CONTROL MIGRATORIO,"0",PER,-71.5644176231,-16.3477594453
+31,PCM MATARANI,Puerto TISUR,PCM,Jefatura Zonal Arequipa,"1",3,PUESTO DE CONTROL MIGRATORIO,"0",PER,-72.1082897,-17.0025872
+32,PVM CARPITAS,Sector Quebrada Carpitas Km 1160 Distrito Canoas de Punta Sal- Prov. Contralmirante Villar,PVM,Jefatura Zonal Tumbes,"18",5,OFICINA DESCONCENTRADA,"0",PER,-80.9631980781,-4.0269219601
+33,PCM AICFREO PISCO,"Av. FermÃ­n TangÃ¼is # 999 - Pisco. (Calle Ica cdra 6 s/n - San AndrÃ©s, Pisco)",PCM,Jefatura Zonal Ica,"2",3,PUESTO DE CONTROL MIGRATORIO,"100501",PER,-76.2186069406,-13.7363381907
+35,JZ IQUITOS,"Av. Mariscal AndrÃ©s Avelino NÂ° 1763, Iquitos",JZ,Jefatura Zonal Iquitos,"9",2,JEFATURA DE MIGRACIONES,"150101",PER,-73.2622283,-3.7469593
+37,PCF SANTA ROSA IQUITOS,"Centro Poblado Menor Isla Santa Rosa s/n, Dist. del Yavari, Prov. Mariscal RamÃ³n Castilla",PCF,Jefatura Zonal Iquitos,"9",4,PUESTO DE CONTROL FRONTERIZO,"0",PER,-69.9591323187,-4.2226959732
+38,PCF CABO PANTOJA,Calle Miraflores Mz I Lt 3 (costado PNP). Provincia: Maynas. Distritos: Torres Causana,PCF,Jefatura Zonal Iquitos,"9",4,PUESTO DE CONTROL FRONTERIZO,"0",PER,-75.1859253327,-0.9684017323
+39,PCM IQUITOS AIFSV,"Av. Jose Abelardo QuiÃ±ones, km 6. Provincia: Maynas. 
+Distrito: San Juan Bautista",PCM,Jefatura Zonal Iquitos,"9",3,PUESTO DE CONTROL MIGRATORIO,"0",PER,-73.3029294091,-3.7848657068
+40,JZ PUCALLPA,Jr. Libertad N? 542 - CallerÃ­a - Pucallpa,JZ,Jefatura Zonal Pucallpa,"12",2,JEFATURA DE MIGRACIONES,"150607",PER,-74.5345221,-8.3831751
+41,PCF CARANCAS,Puente Internacional Carancas - Segundo Nivel de Aduanas. Provincia: Moho. Distrito. Desaguadero,PCF,Jefatura Zonal Puno,"14",4,PUESTO DE CONTROL FRONTERIZO,"0",PER,-69.0619631063,-16.5828166537
+42,PCF PURUS,Jr. Cesar Hoyle Bardales S/N - Puerto Esperanza - PurÃºs. Provincia: PurÃºs. Distrito: PurÃºs,PCF,Jefatura Zonal Pucallpa,"12",4,PUESTO DE CONTROL FRONTERIZO,"0",PER,-70.7103359451,-9.7730308122
+43,JZ PUERTO MALDONADO,Jr. Lambayeque NÂ° 140 â€“ Tambopata - Puerto Maldonado,JZ,Jefatura Zonal Puerto Maldonado,"13",2,JEFATURA DE MIGRACIONES,"160101",PER,-69.1906947051,-12.5917183427
+44,PCF IÑAPARI,Av. Leon Velarde S/N. Provincia: Tahuamanu. Distrito: Iñapari,PCF,Jefatura Zonal Puerto Maldonado,"13",4,PUESTO DE CONTROL FRONTERIZO,NA,NA,-69.5777187621,-10.9550289698
+47,JZ CHIMBOTE,"JirÃ³n Enrique Palacios NÂ°536, CÃ¡mara de Comercio del Santa",JZ,Jefatura Zonal Chimbote,"5",2,JEFATURA DE MIGRACIONES,"21801",PER,-78.5934412255,-9.0724038609
+48,JZ CUSCO,Av. El Sol NÂ°612 â€“ Primer piso de la Gobernatura Regional Cusco.,JZ,Jefatura Zonal Cusco,"6",2,JEFATURA DE MIGRACIONES,"70101",PER,-71.9759307,-13.5224193
+50,PCM IQUITOS CABALLOCOCHA,"Calle Carlos P. Saenz cdra 1 esq. con calle Grau (Antiguo 
+municipio). Provincia: Mariscal RamÃ³n Castilla. Distrito: 
+Mariscal RamÃ³n Castilla",PCM,Jefatura Zonal Iquitos,"9",3,PUESTO DE CONTROL MIGRATORIO,"0",PER,-70.5172879,-3.9064137
+51,JZ AREQUIPA,"Urb. Quinta TristÃ¡n 2do Parque s/n, Distrito JosÃ© Bustamante y Rivero, Arequipa",JZ,Jefatura Zonal Arequipa,"1",2,JEFATURA DE MIGRACIONES,"40101",PER,-71.5287662,-16.4229908
+54,PCM CHICLAYO AIJAQ,Av. Bolognesi S/N con Av. Fiscarral. Provincia: Chiclayo. Distrito: Chiclayo,PCM,Jefatura Zonal Chiclayo,"4",3,PUESTO DE CONTROL MIGRATORIO,"0",PER,-79.8295052747,-6.7775901109
+55,JZ ICA,"Av. Los Maestros NÂ° 206 -298 Ica, Ica, Ica â€“ C.C. Megaplaza Ica 2do. Nivel",JZ,Jefatura Zonal Ica,,,,,,-75.7396681536,-14.0743412827
+58,PCM RIO AMAZONAS BALSA MIGRACION COLOMBIA,RIO AMAZONAS BALSA MIGRACION COLOMBIA,PCF,Jefatura Zonal Iquitos,"9",3,PUESTO DE CONTROL MIGRATORIO,"0",PER,-69.956768,-4.2230445
+59,MAC LIMA ESTE,"C.C. Mall Aventura Santa Anita - Nivel 2, Av. Carretera Central 111, Santa Anita",AAC,Jefatura Zonal Lima,"10",5,OFICINA DESCONCENTRADA,"140137",PER,-76.9707529339,-12.0565699995
+60,PCF ISLANDIA,"Islandia, Yavari, Loreto",PCF,Jefatura Zonal Iquitos,"9",4,PUESTO DE CONTROL FRONTERIZO,"0",PER,-70.0427711495,-4.3521909663
+62,PUERTO ILO,"Urb. Enapu-PerÃº Mz. B s/n, Ilo - PCM PUERTO DE ILO 
+(ITINERANTE)",PCM,Jefatura Zonal Tacna,"8",2,JEFATURA DE MIGRACIONES,"170301",PER,-71.3471272,-17.6558723
+63,PCF SOPLIN VARGAS - LORETO,Calle Las Flores s/n Provincia: Putumayo Dpto. Loreto. Distrito: Teniente Manuel Clavero,PCF,Jefatura Zonal Iquitos,"9",4,PUESTO DE CONTROL FRONTERIZO,"0",PER,-74.675685433,-0.3731482408
+65,JZ TACNA,"Av. CircunvalaciÃ³n Sur s/n - Urb. El TriÃ¡ngulo, Tacna",JZ,Jefatura Zonal Tacna,"15",2,JEFATURA DE MIGRACIONES,"220101",PER,-70.258399,-18.0107073
+66,PCF SANTA ROSA,"Carretera Panamericana Sur KM. 1336, aprox. A 40 minutos de la ciudad de Tacna. Provincia: Tacna. Distrito: La Yarada Los Palos",PCF,Jefatura Zonal Tacna,"15",4,PUESTO DE CONTROL FRONTERIZO,NA,PER,-70.394661773,-18.334412655
+68,FERROCARRIL TACNA,Av. 02 de Mayo Cuadra 1 - Esquina AlbaracÃ­n,PCM,Jefatura Zonal Tacna,"15",3,PUESTO DE CONTROL MIGRATORIO,"220101",PER,-70.2563382,-18.0130592
+69,JZ PUNO,"Jr. Ayacucho 270 â€“ 280, Puno, Puno",JZ,Jefatura Zonal Puno,"14",2,JEFATURA DE MIGRACIONES,"200101",PER,-70.0291717,-15.8400025
+70,PCF DESAGUADERO,"Av. La Paz 127 - Desaguadero, Puno. Provincia: Chuquito. Distrito: Desaguadero",PCF,Jefatura Zonal Puno,"14",4,PUESTO DE CONTROL FRONTERIZO,NA,NA,-69.037039835,-16.5632341538
+74,PCF KASANI,"Av. Panamericana S/N - Yunguyo, Puno. Provincia: Yunguyo. Distrito: Kasani",PCF,Jefatura Zonal Puno,"14",4,PUESTO DE CONTROL FRONTERIZO,"0",PER,-69.0955674032,-16.2268075785
+76,PCF TILALI,"Jr. La Cultura S/N Plaza de Armas Tilali - Moho, Puno. Provincia: Moho. Distrito: TilalI",PCF,Jefatura Zonal Puno,"14",4,PUESTO DE CONTROL FRONTERIZO,"0",PER,-69.3465626427,-15.5145786334
+77,PCF ESPINDOLA,CaserÃ­o EspÃ­ndola - Ayabaca. Provincia: Ayabaca. Distrito: EspÃ­ndola,PCF,Jefatura Zonal Piura,"11",4,PUESTO DE CONTROL FRONTERIZO,"0",PER,-79.5302683851,-4.6257538229
+78,PCM PUERTO CHIMBOTE,"ENAPU: Urbanizacion La Caleta S/N
+MUELLE MUNICIPAL: 27 de Octubre S/N Provincia: 
+Santa. Distrito. Chimbot",PCM,Jefatura Zonal Chimbote,"5",3,PUESTO DE CONTROL MIGRATORIO,"0",PER,-78.6054806839,-9.0730264857
+80,PCF TUMBES-CEBAFEV1PER,"Ecuador: Centro Binacional de AtenciÃ³n Fronteriza-CantÃ³n Huaquillas
+PerÃº: Centro Binacional de AtenciÃ³n Fronteriza Km 1293 Eje Vial NÂ°01 CaserÃ­o de Pocitos. Provincia de Zarumilla, Departamento de Tumbes",CEBAF,Jefatura Zonal Tumbes,"18",4,PUESTO DE CONTROL FRONTERIZO,"230302",PER,-80.2161632036,-3.4974353746
+81,PCF TUMBES-CEBAFEV1ECU,"Ecuador: Centro Binacional de AtenciÃ³n Fronteriza-CantÃ³n Huaquillas
+PerÃº: Centro Binacional de AtenciÃ³n Fronteriza Km 1293 Eje Vial NÂ°01 CaserÃ­o de Pocitos. Provincia de Zarumilla, Departamento de Tumbes",CEVAF,Jefatura Zonal Tumbes,"18",4,PUESTO DE CONTROL FRONTERIZO,"230302",PER,-80.2164614408,-3.4978094665
+82,LA MOLINA,"Av. Ricardo ElÃ­as Aparicio NÂ° 740, Urb. Las Lagunas de La Molina, Municipalidad de la Molina",AAC,Jefatura Zonal Lima,"10",5,OFICINA DESCONCENTRADA,"140110",PER,-76.9171298916,-12.0783681466
+83,JZ TARAPOTO,"Jr. RamÃ­rez Hurtado NÂ° 433, Tarapoto â€“ San MartÃ­n",JZ,Jefatura Zonal Tarapoto,"16",2,JEFATURA DE MIGRACIONES,"210901",PER,-76.3581183475,-6.48547209
+84,MAC VENTANILLA,"Municipalidad de Ventanilla Av. La Playa s/n, Alt. Urb. Zona Comercial, Ventanilla",AAC,Jefatura Zonal Callao,"2",5,OFICINA DESCONCENTRADA,"240106",PER,-77.1282807,-11.876221
+85,CEBAF DESAGUADERO,"Av. La Paz S/N, Pte. Internacional",CEBAF,Jefatura Zonal Puno,"14",4,PUESTO DE CONTROL FRONTERIZO,"0",PER,-69.0358732713,-16.564085738
+92,JZ HUANCAYO,"Av. GirÃ¡ldez NÂ° 691, Huancayo",JZ,Jefatura Zonal Huancayo,"7",2,JEFATURA DE MIGRACIONES,"110101",PER,-75.2060311,-12.0660293
+93,PUERTO BAYOVAR,Provincia: Talara. Distrito: Bayovar,PCM,Jefatura Zonal Piura,"11",3,PUESTO DE CONTROL MIGRATORIO,"190801",PER,-81.0547317,-5.7992359
+96,PCF EL ESTRECHO IQUITOS,"Calle Sargento Lores Mz 21 Lt. 19, Esquina con Calle Putumayo",PCF,Jefatura Zonal Iquitos,"9",4,PUESTO DE CONTROL FRONTERIZO,"0",PER,-72.6684637989,-2.4481764964
+97,PCF SAN LORENZO,RegiÃ³n de Madre de Dios. Provincia: Tahuamanu. Distrito: Tahuamanu,PCF,Jefatura Zonal Puerto Maldonado,"13",4,PUESTO DE CONTROL FRONTERIZO,"0",PER,-69.3214347208,-11.4545020605
+98,PCF SHIRINGAYOC,"Distrito y provincia de Tahuamanu, regiÃ³n de Madre de Dios",PCF,Jefatura Zonal Puerto Maldonado,"13",4,PUESTO DE CONTROL FRONTERIZO,"0",PER,-69.0854247863,-11.9037823705
+99,PCF BREU,"Provincia de Atalaya, RegiÃ³n de Ucayali. Provincia de YurÃºa. Distrito: YurÃºa",PCF,Jefatura Zonal Pucallpa,"12",4,PUESTO DE CONTROL FRONTERIZO,"0",PER,-72.7594159855,-9.5299530364
+AAC,ILO,Urb. Enapu PerÃº Mz. â€œBâ€ s/n Ilo â€“ Moquegua,AAC,Jefatura Zonal Tacna,"8",5,OFICINA DESCONCENTRADA,"170301",PER,-71.3477983,-17.6502743
+ADP,MIGRACENTRO PURUCHUCO,"Av. ProlongaciÃ³n Javier Prado Este 8680, Ate - Lima",AAC,Jefatura Zonal Lima,"10",5,OFICINA DESCONCENTRADA,"140103",PER,-76.9315739628,-12.0431402831
+ADV,MIGRACENTRO VILLA MARÃA,"C.C. Real Plaza Villa Maria, Av. Pachacutec N? 3721 - 3781, VMT",AAC,Jefatura Zonal Lima,"10",5,OFICINA DESCONCENTRADA,"140143",PER,-76.9426993488,-12.18041375
+APR,MIGRACENTRO PRIMAVERA,"AV. ANGAMOS ESTE No. 2681, MZ. 1, LT B-1, SAN BORJA",AAC,Jefatura Zonal Lima,"10",10,SEDE ITINERANTE ACNUR,,,-77.00200715,-12.1112002321
+BLV,MAC CALLAO,Callao- MAC Callao - CC Mall Plaza Bellavista  - sÃ³tano Nivel 1 -  Av. Oscar R. Benavides  NÂ°3866,AAC,Jefatura Zonal Callao,"2",5,OFICINA DESCONCENTRADA,"0",PER,-77.1041305,-12.0561003
+CHO,SEDE ITINERANTE CHORRILLOS,"Calle San Rodolfo S/N. Urb. Villa Marina, Chorrillos.",AAC,Jefatura Zonal Lima,NA,10,SEDE ITINERANTE ACNUR,"140208",PER,-77.0104476,-12.1909508
+COD,MAC ICA,"Centro Comercial Mega plaza Ica â€“ Nivel 2 Av. Los Maestros NÂ°206-208, Ica",AAC,Jefatura Zonal Ica,"2",,SEDE ITINERANTE ACNUR,,,-75.7396680386,-14.0743422815
+ILO,MAC MOQUEGUA,"CC. Plaza Center Moquegua Av. CircunvalaciÃ³n 1B Sub lote 1-A Fundo Gramadal, Moquegua",AAC,Jefatura Zonal Tacna,"8",2,JEFATURA DE MIGRACIONES,"170301",PER,-70.9368016565,-17.187433758
+MAP,MAC AREQUIPA PORONGOCHE,"Av. Porongoche NÂ° 500, 2do Nivel, Paucarpata, Arequipa",AAC,Jefatura Zonal Arequipa,"1",2,JEFATURA DE MIGRACIONES,"40112",PER,-71.5155456811,-16.4161564458
+MC,MAC CUSCO,"C.C. Real Plaza, piso 1, Av. Collasuyo NÂ°2964, Cusco.",AAC,Jefatura Zonal Cusco,"6",2,JEFATURA DE MIGRACIONES,"70101",PER,-71.9501865105,-13.5220166066
+MCA,MAC ANCASH,C.C Megaplaza Chimbote â€“ Av. RaÃºl Haya de la Torre NÂ° 2694,AAC,Jefatura Zonal Chimbote,"5",2,JEFATURA DE MIGRACIONES,"21801",PER,-78.557579998,-9.1034466961
+MCC,MAC CAJAMARCA,"C.C. Real Plaza Av. Evitamiento Norte Lote 1A - Barrio San Antonio, Cajamarca",AAC,Jefatura Zonal Cajamarca,"3",2,JEFATURA DE MIGRACIONES,"60101",PER,-78.5060397,-7.15488
+MCH,MAC HUANUCO,Jr. Independencia NÂ° 1601 C.C. Real Plaza - HuÃ¡nuco,AAC,Jefatura Zonal Pucallpa,"12",2,JEFATURA DE MIGRACIONES,"90101",PER,-76.2411371094,-9.9198002071
+MCJ,MAC JUNIN,"CC. Open Plaza Huancayo. Av. Ferrocarril NÂ° 146-150, Huancayo",AAC,Jefatura Zonal Huancayo,"7",2,JEFATURA DE MIGRACIONES,"110101",PER,-75.2087137621,-12.0623007632
+MCL,MAC LORETO,"Av. La Marina 1338 Distrito de Punchana, Iquitos",AAC,Jefatura Zonal Iquitos,"9",2,JEFATURA DE MIGRACIONES,"150108",PER,-73.2426066,-3.7278566
+MCP,MAC PUNO,"JR. Tumbes NÂ°391, Distrito de Juliaca, Prov. San RomÃ¡n, RegiÃ³n de PUNO",AAC,Jefatura Zonal Puno,"14",2,JEFATURA DE MIGRACIONES,"201101",PER,-70.1303595915,-15.4952392244
+MCT,MAC LA LIBERTAD,"CC. Real Plaza Trujillo - Av. ProlongaciÃ³n Cesar Vallejo Oeste NÂ° 1345, Trujillo",AAC,Jefatura Zonal Trujillo,"17",2,JEFATURA DE MIGRACIONES,"120101",PER,-79.0325480819,-8.1309801091
+MCU,MAC UCAYALI,"CC. Real Plaza Pucallpa â€“ Nivel 2. Av. Centenario NÂ° 1642, Yarinacocha, Coronel Por llo, Ucayali",AAC,Jefatura Zonal Pucallpa,"12",2,JEFATURA DE MIGRACIONES,"250105",PER,-74.5558535382,-8.3851437818
+MLN,MAC LIMA NORTE,"CC. Mall Plaza de Comas. Av. Los Ãngeles Urb. El Ãlamo, Comas",AAC,Jefatura Zonal Lima,"10",2,JEFATURA DE MIGRACIONES,"140110",PER,-77.0651184879,-11.9370650518
+MPI,MAC PIURA,"CC. Real Plaza â€“ Nivel 1. Av. SÃ¡nchez Cerro NÂ° 234, Piura",AAC,Jefatura Zonal Piura,"11",5,OFICINA DESCONCENTRADA,"190101",PER,-80.6424884737,-5.1864057431
+PVS,PVM SATIPO,"Av. AviaciÃ³n S/N, Satipo, Satipo â€“ JunÃ­n",PVM,Jefatura Zonal Huancayo,"7",2,JEFATURA DE MIGRACIONES,"110109",PER,-74.6442467942,-11.2597503991
+SJL,Sede Itinerante San Juan de Lurigancho,Las Coralinas Mz LL Lote 7 Urb. Las Flores de Lima,AAC,Jefatura Zonal Lima,"10",10,SEDE ITINERANTE ACNUR,"140132",PER,-77.0089707,-12.0097561
+SMP,SEDE ITINERANTE SAN MARTIN DE PORRES,"Calle Santa MarÃ­a 297, Urb. Palao",AAC,Jefatura Zonal Lima,NA,10,SEDE ITINERANTE ACNUR,"140135",PER,-77.0845987,-11.940408
+VMT,SEDE ITINERANTE VILLA MARIA DEL TRIUNFO,UniÃ³n P.J. Inca PachacÃºtec Mz.15A Lote 1. Sector Micaela Bastidas,AAC,Jefatura Zonal Lima,"10",10,SEDE ITINERANTE ACNUR,"140143",PER,-76.9507965,-12.1798197

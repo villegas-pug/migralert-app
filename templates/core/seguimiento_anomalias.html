@@ -1,0 +1,802 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Reporte de Anomalías{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Ocultar elementos del mapa */
+    #viewDiv, .map-container, .sidebar, .widget-container {
+        display: none !important;
+    }
+    
+    /* Estilos del header igual al de vista_administrador */
+    .header {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        height: 60px !important;
+        background: linear-gradient(135deg, #0079c1, #005a8b) !important;
+        color: #ffffff !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        padding: 0 20px !important;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1) !important;
+        z-index: 1000 !important;
+    }
+    
+    .header .d-flex {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    
+    .header .d-flex.align-items-center {
+        gap: 15px;
+    }
+    
+    /* Logo en el header */
+    .header .header-logo {
+        width: 135px;
+        height: auto;
+        filter: brightness(0) invert(1);
+        transition: filter 0.3s ease;
+    }
+    
+    .header .header-logo:hover {
+        filter: brightness(0) invert(1) drop-shadow(0 0 8px rgba(255, 255, 255, 0.3));
+    }
+    
+    .header h1,
+    .header .h4 {
+        margin: 0 !important;
+        font-size: 20px !important;
+        font-weight: 600 !important;
+        color: #ffffff !important;
+    }
+    
+    .header .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .header .user-dropdown {
+        position: relative;
+    }
+    
+    .header .user-avatar-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: transparent;
+        border: none;
+        color: #ffffff;
+        cursor: pointer;
+        padding: 5px 10px;
+        border-radius: 4px;
+        transition: background 0.3s ease;
+    }
+    
+    .header .user-avatar-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+    
+    .header .user-avatar {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+    
+    .header .user-name {
+        font-size: 14px;
+        font-weight: 500;
+        color: #ffffff;
+    }
+    
+    .header .dropdown-menu {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        background: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        min-width: 200px;
+        padding: 8px 0;
+        z-index: 10000 !important;
+    }
+    
+    .header .dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 16px;
+        color: #1e1e1e;
+        text-decoration: none;
+        font-size: 14px;
+        transition: background 0.3s ease;
+    }
+    
+    .header .dropdown-item:hover {
+        background: #f8f9fa;
+        color: #0079c1;
+    }
+    
+    .header .dropdown-divider {
+        height: 1px;
+        background: #e0e0e0;
+        margin: 8px 0;
+    }
+    
+    /* Contenedor principal */
+    .seguimiento-container {
+        margin-top: 60px;
+        padding: 30px 20px;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        min-height: calc(100vh - 60px);
+    }
+    
+    /* Tarjetas de estadísticas mejoradas */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 25px;
+        margin-bottom: 35px;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 30px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.06);
+        border-left: 6px solid;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 100px;
+        height: 100px;
+        background: radial-gradient(circle, rgba(0,0,0,0.03) 0%, transparent 70%);
+        border-radius: 50%;
+        transform: translate(30px, -30px);
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12), 0 4px 10px rgba(0, 0, 0, 0.08);
+    }
+    
+    .stat-card.total {
+        border-left-color: #0079c1;
+        background: linear-gradient(135deg, #ffffff 0%, #f0f7ff 100%);
+    }
+    
+    .stat-card.con-formulario {
+        border-left-color: #10b981;
+        background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+    }
+    
+    .stat-card.sin-formulario {
+        border-left-color: #ef4444;
+        background: linear-gradient(135deg, #ffffff 0%, #fef2f2 100%);
+    }
+    
+    .stat-card.porcentaje {
+        border-left-color: #f59e0b;
+        background: linear-gradient(135deg, #ffffff 0%, #fffbeb 100%);
+    }
+    
+    .stat-label {
+        font-size: 13px;
+        color: #64748b;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .stat-label::before {
+        content: '';
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+    
+    .stat-value {
+        font-size: 42px;
+        font-weight: 800;
+        color: #1e293b;
+        margin-bottom: 8px;
+        line-height: 1;
+        letter-spacing: -1px;
+    }
+    
+    .stat-subtitle {
+        font-size: 13px;
+        color: #94a3b8;
+        font-weight: 500;
+    }
+    
+    /* Panel de filtros mejorado */
+    .filters-panel {
+        background: white;
+        border-radius: 16px;
+        padding: 30px;
+        margin-bottom: 35px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.06);
+        border: 1px solid #e2e8f0;
+    }
+    
+    .filters-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #e2e8f0;
+    }
+    
+    .filters-title i {
+        color: #0079c1;
+        font-size: 22px;
+    }
+    
+    .filters-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+    }
+    
+    .filter-group label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .filter-group select,
+    .filter-group input {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 14px;
+        transition: all 0.2s;
+        background: white;
+        color: #1e293b;
+    }
+    
+    .filter-group select:focus,
+    .filter-group input:focus {
+        outline: none;
+        border-color: #0079c1;
+        box-shadow: 0 0 0 3px rgba(0, 121, 193, 0.1);
+    }
+    
+    .filter-group button {
+        width: 100%;
+        padding: 14px;
+        font-weight: 600;
+        font-size: 15px;
+        border-radius: 10px;
+        transition: all 0.2s;
+    }
+    
+    .filter-group button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 121, 193, 0.2);
+    }
+    
+    /* Tabla de alertas mejorada */
+    .alertas-table-container {
+        background: white;
+        border-radius: 16px;
+        padding: 30px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.06);
+        border: 1px solid #e2e8f0;
+        overflow-x: auto;
+    }
+    
+    .table-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #e2e8f0;
+    }
+    
+    .table-title i {
+        color: #0079c1;
+        font-size: 24px;
+    }
+    
+    .alertas-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .alertas-table thead {
+        background: linear-gradient(135deg, #0079c1 0%, #005a8b 100%);
+        color: white;
+    }
+    
+    .alertas-table th {
+        padding: 18px 15px;
+        text-align: left;
+        font-weight: 700;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        border: none;
+    }
+    
+    .alertas-table td {
+        padding: 18px 15px;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 14px;
+        vertical-align: middle;
+    }
+    
+    .alertas-table tbody tr {
+        transition: all 0.2s;
+    }
+    
+    .alertas-table tbody tr:hover {
+        background: linear-gradient(90deg, #f8fafc 0%, #f1f5f9 100%);
+        transform: scale(1.01);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+    
+    .alertas-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+    
+    /* Badges mejorados */
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        transition: all 0.2s;
+    }
+    
+    .badge:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+    }
+    
+    .badge-con-formulario {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+    }
+    
+    .badge-sin-formulario {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white;
+    }
+    
+    .badge-pcm {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        color: white;
+    }
+    
+    .badge-jz {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
+    }
+    
+    .badge-riesgo {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white;
+        font-weight: 800;
+        box-shadow: 0 2px 6px rgba(239, 68, 68, 0.3);
+    }
+    
+    /* Botones de acción mejorados */
+    .btn-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .btn-ver-formulario {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+    }
+    
+    .btn-ver-formulario:hover {
+        background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+    
+    .btn-crear-formulario {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white;
+    }
+    
+    .btn-crear-formulario:hover {
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+    
+    /* Paginación */
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        margin-top: 30px;
+        padding: 20px;
+    }
+    
+    .pagination a,
+    .pagination span {
+        padding: 10px 15px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+    
+    .pagination a {
+        background: #e2e8f0;
+        color: #475569;
+    }
+    
+    .pagination a:hover {
+        background: #0079c1;
+        color: white;
+    }
+    
+    .pagination .current {
+        background: #0079c1;
+        color: white;
+    }
+    
+    /* Indicador de estado */
+    .estado-indicator {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 8px;
+    }
+    
+    .estado-indicator.con-formulario {
+        background: #10b981;
+    }
+    
+    .estado-indicator.sin-formulario {
+        background: #ef4444;
+    }
+    
+    .badge-riesgo-alto {
+        background: #ef4444;
+        color: white;
+    }
+    
+    .badge-riesgo-medio {
+        background: #f59e0b;
+        color: white;
+    }
+    
+    .badge-riesgo-bajo {
+        background: #10b981;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block page_title %}Reporte de Anomalías{% endblock %}
+
+{% block content %}
+
+<div class="seguimiento-container">
+    <div class="container-fluid">
+        <!-- Panel de Filtros -->
+        <div class="filters-panel">
+            <div class="filters-title">
+                <i class="fas fa-filter"></i>
+                Filtros de Búsqueda
+            </div>
+            <form method="get" class="filters-grid">
+                <div class="filter-group">
+                    <label>Dependencia</label>
+                    <select name="dependencia">
+                        <option value="">Todas</option>
+                        {% for dep in dependencias %}
+                        <option value="{{ dep.codigo }}" {% if filtro_dependencia == dep.codigo %}selected{% endif %}>{{ dep.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label>Tipo de Establecimiento</label>
+                    <select name="tipo_establecimiento">
+                        <option value="">Todos</option>
+                        <option value="PCM" {% if filtro_tipo == 'PCM' %}selected{% endif %}>PCM</option>
+                        <option value="JZ" {% if filtro_tipo == 'JZ' %}selected{% endif %}>JZ</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label>Estado</label>
+                    <select name="estado">
+                        <option value="todos" {% if filtro_estado == 'todos' or not filtro_estado %}selected{% endif %}>Todos</option>
+                        <option value="con_formulario" {% if filtro_estado == 'con_formulario' %}selected{% endif %}>Con Formulario</option>
+                        <option value="sin_formulario" {% if filtro_estado == 'sin_formulario' %}selected{% endif %}>Sin Formulario</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label>Nivel de Riesgo</label>
+                    <select name="riesgo">
+                        <option value="">Todos</option>
+                        <option value="Bajo" {% if filtro_riesgo == 'Bajo' %}selected{% endif %}>Bajo</option>
+                        <option value="Medio" {% if filtro_riesgo == 'Medio' %}selected{% endif %}>Medio</option>
+                        <option value="Alto" {% if filtro_riesgo == 'Alto' %}selected{% endif %}>Alto</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label>Puesto de Control</label>
+                    <input type="text" name="puesto" value="{{ filtro_puesto }}" placeholder="Código o nombre">
+                </div>
+                
+                <div class="filter-group">
+                    <label>Fecha Desde</label>
+                    <input type="date" name="fecha_desde" value="{{ filtro_fecha_desde }}">
+                </div>
+                
+                <div class="filter-group">
+                    <label>Fecha Hasta</label>
+                    <input type="date" name="fecha_hasta" value="{{ filtro_fecha_hasta }}">
+                </div>
+                
+                <div class="filter-group" style="display: flex; align-items: flex-end;">
+                    <button type="submit" class="btn-action" style="background: #0079c1; color: white; width: 100%; padding: 12px;">
+                        <i class="fas fa-search"></i> Buscar
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Tabla de Seguimientos -->
+        <div class="alertas-table-container">
+            <div class="table-title">
+                <i class="fas fa-list"></i>
+                Lista de Seguimientos de Anomalías
+            </div>
+            
+            {% if seguimientos %}
+            <table class="alertas-table">
+                <thead>
+                    <tr>
+                        <th>Estado</th>
+                        <th>Puesto de Control</th>
+                        <th>Flujo</th>
+                        <th>Nacionalidad</th>
+                        <th>Etareo/Sexo</th>
+                        <th>Fecha Envío</th>
+                        <th>Riesgo</th>
+                        <th>Formulario</th>
+                        <th>Completado Por</th>
+                        <th>Tiempo Resp.</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for seguimiento in seguimientos %}
+                    <tr>
+                        <td>
+                            <span class="estado-indicator {% if seguimiento.tiene_formulario %}con-formulario{% else %}sin-formulario{% endif %}"></span>
+                            <span class="badge {% if seguimiento.tiene_formulario %}badge-con-formulario{% else %}badge-sin-formulario{% endif %}">
+                                {% if seguimiento.tiene_formulario %}Completado{% else %}Pendiente{% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <strong>{{ seguimiento.nombre_puesto }}</strong><br>
+                            <code style="font-size: 11px;">{{ seguimiento.codigo_puesto }}</code>
+                        </td>
+                        <td>
+                            <span class="badge {% if seguimiento.tipo_flujo == 'Entradas' %}badge-pcm{% else %}badge-jz{% endif %}">
+                                {{ seguimiento.tipo_flujo }}
+                            </span>
+                        </td>
+                        <td><strong>{{ seguimiento.nacionalidad }}</strong></td>
+                        <td>
+                            <small>{{ seguimiento.etareo }} / {{ seguimiento.sexo }}</small>
+                        </td>
+                        <td>{{ seguimiento.fecha_envio_dia|date:"d/m/Y" }}<br><small style="color: #94a3b8;">{{ seguimiento.fecha_envio|date:"H:i" }}</small></td>
+                        <td>
+                            <span class="badge {% if seguimiento.riesgo == 'Alto' %}badge-riesgo-alto{% elif seguimiento.riesgo == 'Medio' %}badge-riesgo-medio{% else %}badge-riesgo-bajo{% endif %}">
+                                {{ seguimiento.riesgo }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if seguimiento.tiene_formulario %}
+                                <a href="{% url 'core:formulario_fase2_exito' formulario_id=seguimiento.formulario.id %}" class="btn-action btn-ver-formulario" style="padding: 6px 12px; font-size: 12px;">
+                                    <i class="fas fa-check-circle"></i> Ver
+                                </a>
+                            {% else %}
+                                <a href="{% url 'core:formulario_fase2_desde_seguimiento' seguimiento_id=seguimiento.id %}" class="btn-action btn-crear-formulario" style="padding: 6px 12px; font-size: 12px;">
+                                    <i class="fas fa-plus"></i> Crear
+                                </a>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if seguimiento.usuario_completo %}
+                                <strong style="font-size: 12px;">{{ seguimiento.usuario_completo.nombre }}</strong><br>
+                                <small style="color: #94a3b8;">{{ seguimiento.usuario_completo.email }}</small><br>
+                                <small style="color: #64748b;">{{ seguimiento.usuario_completo.dependencia }}</small>
+                            {% else %}
+                                <span style="color: #94a3b8; font-size: 12px;">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if seguimiento.tiempo_respuesta is not None %}
+                                <span style="font-weight: 600; color: {% if seguimiento.tiempo_respuesta <= 1 %}#10b981{% elif seguimiento.tiempo_respuesta <= 3 %}#f59e0b{% else %}#ef4444{% endif %};">
+                                    {{ seguimiento.tiempo_respuesta }} día{{ seguimiento.tiempo_respuesta|pluralize }}
+                                </span>
+                            {% else %}
+                                <span style="color: #94a3b8;">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if seguimiento.tiene_formulario %}
+                                <a href="{% url 'core:formulario_fase2_exito' formulario_id=seguimiento.formulario.id %}" class="btn-action btn-ver-formulario" style="padding: 6px 12px; font-size: 12px;">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            {% else %}
+                                <a href="{% url 'core:formulario_fase2_desde_seguimiento' seguimiento_id=seguimiento.id %}" class="btn-action btn-crear-formulario" style="padding: 6px 12px; font-size: 12px;">
+                                    <i class="fas fa-plus"></i>
+                                </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            <!-- Paginación -->
+            {% if seguimientos.has_other_pages %}
+            <div class="pagination">
+                {% if seguimientos.has_previous %}
+                <a href="?page=1{% if filtro_dependencia %}&dependencia={{ filtro_dependencia }}{% endif %}{% if filtro_tipo %}&tipo_establecimiento={{ filtro_tipo }}{% endif %}{% if filtro_puesto %}&puesto={{ filtro_puesto }}{% endif %}{% if filtro_fecha_desde %}&fecha_desde={{ filtro_fecha_desde }}{% endif %}{% if filtro_fecha_hasta %}&fecha_hasta={{ filtro_fecha_hasta }}{% endif %}{% if filtro_estado %}&estado={{ filtro_estado }}{% endif %}{% if filtro_riesgo %}&riesgo={{ filtro_riesgo }}{% endif %}">&laquo; Primera</a>
+                <a href="?page={{ seguimientos.previous_page_number }}{% if filtro_dependencia %}&dependencia={{ filtro_dependencia }}{% endif %}{% if filtro_tipo %}&tipo_establecimiento={{ filtro_tipo }}{% endif %}{% if filtro_puesto %}&puesto={{ filtro_puesto }}{% endif %}{% if filtro_fecha_desde %}&fecha_desde={{ filtro_fecha_desde }}{% endif %}{% if filtro_fecha_hasta %}&fecha_hasta={{ filtro_fecha_hasta }}{% endif %}{% if filtro_estado %}&estado={{ filtro_estado }}{% endif %}{% if filtro_riesgo %}&riesgo={{ filtro_riesgo }}{% endif %}">Anterior</a>
+                {% endif %}
+                
+                <span class="current">
+                    Página {{ seguimientos.number }} de {{ seguimientos.paginator.num_pages }}
+                </span>
+                
+                {% if seguimientos.has_next %}
+                <a href="?page={{ seguimientos.next_page_number }}{% if filtro_dependencia %}&dependencia={{ filtro_dependencia }}{% endif %}{% if filtro_tipo %}&tipo_establecimiento={{ filtro_tipo }}{% endif %}{% if filtro_puesto %}&puesto={{ filtro_puesto }}{% endif %}{% if filtro_fecha_desde %}&fecha_desde={{ filtro_fecha_desde }}{% endif %}{% if filtro_fecha_hasta %}&fecha_hasta={{ filtro_fecha_hasta }}{% endif %}{% if filtro_estado %}&estado={{ filtro_estado }}{% endif %}{% if filtro_riesgo %}&riesgo={{ filtro_riesgo }}{% endif %}">Siguiente</a>
+                <a href="?page={{ seguimientos.paginator.num_pages }}{% if filtro_dependencia %}&dependencia={{ filtro_dependencia }}{% endif %}{% if filtro_tipo %}&tipo_establecimiento={{ filtro_tipo }}{% endif %}{% if filtro_puesto %}&puesto={{ filtro_puesto }}{% endif %}{% if filtro_fecha_desde %}&fecha_desde={{ filtro_fecha_desde }}{% endif %}{% if filtro_fecha_hasta %}&fecha_hasta={{ filtro_fecha_hasta }}{% endif %}{% if filtro_estado %}&estado={{ filtro_estado }}{% endif %}{% if filtro_riesgo %}&riesgo={{ filtro_riesgo }}{% endif %}">Última &raquo;</a>
+                {% endif %}
+            </div>
+            {% endif %}
+            
+            {% else %}
+            <div style="text-align: center; padding: 40px; color: #64748b;">
+                <i class="fas fa-inbox" style="font-size: 48px; margin-bottom: 20px; opacity: 0.5;"></i>
+                <p style="font-size: 18px; font-weight: 600;">No se encontraron anomalías con los filtros seleccionados</p>
+                <p style="font-size: 14px; margin-top: 10px;">Intenta ajustar los filtros de búsqueda</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Prevenir inicialización del mapa en esta vista
+    (function() {
+        // Prevenir que dashboard.js inicialice el mapa
+        window.preventMapInit = true;
+        
+        // Sobrescribir initMap si existe
+        if (typeof window.initMap === 'function') {
+            window.originalInitMap = window.initMap;
+            window.initMap = function() {
+                console.log('Mapa deshabilitado en vista de seguimiento');
+                return;
+            };
+        }
+        
+        // Ocultar elementos del mapa inmediatamente
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', hideMapElements);
+        } else {
+            hideMapElements();
+        }
+        
+        function hideMapElements() {
+            const selectors = ['#viewDiv', '#mapView', '.map-container', '.sidebar', '.widget-container'];
+            selectors.forEach(selector => {
+                try {
+                    const elements = document.querySelectorAll(selector);
+                    elements.forEach(el => {
+                        if (el) {
+                            el.style.display = 'none';
+                            el.style.visibility = 'hidden';
+                            el.remove();
+                        }
+                    });
+                } catch(e) {
+                    console.log('Elemento no encontrado:', selector);
+                }
+            });
+        }
+    })();
+</script>
+
+<script>
+    // Asegurar que el logo se cargue correctamente
+    document.addEventListener('DOMContentLoaded', function() {
+        const header = document.querySelector('.header');
+        if (header) {
+            const headerLeft = header.querySelector('.d-flex.align-items-center');
+            if (headerLeft) {
+                // Agregar logo antes del título si no existe
+                if (!headerLeft.querySelector('.header-logo')) {
+                    const logo = document.createElement('img');
+                    logo.src = 'https://agenciavirtual.migraciones.gob.pe/agencia-virtual/assets/img/migraciones-logo-small.png';
+                    logo.alt = 'Migraciones';
+                    logo.className = 'header-logo';
+                    logo.style.cssText = 'width: 135px; height: auto; filter: brightness(0) invert(1); margin-right: 15px;';
+                    headerLeft.insertBefore(logo, headerLeft.firstChild);
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
+

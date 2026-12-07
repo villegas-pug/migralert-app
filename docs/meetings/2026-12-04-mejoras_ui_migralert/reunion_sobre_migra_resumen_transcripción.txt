@@ -1,0 +1,263 @@
+Reunion sobre MigrAlert
+vie, 4 dic 2026
+
+0:00 - Orador no identificado
+El enlace está en la caja de descripción para que busquen. Muchachos, ¿qué tal? ¿Cómo están? ¿Qué tal? ¿Qué tal Rooy?
+
+0:29 - Rooy Cristopher Guevara Villegas
+¿Qué tal Rosario?
+
+0:30 - Rolando F. Ichpas Tapia
+Es de comentarles tenemos treinta minutos máximo eh para para ver el temita de Migraler muchachos ¿Rooy? Ahí recuerda que comentaba de acá hay otro proyecto que se está viendo en Migraler. Ya. Ya. Entonces con Fernando, nos han pedido para hacer la propuesta y de las modificaciones de la interfaz, sobre todo en la parte de mejorar la presentación porque que sea entendible y ahí ha desarrollado este Fernando esa herramienta, lo va a explicar rápido y yo me quedo hasta las 3 con usted porque las 3 voy a ver el tema de del flujograma que están pidiendo para la subdirección, para la analítica.
+
+ A ver, presenta, Fernando, explícale.
+
+1:32 - Orador no identificado
+Y, este...
+
+1:34 - Fernando De la Torre
+Sí, sí, sí. Ya, ya, ya, ya. Sí. Dame un ratito, igual como era con una cosita.
+
+1:47 - Orador no identificado
+Ya, sal, gato. Bien valorado Fernando, ¿ese proyecto es Python y HTML?
+
+2:31 - Rooy Cristopher Guevara Villegas
+¿El que te mostré otra vez?
+
+2:43 - Fernando De la Torre
+el de Emigraler.
+
+2:45 - Rooy Cristopher Guevara Villegas
+Este que sale, ¿ves?
+
+2:47 - Fernando De la Torre
+Ajá, sí, sí. Esto inicialmente sí se hizo con el API de Javascript, pero después ya se le metieron más cosas con la ayuda de David y se puso con Django. Claro, Django y también Javascript, obviamente. Y después jala como el POSGRE es un POSGRE que es una base de datos resumen de data y app process el modelo se corre atrás y el resultado se pone en la base de datos y esto lee la base de datos nada más el resultado ese procesamiento ese procesamiento lo hace los ya tienes un pipeline Sí, así es.
+
+ Está hecho en R. El modelo núcleo, el kernel, está hecho en R. Ya corre todos los días. Se le puso un pylon con un poquito de Python y eso es lo que lo hace automático todos los días cuando encuentra data disponible. Procesa 50 minutos, creo, para hallarlo el modelo y los resultados lo pone en el Pogres. Y este visor lee eso, ¿no? En principio, tú necesitarías solamente el resultado del Pogres, pero si es que, bueno, vi tus demos de lo que mostraste, unos datos ahí bien bacán.
+
+ Si hay algo adicional que, como te había dicho, que esto sea mucho más, que no se meta mucho mano, sino las alertas salgan esporádicamente, sin clickear, por decirlo, habría que hacer algún campo más, digamos, un campo calculado en el POSGES nomás, para que salga, porque en el modelo ya no creo mucho, en el modelo solamente hayan las anomalías, salvo que se quiera hacer algo un poquito más, algo más novedoso.
+
+
+
+5:03 - Rooy Cristopher Guevara Villegas
+Fernando, ahí para este proyecto de Migraler, en cuanto a la interfaz, ¿tienes alguna idea más o menos de cómo quieres que se muestre la información?
+
+5:19 - Fernando De la Torre
+No sé por qué está lento esto.
+
+5:23 - Rooy Cristopher Guevara Villegas
+Por ejemplo, ahí es el tamaño de la burbuja, ¿qué quiere decir esa burbujita?
+
+5:31 - Fernando De la Torre
+que hay este volumen de flujo, flujo, flujo alto. Y en realidad, mira, esa alerta debería ser como una alerta como salen los sismos, una cosa así, que sale como si fueran círculos concéntricos que crecen y se apagan, algo así, ¿no? Como si fuera una alerta de verdad, una alerta de sismo, ¿no? Algo así se me ocurre, ¿no? Se quiso hacer en su momento. Creo que David no le encontró el control adecuado para eso.
+
+ Pero creo que ya va a escribir, me imagino, ¿no?
+
+6:10 - Rooy Cristopher Guevara Villegas
+Claro, ese volumen son viviendas de extranjeros. No, no, no.
+
+6:15 - Fernando De la Torre
+En este caso son, este, Migraler es, este, esos son los puntos de control, los puntos de control migratorio. O sea, este, por ejemplo, es, este, el aeropuerto Jorge Chávez Jorge Chávez mira este de aquí es el aeropuerto de Jorge Chávez si cliqueo aquí es el grupo aéreo número ocho que está al costadito del aeropuerto ¿no me entiendes? Este este es para los puntos de donde se hace el registro migratorio como en así como hay aquí también en Cusco, Pugo, Notagna y en la frontera pero en la frontera no son donde la gente pasa, que camina y sale, ¿no?
+
+ Claro, lógicamente el flujo es mucho menos ahí, pues. Más, más es en aeropuerto, Jorge Chávez, Cusco, Tacna, Puno, donde hay Ecuador, también hay más movimientos. Pero también hay otros puntos también, si tú ves acá, este, son puntos de registro, ¿no? Registro y control. Tú ves acá en el Perú ahí tenemos alrededor de ciento veinte de control migratorio. Algunos son más avanzados que otros. Avanzados en el sentido de que tienen mayor infraestructura.
+
+ Otros son más pequeñitos. Son puntos hasta de control itinerante.
+
+7:38 - Rooy Cristopher Guevara Villegas
+¿El tamaño de esa burbujita cambia cada día?
+
+7:41 - Orador no identificado
+Eso es a disposición visual.
+
+7:44 - Fernando De la Torre
+Porque, por ejemplo, no vas a comparar el del aeropuerto Jorge Chávez con uno de la selva. En el aeropuerto pasan cien miles y miles diarios y en cambio en la selva sólo pasan uno, dos, tres o diez por día. Habría que ver cómo...
+
+8:07 - Rooy Cristopher Guevara Villegas
+Fernando, pero ese flujo, esa cantidad que pasaron con otros migratorios, esa cantidad no debería también verse reflejado en el tamaño del ¿Lo hace? O sea, ahorita.
+
+8:21 - Fernando De la Torre
+Ahorita. Creo que no, este, yo le dije a a David que para equilibrar eso, este, hay una hay una función, un logaritmo, lo que hace es que los extremos de los valores, los un poco los equipare. Y creo que está con eso, ¿Ah? Pero si no, se pone normal y la verdad que debería demás, no?
+
+8:48 - Rooy Cristopher Guevara Villegas
+En realidad hay tamaños, no todos son del mismo tamaño. Sí, sí, sí. Tal vez sí lo está aplicando.
+
+8:57 - Fernando De la Torre
+Claro, está aplicando de alguna manera. Exactamente no sé, pero de repente le metió un logaritmo, doble logaritmo, algo por ahí que lo ha equiparado. Pero igual se nota algo de diferencia.
+
+9:11 - Rooy Cristopher Guevara Villegas
+Y ese color amarillo, Fernando?
+
+9:13 - Fernando De la Torre
+El rojo es cuando hay un alto ingreso o alto salida de en un día tal un día tal ahí este normalmente entran pues 100 por día y un momento otro entra 200 o 150 sale alerta y si es si es es mucho rojo si es medio naranja y si es normal bueno acá la han puesto verde no es esa regla este yo te la voy a pasar exactamente porque esa regla es aquí en el lado derecho este es lo controlamos por día este en los últimos siete días este por ejemplo voy a bajar esto acá hay siete días ¿no?
+
+ Como ves aquí de este en los últimos siete días ¿en cuántos había anomalías? En uno, dos, tres, si es cuatro más, es rojo. O sea, este o está dos, la es anomalía media. Y si es uno, en las semanas una anomalía nomás, entonces es el verde, es el aceptable. Es una regla que se le va a pasar exactamente el cálculo numérico que se hace. Igual acá, cuando se elecciona, sale la serie tiempo, o sea, de cada día, de cada día, ya no los últimos siete días, sino que va a salir más amplio, incluso de todo el año, para verlo con más detalle, y uno ya va analizando esto.
+
+ Así es, pero aquí como te dije, acá sabes que se trató de poner un pop-up por aquí abajito o por aquí ¿En el mapa? No tanto así, o sea, solito que esté flotante. Así como esta leyenda de aquí, otro flotante en otra esquina, donde constantemente esté saliendo alerta en Loreto, se incrementó el flujo en 30% y después alerta en Tacna, seguido, o sea, como TX, o como una grilla, ¿no? Alerta en Pagna, salidas se han disminuido en 80%, también habría que ver por qué, ¿no?
+
+ Y todas esas alertas, todos esos puntos que salen aquí, porque en realidad son alertas, va corriendo como una rueda, pues, ¿no? Mostrándose siempre, siempre, siempre. O sea, si son 30 alertas, bueno, y la pantallita, el pop-up es para 15, va saliendo ahí siempre. Ahora si ya la alerta pasa, ya se borra, solito automáticamente. Y si uno quiere ver una alerta de TACNA, le doy clic y me lleva al punto y sale el análisis, sale el lado derecho.
+
+ Algo así, o sea que solito esté mostrando sin necesidad, como si fuera un visor, un televisor esté viendo un directivo, un horario operativo y solito, ah mira, visualmente sin hacer ni un clic, en lo posible, porque si hay que hacer clic, ya puedes hacer clic. Para analizar, para llegar al detalle vos.
+
+12:26 - Rooy Cristopher Guevara Villegas
+Ya, sí, ya te entendía. ¿Algo más? ¿Qué más quisieron poner aquí?
+
+12:33 - Fernando De la Torre
+No, la mejora visual es de lo que tú mostraste, está mostrado este estilo de arte más actual. ¿Tú has visto, por ejemplo, han hecho un dashboard del dengue de las zonas donde están, hasta que vi un monstruo lo han hecho, no lo tengo ahorita, pero si puede buscar ya después, busca el dashboard del Dengue, busca monstruo, así también estilo dar, y donde hay hasta pronósticos, acá también se puede poner pronóstico, pero eso ya lo hacemos sobre la marcha, ahí llega a ser un trabajo en back también.
+
+ Ya. Ya, pero por lo pronto eso, estimado. Ya, ya Fernando.
+
+13:15 - Rooy Cristopher Guevara Villegas
+Ahorita claro, hay que ver, hay que trabajar, hay que mejorar la interfaz, no hay que tocar nada de este flujo, de todo el negocio.
+
+13:24 - Fernando De la Torre
+¿Quieres exactamente los nombres, las tablas, acceso, los tienes o te los paso todo eso?
+
+13:30 - Rooy Cristopher Guevara Villegas
+No, ahorita lo que quiero hacer es levantar la aplicación y sobre la aplicación ya desplegada o ahí en local, levantada en local, ahí este, trabajar en la interfaz. Ya, ya, ya, ya listo.
+
+13:42 - Fernando De la Torre
+Cualquier consulta que tengas, dudas, me escriben nomás o nos conectamos, al toque nada más no hay problema ahí te voy guiando.
+
+13:51 - Rooy Cristopher Guevara Villegas
+Fernando, entonces básicamente es eso las mejoras que quieres para la interfaz, ¿no?
+
+13:57 - Fernando De la Torre
+Sí, visualmente, o sea, por ejemplo esos circulitos que sean estilo como si fuera un temblor, un terremoto, o sea, tres, cuatro círculos concéntricos que va creciendo y se va chicando, se va creciendo y se va chicando, ¿no? No he podido hacer ese efecto. Sí.
+
+14:17 - Rolando F. Ichpas Tapia
+Otro detalle ahí, Rooy, también es, mira, fíjate, en la derecha, ¿ve? Yo la entiendo bien.
+
+14:25 - Fernando De la Torre
+Sí, está un poco confuso esto.
+
+14:28 - Rolando F. Ichpas Tapia
+O sea, no es muy entendible aún. Sí. Ahí los gráficos, por ejemplo, que sean entendibles. Ahí de repente, en base a tu experiencia, a lo que tú consideres que sea elegible, hay que hacer también la... Porque, mira, minimiza porque, por ejemplo, ahí en ese primer vistazo no se ve completo, ¿no? Mira, ve, o sea, no, no, la tabla, la tabla, o sea, el... Este, Fer, el mapa es el punto de entrada, pero después, después, donde nos interesan las estadísticas, mira, tú le haces clic en un punto, donde está el puente que trae una alerta roja, por ahí, haces clic y ahí automáticamente, mira, no deberían de disiparse, sino este...
+
+ Sí, de acuerdo, de acuerdo. Esa tabla debería tener más relevancia una vez que haces el clic, ¿no? O sea, el mapa nos sirve para dar un primer vistazo de la entrada del aplicativo, y una vez que tú entras a la al puesto de control, las estadísticas tienen que ser claras, por ejemplo esas estadísticas ahí, no le veo nada bonito, de verdad no me dicen nada, no sé qué opinas de ahí Rooy.
+
+15:55 - Rooy Cristopher Guevara Villegas
+Claro, lo que tú dices ahí Rolando, es que cuando le hacen click a ese punto, al punto de control, lo que debería visualizar ahí el usuario es el detalle, ver el tablerito que sale a la derecha, ver ese detalle, priorizar tal vez ahí la experiencia del usuario, ahí priorizar la experiencia del usuario, veo que también el tamaño de ese tablero, el espacio, por defecto, porque es más grande que el mapa, entonces ahí trabajar en eso...
+
+
+
+16:39 - Rolando F. Ichpas Tapia
+Mira, ahí para que de repente lo puedas dimensionar mejor, Rooy, es que entiendas qué es lo que busca este este aplicativo, porque si es que tú entiendes, incluso cuando tú le das el prompt a la IA, te lo va a generar bacanazo en función de lo que busca, entonces para eso, antes de mapear bases de datos, todo, es Fernando explícale cuál es el objetivo, o sea, qué es lo que quieres medir, por ejemplo, esos gráficos, qué es lo que está midiendo, esa serie, qué es lo que está midiendo, y si necesitan, no sé, profundizar conceptualmente, o sea, aún todavía no qué modelo estoy usando, no, a Rooy no le va a importar, acá lo que interesa es esa serie, qué que te muestre.
+
+ Sí. Esos detalles. ¿Para qué? Para que él ya va a poder, de repente, mejor, este, realizar la experiencia de usuario.
+
+17:40 - Fernando De la Torre
+Sí, sí, este, Rooy, mira, este, acá rápidamente solamente este, en el alerta que sale en el lado izquierdo, no tenemos rojo ahorita, por ejemplo, no hay algo crítico, pero sí tenemos naranja. Si yo pico en Cusco, me sale el detalle de de una semana, acá en esta tabla gría, de los últimos siete días, y cómo se ha comportado en cada día, si la anomalía salió continua, no continua, una, dos, tres, cuatro, ellos, ¿no?
+
+ Y si pico en una, porque en una tal, acá sale, por ejemplo, la República Dominicana, adulto, adulto femenino, ¿no? Otro que ha salido, por ejemplo, uno de Chile, niños masculinos. Esa clasificación de serie nosotros ya la hemos procesado, que son una combinación de alrededor, creo, de 1.200 combinaciones que salían. Combinas la nacionalidad con el rango etario, el sexo, este, ¿qué más? Son tres, la nacionalidad, este.
+
+ Fernando, ahí, ahí este, dice anomalías, o sea, ¿qué qué tipo de anomalías? Este, la anomalía es este del flujo que normalmente pasan en un puesto de registro, este, de control, normalmente pasan, este, no sé, uno debe conocerlo, un puesto pasa alrededor de entre cincuenta y cien personas, pero si si sube más de eso, el modelo ya lo detecta, y lo pone como anomalía. Si sale ciento cincuenta y normalmente salía cien, entonces hay una anomalía.
+
+ Y si sale al día siguiente también lo va a seguir este mostrando y te va a salir y por eso es que acá analiza los últimos siete días.
+
+19:34 - Rooy Cristopher Guevara Villegas
+¿Y eso lo tipifica? Y en base a eso ¿Les pone colores?
+
+19:38 - Fernando De la Torre
+Bueno, la anomalía acá del lado derecho le pone rojo a todos porque para identificar que es anomalía y el blanco es que no hay, ¿No?
+
+19:46 - Rooy Cristopher Guevara Villegas
+Nada más que por ejemplo el el treinta de 30 noviembre de ya noviembre que está rojo, hay tres filas, hay cuatro filas en rojo, 30 de noviembre, ¿y a eso qué me dicen? ¿Entrada?
+
+19:56 - Fernando De la Torre
+Hay tres filas en rojo, ¿el naranja?
+
+19:59 - Rooy Cristopher Guevara Villegas
+El de 30 de noviembre.
+
+20:00 - Fernando De la Torre
+30, ¿dónde está eso?
+
+20:02 - Rooy Cristopher Guevara Villegas
+En la columna, 30 de noviembre, en el cuadrito, ¿no? Claro, acá es 30 de noviembre, pero sí.
+
+20:10 - Fernando De la Torre
+Ahí se han producido cuatro alertas, pero de cuatro nacionalidades distintas. Acá, por ejemplo, sale China, Costa Rica, bueno, otra vez China, pero es China adulto, nivel adulto y masculino. El otro es China adulto femenino. Tres, cuatro, cuatro, en esa fila, en esa columna, ¿qué es lo que visualizo? Ah, no, no. Acá, este, está, está, este, analizado por fila nomás. Fila, acá, mira, acá.
+
+21:12 - Orador no identificado
+O sea, ya, ese, ese, ese grafiquito.
+
+21:15 - Rooy Cristopher Guevara Villegas
+Ese gráfico, ese, el histórico de, de, de esa serie.
+
+21:19 - Fernando De la Torre
+En este caso es adulto femenino de China. Ajá. Este, ya no los últimos siete días, como sale aquí, sino ya el último año ya, los últimos de enero.
+
+21:30 - Rooy Cristopher Guevara Villegas
+Mira, esperá un toque a la tablita, a la tablerita, ya mira, ahí en 30 de noviembre, ya esa fila, la primera fila, la que está azul, dice entradas, China, República, Nacionalidad, dice el grupo de adulto, adulto femenino, femenino, ya solamente es una, está haciendo referencia a un ciudadano, no al un grupo de viajeros con esa característica, que sea adulto, que sea femenino, que sea chino.
+
+22:04 - Fernando De la Torre
+Esa combinación de serie, esa combinación, la expone aquí y todas las combinaciones que haya salido con alerta las va a poner aquí. Y si tú quieras analizar una, de a qué se debe, y bueno, si tú te fijas acá en el gráfico de esa fila, ahí se nota que en las últimas semanas A ver este, para ver la información que te muestra en el tooltip, a ver explica ahí en el punto del grafiquito, ahí, ahí, a ver qué dice, cantidad, registro 20, detectados, registros, anomalías, 20, acá te dice la anomalía, pero o sea, no te detalla qué tipo de anomalía, ¿no?
+
+
+
+22:50 - Rooy Cristopher Guevara Villegas
+O ya se entiende que anomalías porque el...
+
+22:54 - Fernando De la Torre
+lo hice mira es una entrada o sea es una entrada este que o sea que porque acá también hay una salida acá hay una salida igual este en el sumarizado de salidas acá este ha tenido dos altos o dos rojos y acá sale esos dos rojos el 29 y el 30 y este es para la combinación de china adulto masculino o sea por ahora la aplicación la única la única anomalía que que identifica es cuando el flujo es mayor en ciertos ¿no?
+
+
+
+23:29 - Rooy Cristopher Guevara Villegas
+Rangos. Cierta combinación. Sí.
+
+23:31 - Fernando De la Torre
+O es menor también también o es este cuando es este entradas el flujo de entrada o el flujo de salida la cantidad la cantidad como tal de del día pues. Ya ya ya.
+
+23:45 - Rooy Cristopher Guevara Villegas
+Sí.
+
+23:46 - Orador no identificado
+Más o menos voy entendiendo esto. Sí sí sí.
+
+23:50 - Rooy Cristopher Guevara Villegas
+Bueno es la esta pantalla, no? Sí, sí, sí, estas dos.
+
+23:55 - Fernando De la Torre
+Este gráfico, bueno, y el origen que sale del mapa.
+
+23:59 - Rooy Cristopher Guevara Villegas
+Cuando tú levantas el Django y el From, levantas las dos instancias, ¿cómo haces? No, al inicio sólo carga el mapa y el lado derecho está vacío, hasta que tú cliques. No, no, no, me refiero a tú cuando lo mediante el CLI, mediante la línea de cómo levantas el Django, el backend y cómo levantas el front, eso lo ve David, tú le pasas el código fuente y él lo despliega.
+
+24:31 - Fernando De la Torre
+Claro, esto está desplegado aquí en este, ya tiene incluso usuario y password, yo solo veo el loggeo, me loggeo y sale esto, nada más, claro ya lo desplegó en un servicio que está corriendo en uno de los nodos. Si es que lo va a hacer con Django, bueno, claro, sería la forma, pero cualquier otra herramienta ya tú nos dirás.
+
+25:02 - Rooy Cristopher Guevara Villegas
+Ya, Fernando, entonces creo que hemos pasado el código fuente, ¿no?
+
+25:08 - Fernando De la Torre
+Lo pido y te lo paso.
+
+25:11 - Rooy Cristopher Guevara Villegas
+el código fuente ¿no? O está separado, fron y back.
+
+25:14 - Fernando De la Torre
+Ah, no, este, claro, este, se entiende de que como tú ya, como ibas arrollando la parte detrás, cómo se llenó la base de datos, porque eso viene de un modelo. Ya no, pues, es solo el acceso a la base de datos y el código.
+
+25:28 - Rooy Cristopher Guevara Villegas
+No, no, no, igual, claro, o sea, tú me pasas el proyecto, tengo que levantar el proyecto en desarrollo, en mi equipo.
+
+25:35 - Fernando De la Torre
+Ah, ya.
+
+25:36 - Rooy Cristopher Guevara Villegas
+Lo tengo que levantar.
+
+25:37 - Fernando De la Torre
+Ya, ya, ya.
+
+25:38 - Rooy Cristopher Guevara Villegas
+ahí tengo que hacer las actualizaciones, las modificaciones.
+
+25:44 - Fernando De la Torre
+Lo voy a coordinar eso con David para que todo lo necesario te lo voy pasando.
+
+25:55 - Rolando F. Ichpas Tapia
+Ya Rolando, entonces. Ya muchachos, Rooy ahí con Per, ahí está. La parte del modelo, todo Eso no te preocupes, eso incluso vamos a modificar porque ese modelo como está a mí no me parece está bien. Sí, sí, sí, sí. Pero esos resultados ya con él va a entrar un nuevo. Ya estamos coordinando. Mañana creo va a entrar uno nuevo. Casi empezado. Y ahí lo vamos a hacer. Lo vamos a poner ahí para que para que para que el modelo modifique.
+
+ Y ahí de repente es probable que el modelo va a guardar un resultado en una tabla. Sí. Y de ahí ya tú consumes fue algo así no práctica no sí sí está bien está perfecto este enrolando ya igual vamos a ir coordinando ya ahí con Fernando también vas más coordinando y voy a ir pasando este roy este lo que ha pedido ya

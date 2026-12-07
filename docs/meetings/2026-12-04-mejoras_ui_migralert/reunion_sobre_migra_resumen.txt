@@ -1,0 +1,45 @@
+Reunion sobre MigrAlert
+vie, 4 dic 2026
+
+Resumen:
+
+La reunión definió mejoras de visualización para Migralert sin alterar la lógica de negocio.
+• El mapa será la vista inicial con alertas animadas y seleccionables.
+• Las anomalías reflejan cambios en flujos diarios durante siete días.
+• La escala de burbujas y la regla exacta de color siguen pendientes.
+• Se prevén cambios en el modelo y su integración con la aplicación.
+
+
+Elementos de acción:
+
+* Fernando De la Torre: Comparte la regla exacta y el cálculo numérico usados para asignar los colores de las alertas.
+* Rooy: Busca un ejemplo del dashboard de dengue para orientar la mejora visual.
+* Rooy: Levanta la aplicación en local o en el entorno desplegado y trabaja en las mejoras de la interfaz sin modificar el flujo del negocio.
+* Fernando De la Torre: Coordina con David y comparte con Rooy el código fuente y los elementos necesarios para levantar el proyecto en desarrollo.
+* Rolando: Pásale a Rooy lo que ha pedido.
+
+
+Puntos clave de la discusión:
+
+Arquitectura y funcionamiento de Migralert
+Rolando presentó el objetivo de preparar una propuesta de cambios en la interfaz y dio paso a Fernando. Fernando describió la tecnología de la aplicación, el procesamiento automatizado del modelo y los puntos de control migratorio que aparecen en el mapa.
+
+Alertas, mapa y experiencia de usuario
+Fernando y Rooy revisaron el significado de las burbujas, las diferencias de volumen entre puntos de control y la clasificación visual de las anomalías. Fernando propuso alertas animadas y una lista flotante; luego se acordó enfocar el trabajo en la interfaz y hacer más comprensibles las estadísticas y los detalles.
+
+Objetivo de las estadísticas y detalle de alertas
+Rolando enfatizó que las estadísticas deben ser legibles y priorizarse después de seleccionar un punto, y pidió aclarar qué mide cada gráfico y serie para orientar el diseño. Fernando comenzó a explicar la información de las alertas y el detalle de los últimos siete días; la explicación queda en curso en el material disponible.
+
+Clasificación de series y detección de anomalías
+Fernando describió las combinaciones de nacionalidad, edad y sexo que conforman las series del tablero, así como la detección de anomalías basada en cambios del flujo de personas. Aclaró la codificación visual de las alertas y explicó cómo interpretar las filas y los gráficos históricos.
+
+Despliegue y acceso al proyecto
+Rooy preguntó cómo se levantan el backend y el frontend y precisó que necesita ejecutar el proyecto en su equipo para desarrollar cambios. Fernando explicó que la aplicación ya está desplegada y acordó coordinar con David la entrega del código y los demás elementos necesarios.
+
+Revisión del modelo y coordinación
+Rolando indicó que el modelo actual se modificará y que están coordinando la incorporación de una nueva persona para trabajar en ello. Mencionó como posibilidad que los resultados se guarden en una tabla para que la aplicación los consuma, y señaló que la coordinación continuará con Fernando.
+
+
+Bloc de notas:
+
+* No hay notas

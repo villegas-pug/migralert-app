@@ -1,0 +1,204 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard de Anomalías Migratorias{% endblock %}
+
+{% block page_title %}Sistema de Anomalías Migratorias{% endblock %}
+
+{% block content %}
+<div class="map-container">
+    <div id="mapView" class="map-view"></div>
+    
+    <!-- Controles del mapa -->
+    <div class="map-controls">
+        <div class="control-group">
+            <button class="btn btn-light btn-sm" id="zoomIn" title="Acercar">
+                <i class="fas fa-plus"></i>
+            </button>
+            <button class="btn btn-light btn-sm" id="zoomOut" title="Alejar">
+                <i class="fas fa-minus"></i>
+            </button>
+            <button class="btn btn-light btn-sm" id="resetView" title="Vista inicial">
+                <i class="fas fa-home"></i>
+            </button>
+        </div>
+        
+        <div class="control-group">
+            <button class="btn btn-light btn-sm" id="toggleSatellite" title="Vista satelital">
+                <i class="fas fa-satellite"></i>
+            </button>
+            <button class="btn btn-light btn-sm" id="toggleTerrain" title="Vista de terreno">
+                <i class="fas fa-mountain"></i>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Información de la dependencia seleccionada -->
+    <div class="info-panel" id="infoPanel" style="display: none;">
+        <div class="info-header">
+            <h6 id="infoTitle">Información de Dependencia</h6>
+            <button class="btn btn-sm btn-outline-secondary" id="closeInfoPanel">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="info-content" id="infoContent">
+            <!-- Contenido dinámico -->
+        </div>
+    </div>
+    
+    <!-- Leyenda -->
+    <div class="legend-panel">
+        <h6><i class="fas fa-info-circle"></i> Leyenda</h6>
+        <div class="legend-item">
+            <span class="legend-color" style="background-color: #dc3545;"></span>
+            <span class="legend-text">Dependencias Principales</span>
+        </div>
+        <div class="legend-item">
+            <span class="legend-color" style="background-color: #fd7e14;"></span>
+            <span class="legend-text">Oficinas Regionales</span>
+        </div>
+        <div class="legend-item">
+            <span class="legend-color" style="background-color: #20c997;"></span>
+            <span class="legend-text">Puestos de Control</span>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para detalles de dependencia -->
+<div class="modal fade" id="dependenciaModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">Detalles de Dependencia</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Contenido dinámico -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-primary" id="verDetalles">Ver Detalles Completos</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.map-container {
+    position: relative;
+    height: calc(100vh - 120px);
+    width: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.map-view {
+    height: 100%;
+    width: 100%;
+}
+
+.map-controls {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+}
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 10px;
+}
+
+.control-group .btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.info-panel {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    min-width: 300px;
+    max-width: 400px;
+    z-index: 1000;
+}
+
+.info-header {
+    padding: 15px;
+    border-bottom: 1px solid #dee2e6;
+    display: flex;
+    justify-content: between;
+    align-items: center;
+}
+
+.info-content {
+    padding: 15px;
+}
+
+.legend-panel {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    padding: 15px;
+    z-index: 1000;
+}
+
+.legend-panel h6 {
+    margin-bottom: 10px;
+    color: #495057;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.legend-color {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    margin-right: 10px;
+}
+
+.legend-text {
+    font-size: 0.9rem;
+    color: #6c757d;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .map-controls {
+        top: 10px;
+        right: 10px;
+    }
+    
+    .info-panel {
+        top: 10px;
+        left: 10px;
+        min-width: 250px;
+    }
+    
+    .legend-panel {
+        bottom: 10px;
+        left: 10px;
+    }
+}
+</style>
+{% endblock %}

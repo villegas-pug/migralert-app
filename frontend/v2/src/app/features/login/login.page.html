@@ -1,0 +1,87 @@
+<main id="contenido" class="login">
+  <section class="login__card" aria-labelledby="login-titulo">
+    <header class="login__header">
+      <img src="images/migraciones-logo.png" alt="Superintendencia Nacional de Migraciones — Perú" width="240" height="72" />
+      <h1 id="login-titulo">MigrAlert</h1>
+      <p>Geovisor de anomalías migratorias</p>
+    </header>
+
+    <form class="login__form" (submit)="ingresar($event)" novalidate>
+      <div aria-live="assertive">
+        @if (error()) {
+          <div class="alert alert--error" role="alert">
+            <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+            <span>{{ error() }}</span>
+          </div>
+        }
+      </div>
+
+      <div class="field">
+        <label for="username">Usuario</label>
+        <input
+          id="username"
+          class="input"
+          type="text"
+          autocomplete="username"
+          [formField]="f.username"
+          [attr.aria-invalid]="f.username().touched() && f.username().invalid()"
+          aria-describedby="username-err"
+        />
+        <span id="username-err" class="field__error">
+          @if (f.username().touched()) {
+            {{ f.username().errors()[0]?.message }}
+          }
+        </span>
+      </div>
+
+      <div class="field">
+        <label for="password">Contraseña</label>
+        <div class="password">
+          <input
+            id="password"
+            class="input"
+            [type]="verPassword() ? 'text' : 'password'"
+            autocomplete="current-password"
+            [formField]="f.password"
+            [attr.aria-invalid]="f.password().touched() && f.password().invalid()"
+            aria-describedby="password-err"
+          />
+          <button
+            type="button"
+            class="btn btn--ghost btn--icon"
+            (click)="verPassword.set(!verPassword())"
+            [attr.aria-label]="verPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            [attr.aria-pressed]="verPassword()"
+          >
+            <i class="fa-solid" [class.fa-eye]="!verPassword()" [class.fa-eye-slash]="verPassword()" aria-hidden="true"></i>
+          </button>
+        </div>
+        <span id="password-err" class="field__error">
+          @if (f.password().touched()) {
+            {{ f.password().errors()[0]?.message }}
+          }
+        </span>
+      </div>
+
+      <button type="submit" class="btn btn--primary login__submit" [disabled]="f().submitting()">
+        @if (f().submitting()) {
+          <span class="spinner" aria-hidden="true"></span> Verificando…
+        } @else {
+          <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Iniciar sesión
+        }
+      </button>
+    </form>
+
+    @if (mock) {
+      <aside class="alert alert--info login__mock" aria-label="Datos de prueba">
+        <i class="fa-solid fa-flask" aria-hidden="true"></i>
+        <div>
+          <strong>Prototipo con datos ficticios.</strong>
+          Administrador: <code>admin / admin123</code> · Inspector: <code>inspector / inspector123</code>
+        </div>
+      </aside>
+    }
+
+    <footer class="login__footer">Superintendencia Nacional de Migraciones · Perú</footer>
+  </section>
+</main>

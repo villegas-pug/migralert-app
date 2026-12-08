@@ -1,0 +1,224 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--header-h);
+  padding: 0 var(--space-4);
+  background: var(--header-bg);
+  color: #fff;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.25);
+}
+
+/* Modo sala (A-01): sin cromo; se sale desde el propio geovisor */
+.header--sala {
+  display: none;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: #fff;
+  text-decoration: none;
+  flex-shrink: 0;
+  &__logo {
+    height: 34px;
+    width: auto;
+  }
+  &__name {
+    font-weight: 700;
+    font-size: var(--fs-lg);
+    letter-spacing: 0.02em;
+    padding-left: var(--space-3);
+    border-left: 1px solid rgb(255 255 255 / 0.35);
+  }
+}
+
+.header__title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-sm);
+  color: rgb(255 255 255 / 0.85);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.on-header {
+  color: #fff;
+  &:hover {
+    background: rgb(255 255 255 / 0.12) !important;
+  }
+}
+.on-header-btn {
+  background: rgb(255 255 255 / 0.12);
+  border-color: rgb(255 255 255 / 0.35);
+  color: #fff;
+}
+
+.nav {
+  display: flex;
+  gap: var(--space-1);
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    color: rgb(255 255 255 / 0.85);
+    text-decoration: none;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    &:hover {
+      background: rgb(255 255 255 / 0.12);
+    }
+    &.activo {
+      background: rgb(255 255 255 / 0.18);
+      color: #fff;
+    }
+  }
+}
+.nav-toggle {
+  display: none;
+  color: #fff;
+}
+
+.user-menu {
+  position: relative;
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 40px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-sm);
+    border: 1px solid rgb(255 255 255 / 0.3);
+    background: rgb(255 255 255 / 0.08);
+    font: inherit;
+    font-size: var(--fs-sm);
+    cursor: pointer;
+  }
+  &__name {
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &__list {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    min-width: 220px;
+    margin: 0;
+    padding: var(--space-1);
+    list-style: none;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
+    button {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      width: 100%;
+      min-height: 40px;
+      padding: 0 var(--space-3);
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-size: var(--fs-sm);
+      text-align: left;
+      cursor: pointer;
+      &:hover {
+        background: var(--surface-2);
+      }
+    }
+  }
+}
+
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  outline: none;
+}
+
+.perfil {
+  margin: 0;
+  display: grid;
+  gap: var(--space-3);
+  div {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: var(--space-3);
+  }
+  dt {
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+  }
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+@media (max-width: 1023px) {
+  .header__title {
+    display: none;
+  }
+  .nav-toggle {
+    display: inline-flex;
+  }
+  .nav {
+    display: none;
+    position: absolute;
+    top: var(--header-h);
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    padding: var(--space-2);
+    background: var(--header-bg);
+    box-shadow: var(--shadow);
+    &--abierta {
+      display: flex;
+    }
+    a {
+      min-height: 44px;
+    }
+  }
+  .header__actions {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 599px) {
+  .brand__logo {
+    display: none;
+  }
+  .brand__name {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .user-menu__name {
+    display: none;
+  }
+}

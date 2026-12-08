@@ -1,0 +1,938 @@
+[
+  {
+    "sIdDependencia": "01",
+    "nombre": "JZ TUMBES",
+    "direccion": "AV. Tumbes Norte N°1751- Tumbes",
+    "tipo": "JZ",
+    "descJZ": "Jefatura Zonal Tumbes",
+    "lon": -80.441376334,
+    "lat": -3.5550422162
+  },
+  {
+    "sIdDependencia": "03",
+    "nombre": "PTO. JULI",
+    "direccion": "Caseta en sesión de uso en el mismo Puerto Juli.",
+    "tipo": "PCM",
+    "descJZ": "Jefatura Zonal Puno",
+    "lon": -69.4606723692,
+    "lat": -16.2034575997
+  },
+  {
+    "sIdDependencia": "04",
+    "nombre": "PTO. PUNO",
+    "direccion": "Puerto Muelle Puno, Referencia: Al final de la Av. Titicaca",
+    "tipo": "PCM",
+    "descJZ": "Jefatura Zonal Puno",
+    "lon": -70.0143745472,
+    "lat": -15.8349290944
+  },
+  {
+    "sIdDependencia": "05",
+    "nombre": "AEROPUERTO INTERNACIONAL INCA MANCO CAPAC JULIACA",
+    "direccion": "Av. Aviación s/n, Juliaca, Provincia de San Román.",
+    "tipo": "PCM",
+    "descJZ": "Jefatura Zonal Puno",
+    "lon": -70.1566717202,
+    "lat": -15.4703915439
+  },
+  {
+    "sIdDependencia": "06",
+    "nombre": "JZ PIURA",
+    "direccion": "Esquina Av. Sullana s/n con Integración – Piura",
+    "tipo": "JZ",
+    "descJZ": "Jefatura Zonal Piura",
+    "lon": -80.6326923,
+    "lat": -5.2016853
+  },
+  {
+    "sIdDependencia": "09",
+    "nombre": "PAITA",
+    "direccion": "Terminal Portuario Euroandinos - Calle El Ferrocarril S/Nº. Paita",
+    "tipo": "PCM",
+    "descJZ": "Jefatura Zonal Piura",
+    "lon": -81.1104519,
+    "lat": -5.0844648
+  },
+  {
+    "sIdDependencia": "10",
+    "nombre": "PCF LA TINA",
+    "direccion": "Ca. Puente Internacional 015 Suyo. Ayabaca",
+    "tipo": "PCF",
+    "descJZ": "Jefatura Zonal Piura",
+    "lon": -80.0027805562,
+    "lat": -4.5125427096
+  },
+  {
+    "sIdDependencia": "103",
+    "nombre": "PVM YURIMAGUAS",
+    "direccion": "Jr. Alfonso Ugarte N° 1114 - Provincia: Alto Amazonas.",
+    "tipo": "PVM",
+    "descJZ": "Jefatura Zonal Tarapoto",
+    "lon": -76.1189179912,
+    "lat": -5.8927807957
+  },
+  {
+    "sIdDependencia": "105",
+    "nombre": "PCM TRUJILLO AICMP",
+    "direccion": "Ruta al Aeropuerto 104, Huanchaco",
+    "tipo": "PCM",
+    "descJZ": "Jefatura Zonal Trujillo",
+    "lon": -79.1079025604,
+    "lat": -8.0855055746
+  },
+  {
+    "sIdDependencia": "107",
+    "nombre": "BREÑA",
+    "direccion": "Prolongación Av. Espa?a 734 BRE?A – LIMA",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Lima",
+    "lon": -77.0432363,
+    "lat": -12.0582183
+  },
+  {
+    "sIdDependencia": "108",
+    "nombre": "LIMAV",
+    "direccion": "Prolongación Av. Espa?a 734 BRE?A – LIMA",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Lima",
+    "lon": -77.0447899,
+    "lat": -12.0581272
+  },
+  {
+    "sIdDependencia": "109",
+    "nombre": "PCM TUMBES ACPCR",
+    "direccion": "Panamericana Norte km 1276, Tumbes. Provincia:",
+    "tipo": "PCM",
+    "descJZ": "Jefatura Zonal Tumbes",
+    "lon": -80.3844788538,
+    "lat": -3.5509847274
+  },
+  {
+    "sIdDependencia": "11",
+    "nombre": "PCF EL ALAMOR",
+    "direccion": "Caserío El Alamor (Lancones -Sullana). Provincia: Sullana. Distrito: Lancones",
+    "tipo": "PCF",
+    "descJZ": "Jefatura Zonal Piura",
+    "lon": -80.397714278,
+    "lat": -4.4776097839
+  },
+  {
+    "sIdDependencia": "110",
+    "nombre": "MAC SURCO (JOCKEY PLAZA)",
+    "direccion": "Centro Comercial Jockey Plaza, Av. Javier Prado Este 4201",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Lima",
+    "lon": -76.9772707628,
+    "lat": -12.0850121938
+  },
+  {
+    "sIdDependencia": "111",
+    "nombre": "MAC LIMA SUR",
+    "direccion": "CC. Open Plaza Atocongo. Av. Circunvalación N° 1801, San Juan De Miraflores, Lima",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Lima",
+    "lon": -76.9824419,
+    "lat": -12.1472754
+  },
+  {
+    "sIdDependencia": "112",
+    "nombre": "JZ CALLAO",
+    "direccion": "CC. Mall Aventura Plaza, AV. Óscar R. Benavides 3866 - MAC CALLAO",
+    "tipo": "JZ",
+    "descJZ": "Jefatura Zonal Callao",
+    "lon": -77.1041305,
+    "lat": -12.0561003
+  },
+  {
+    "sIdDependencia": "115",
+    "nombre": "CEBAF LA TINA - MACARA",
+    "direccion": "EJE VIAL N°3 MACARÁ - ECUADOR",
+    "tipo": "CEBAF",
+    "descJZ": "Jefatura Zonal Piura",
+    "lon": -79.9431079973,
+    "lat": -4.3835950263
+  },
+  {
+    "sIdDependencia": "116",
+    "nombre": "PCM PUERTO MAYOR",
+    "direccion": "Terminal Portuario Enapu, Av. La Marina 1383, Iquitos",
+    "tipo": "PCM",
+    "descJZ": "Jefatura Zonal Iquitos",
+    "lon": -73.240834,
+    "lat": -3.7302787
+  },
+  {
+    "sIdDependencia": "117",
+    "nombre": "PCF TRIPARTITO",
+    "direccion": "POR EL NORTE AVENIDA PRINCIPAL A BOLIVIA-COLINDANTE CON EL MÓDULO CÍVICO POLICIAL TRIPARTITO",
+    "tipo": "PCF",
+    "descJZ": "Jefatura Zonal Tacna",
+    "lon": -69.4700941741,
+    "lat": -17.4941306751
+  },
+  {
+    "sIdDependencia": "118",
+    "nombre": "PCM PTO CHANCAY",
+    "direccion": "TERMINAL PORTUARIO DE CHANCAY",
+    "tipo": "PCM",
+    "descJZ": "Jefatura Zonal Callao",
+    "lon": -77.2723253213,
+    "lat": -11.5852646518
+  },
+  {
+    "sIdDependencia": "119",
+    "nombre": "PCM GRUPO AEREO 8",
+    "direccion": "Aeronaves AV. Bocanegra Callao 07031",
+    "tipo": "PCM",
+    "descJZ": "Jefatura Zonal Callao",
+    "lon": -77.1104866796,
+    "lat": -12.0118439078
+  },
+  {
+    "sIdDependencia": "12",
+    "nombre": "PCM PUERTO LOBITOS",
+    "direccion": "Huarmey",
+    "tipo": "PCM",
+    "descJZ": "Jefatura Zonal Chimbote",
+    "lon": -78.1569385627,
+    "lat": -10.065169861
+  },
+  {
+    "sIdDependencia": "120",
+    "nombre": "PCM PUCALLPA AIDAR",
+    "direccion": "AV. AEROPUERTO SN - CARRETERA FEDERICO BASADRE KM 5 - YARINACOCHA",
+    "tipo": "PCM",
+    "descJZ": "Jefatura Zonal Pucallpa",
+    "lon": -74.5737344737,
+    "lat": -8.3847631812
+  },
+  {
+    "sIdDependencia": "121",
+    "nombre": "PCM PUERTO PISCO",
+    "direccion": "Carretera Punta Pejerrey Km 39, Paracas 11550 – Pisco - Ica",
+    "tipo": "PCM",
+    "descJZ": "Jefatura Zonal Ica",
+    "lon": -76.2465035956,
+    "lat": -13.8115731803
+  },
+  {
+    "sIdDependencia": "122",
+    "nombre": "PCM ILO AIGJFMS",
+    "direccion": "Carretera Costanera Sur Km 7 - 8 Pampa De Palos S/N - ILO",
+    "tipo": "PCM",
+    "descJZ": "Jefatura Zonal Tacna",
+    "lon": -71.3447696757,
+    "lat": -17.6785867649
+  },
+  {
+    "sIdDependencia": "123",
+    "nombre": "PCM PTO MALDONADO AIPA",
+    "direccion": "Carretera Pastora CP La Joya Km. 7, Puerto Maldonado",
+    "tipo": "PCM",
+    "descJZ": "Jefatura Zonal Puerto Maldonado",
+    "lon": -69.2213491813,
+    "lat": -12.6035666941
+  },
+  {
+    "sIdDependencia": "124",
+    "nombre": "PCF TINICACHI",
+    "direccion": "Plaza de Armas S/N – Tinicachi",
+    "tipo": "PCF",
+    "descJZ": "Jefatura Zonal Puno",
+    "lon": -68.9618401399,
+    "lat": -16.1984347334
+  },
+  {
+    "sIdDependencia": "14",
+    "nombre": "PCM CUSCO AIAVA",
+    "direccion": "Av. Velasco Astete S/N. Povincia: Cusco Distrito:",
+    "tipo": "PCM",
+    "descJZ": "Jefatura Zonal Cusco",
+    "lon": -71.9437866763,
+    "lat": -13.5381228564
+  },
+  {
+    "sIdDependencia": "15",
+    "nombre": "JZ CHICLAYO",
+    "direccion": "Calle La Plata N° 30, Urb. San Eduardo, Chiclayo",
+    "tipo": "JZ",
+    "descJZ": "Jefatura Zonal Chiclayo",
+    "lon": -79.8369373,
+    "lat": -6.7783144
+  },
+  {
+    "sIdDependencia": "17",
+    "nombre": "PCF LA BALSA",
+    "direccion": "Calle Principal Mz.A S/N, Caserío La Balsa- San Ignacio -",
+    "tipo": "PCF",
+    "descJZ": "Jefatura Zonal Cajamarca",
+    "lon": -79.1256348,
+    "lat": -4.9769441
+  },
+  {
+    "sIdDependencia": "19",
+    "nombre": "PCM TUMBES APCR",
+    "direccion": "Perú: Centro Binacional en Atención Frontera Km 1293 Eje Vial N°01 Provincia Tumbes. Distrito. Zarumilla",
+    "tipo": "PCM",
+    "descJZ": "Jefatura Zonal Tumbes",
+    "lon": -80.2501286703,
+    "lat": -3.510603938
+  },
+  {
+    "sIdDependencia": "20",
+    "nombre": "JZ TRUJILLO",
+    "direccion": "Av. Víctor LaAv. Larco N°1216 y Psje. Las Torcazas N°1209 Urb. Los Pinos",
+    "tipo": "JZ",
+    "descJZ": "Jefatura Zonal Trujillo",
+    "lon": -79.0401430916,
+    "lat": -8.1256311061
+  },
+  {
+    "sIdDependencia": "22",
+    "nombre": "PUERTO SALAVERRY",
+    "direccion": "PUERTO SALAVERRY, Trujillo, Salaverry",
+    "tipo": "PCM",
+    "descJZ": "Jefatura Zonal Trujillo",
+    "lon": -78.976578939,
+    "lat": -8.2241887543
+  },
+  {
+    "sIdDependencia": "25",
+    "nombre": "JZ LIMA",
+    "direccion": "Av. España N°734, Breña",
+    "tipo": "JZ",
+    "descJZ": "Jefatura Zonal Lima",
+    "lon": -77.0446960294,
+    "lat": -12.0579969892
+  },
+  {
+    "sIdDependencia": "26",
+    "nombre": "PUERTO CALLAO",
+    "direccion": "Av. Manco Cápac No. 113 Callao, Edificio de D.P World/ Ex Muelle Sur.",
+    "tipo": "PCM",
+    "descJZ": "Jefatura Zonal Callao",
+    "lon": -77.147059,
+    "lat": -12.0589479
+  },
+  {
+    "sIdDependencia": "27",
+    "nombre": "A.I.J.CH.",
+    "direccion": "Av. Elmer Faucett s/n, Callao 07031",
+    "tipo": "PCM",
+    "descJZ": "Jefatura Zonal Callao",
+    "lon": -77.1079711457,
+    "lat": -12.0226615921
+  },
+  {
+    "sIdDependencia": "31",
+    "nombre": "PCM MATARANI",
+    "direccion": "Puerto TISUR",
+    "tipo": "PCM",
+    "descJZ": "Jefatura Zonal Arequipa",
+    "lon": -72.1082897,
+    "lat": -17.0025872
+  },
+  {
+    "sIdDependencia": "32",
+    "nombre": "PVM CARPITAS",
+    "direccion": "Sector Quebrada Carpitas Km 1160 Distrito Canoas de Punta Sal- Prov. Contralmirante Villar",
+    "tipo": "PVM",
+    "descJZ": "Jefatura Zonal Tumbes",
+    "lon": -80.9631980781,
+    "lat": -4.0269219601
+  },
+  {
+    "sIdDependencia": "33",
+    "nombre": "PCM AICFREO PISCO",
+    "direccion": "Av. Fermín Tangüis # 999 - Pisco. (Calle Ica cdra 6 s/n - San Andrés, Pisco)",
+    "tipo": "PCM",
+    "descJZ": "Jefatura Zonal Ica",
+    "lon": -76.2186069406,
+    "lat": -13.7363381907
+  },
+  {
+    "sIdDependencia": "35",
+    "nombre": "JZ IQUITOS",
+    "direccion": "Av. Mariscal Andrés Avelino N° 1763, Iquitos",
+    "tipo": "JZ",
+    "descJZ": "Jefatura Zonal Iquitos",
+    "lon": -73.2622283,
+    "lat": -3.7469593
+  },
+  {
+    "sIdDependencia": "37",
+    "nombre": "PCF SANTA ROSA IQUITOS",
+    "direccion": "Centro Poblado Menor Isla Santa Rosa s/n, Dist. del Yavari, Prov. Mariscal Ramón Castilla",
+    "tipo": "PCF",
+    "descJZ": "Jefatura Zonal Iquitos",
+    "lon": -69.9591323187,
+    "lat": -4.2226959732
+  },
+  {
+    "sIdDependencia": "38",
+    "nombre": "PCF CABO PANTOJA",
+    "direccion": "Calle Miraflores Mz I Lt 3 (costado PNP). Provincia: Maynas. Distritos: Torres Causana",
+    "tipo": "PCF",
+    "descJZ": "Jefatura Zonal Iquitos",
+    "lon": -75.1859253327,
+    "lat": -0.9684017323
+  },
+  {
+    "sIdDependencia": "39",
+    "nombre": "PCM IQUITOS AIFSV",
+    "direccion": "Av. Jose Abelardo Quiñones, km 6. Provincia: Maynas.",
+    "tipo": "PCM",
+    "descJZ": "Jefatura Zonal Iquitos",
+    "lon": -73.3029294091,
+    "lat": -3.7848657068
+  },
+  {
+    "sIdDependencia": "40",
+    "nombre": "JZ PUCALLPA",
+    "direccion": "Jr. Libertad N? 542 - Callería - Pucallpa",
+    "tipo": "JZ",
+    "descJZ": "Jefatura Zonal Pucallpa",
+    "lon": -74.5345221,
+    "lat": -8.3831751
+  },
+  {
+    "sIdDependencia": "41",
+    "nombre": "PCF CARANCAS",
+    "direccion": "Puente Internacional Carancas - Segundo Nivel de Aduanas. Provincia: Moho. Distrito. Desaguadero",
+    "tipo": "PCF",
+    "descJZ": "Jefatura Zonal Puno",
+    "lon": -69.0619631063,
+    "lat": -16.5828166537
+  },
+  {
+    "sIdDependencia": "42",
+    "nombre": "PCF PURUS",
+    "direccion": "Jr. Cesar Hoyle Bardales S/N - Puerto Esperanza - Purús. Provincia: Purús. Distrito: Purús",
+    "tipo": "PCF",
+    "descJZ": "Jefatura Zonal Pucallpa",
+    "lon": -70.7103359451,
+    "lat": -9.7730308122
+  },
+  {
+    "sIdDependencia": "43",
+    "nombre": "JZ PUERTO MALDONADO",
+    "direccion": "Jr. Lambayeque N° 140 – Tambopata - Puerto Maldonado",
+    "tipo": "JZ",
+    "descJZ": "Jefatura Zonal Puerto Maldonado",
+    "lon": -69.1906947051,
+    "lat": -12.5917183427
+  },
+  {
+    "sIdDependencia": "44",
+    "nombre": "PCF IÑAPARI",
+    "direccion": "Av. Leon Velarde S/N. Provincia: Tahuamanu. Distrito: Iñapari",
+    "tipo": "PCF",
+    "descJZ": "Jefatura Zonal Puerto Maldonado",
+    "lon": -69.5777187621,
+    "lat": -10.9550289698
+  },
+  {
+    "sIdDependencia": "47",
+    "nombre": "JZ CHIMBOTE",
+    "direccion": "Jirón Enrique Palacios N°536, Cámara de Comercio del Santa",
+    "tipo": "JZ",
+    "descJZ": "Jefatura Zonal Chimbote",
+    "lon": -78.5934412255,
+    "lat": -9.0724038609
+  },
+  {
+    "sIdDependencia": "48",
+    "nombre": "JZ CUSCO",
+    "direccion": "Av. El Sol N°612 – Primer piso de la Gobernatura Regional Cusco.",
+    "tipo": "JZ",
+    "descJZ": "Jefatura Zonal Cusco",
+    "lon": -71.9759307,
+    "lat": -13.5224193
+  },
+  {
+    "sIdDependencia": "50",
+    "nombre": "PCM IQUITOS CABALLOCOCHA",
+    "direccion": "Calle Carlos P. Saenz cdra 1 esq. con calle Grau (Antiguo",
+    "tipo": "PCM",
+    "descJZ": "Jefatura Zonal Iquitos",
+    "lon": -70.5172879,
+    "lat": -3.9064137
+  },
+  {
+    "sIdDependencia": "51",
+    "nombre": "JZ AREQUIPA",
+    "direccion": "Urb. Quinta Tristán 2do Parque s/n, Distrito José Bustamante y Rivero, Arequipa",
+    "tipo": "JZ",
+    "descJZ": "Jefatura Zonal Arequipa",
+    "lon": -71.5287662,
+    "lat": -16.4229908
+  },
+  {
+    "sIdDependencia": "54",
+    "nombre": "PCM CHICLAYO AIJAQ",
+    "direccion": "Av. Bolognesi S/N con Av. Fiscarral. Provincia: Chiclayo. Distrito: Chiclayo",
+    "tipo": "PCM",
+    "descJZ": "Jefatura Zonal Chiclayo",
+    "lon": -79.8295052747,
+    "lat": -6.7775901109
+  },
+  {
+    "sIdDependencia": "55",
+    "nombre": "JZ ICA",
+    "direccion": "Av. Los Maestros N° 206 -298 Ica, Ica, Ica – C.C. Megaplaza Ica 2do. Nivel",
+    "tipo": "JZ",
+    "descJZ": "Jefatura Zonal Ica",
+    "lon": -75.7396681536,
+    "lat": -14.0743412827
+  },
+  {
+    "sIdDependencia": "58",
+    "nombre": "PCM RIO AMAZONAS BALSA MIGRACION COLOMBIA",
+    "direccion": "RIO AMAZONAS BALSA MIGRACION COLOMBIA",
+    "tipo": "PCF",
+    "descJZ": "Jefatura Zonal Iquitos",
+    "lon": -69.956768,
+    "lat": -4.2230445
+  },
+  {
+    "sIdDependencia": "59",
+    "nombre": "MAC LIMA ESTE",
+    "direccion": "C.C. Mall Aventura Santa Anita - Nivel 2, Av. Carretera Central 111, Santa Anita",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Lima",
+    "lon": -76.9707529339,
+    "lat": -12.0565699995
+  },
+  {
+    "sIdDependencia": "60",
+    "nombre": "PCF ISLANDIA",
+    "direccion": "Islandia, Yavari, Loreto",
+    "tipo": "PCF",
+    "descJZ": "Jefatura Zonal Iquitos",
+    "lon": -70.0427711495,
+    "lat": -4.3521909663
+  },
+  {
+    "sIdDependencia": "62",
+    "nombre": "PUERTO ILO",
+    "direccion": "Urb. Enapu-Perú Mz. B s/n, Ilo - PCM PUERTO DE ILO",
+    "tipo": "PCM",
+    "descJZ": "Jefatura Zonal Tacna",
+    "lon": -71.3471272,
+    "lat": -17.6558723
+  },
+  {
+    "sIdDependencia": "63",
+    "nombre": "PCF SOPLIN VARGAS - LORETO",
+    "direccion": "Calle Las Flores s/n Provincia: Putumayo Dpto. Loreto. Distrito: Teniente Manuel Clavero",
+    "tipo": "PCF",
+    "descJZ": "Jefatura Zonal Iquitos",
+    "lon": -74.675685433,
+    "lat": -0.3731482408
+  },
+  {
+    "sIdDependencia": "65",
+    "nombre": "JZ TACNA",
+    "direccion": "Av. Circunvalación Sur s/n - Urb. El Triángulo, Tacna",
+    "tipo": "JZ",
+    "descJZ": "Jefatura Zonal Tacna",
+    "lon": -70.258399,
+    "lat": -18.0107073
+  },
+  {
+    "sIdDependencia": "66",
+    "nombre": "PCF SANTA ROSA",
+    "direccion": "Carretera Panamericana Sur KM. 1336, aprox. A 40 minutos de la ciudad de Tacna. Provincia: Tacna. Distrito: La Yarada Los Palos",
+    "tipo": "PCF",
+    "descJZ": "Jefatura Zonal Tacna",
+    "lon": -70.394661773,
+    "lat": -18.334412655
+  },
+  {
+    "sIdDependencia": "68",
+    "nombre": "FERROCARRIL TACNA",
+    "direccion": "Av. 02 de Mayo Cuadra 1 - Esquina Albaracín",
+    "tipo": "PCM",
+    "descJZ": "Jefatura Zonal Tacna",
+    "lon": -70.2563382,
+    "lat": -18.0130592
+  },
+  {
+    "sIdDependencia": "69",
+    "nombre": "JZ PUNO",
+    "direccion": "Jr. Ayacucho 270 – 280, Puno, Puno",
+    "tipo": "JZ",
+    "descJZ": "Jefatura Zonal Puno",
+    "lon": -70.0291717,
+    "lat": -15.8400025
+  },
+  {
+    "sIdDependencia": "70",
+    "nombre": "PCF DESAGUADERO",
+    "direccion": "Av. La Paz 127 - Desaguadero, Puno. Provincia: Chuquito. Distrito: Desaguadero",
+    "tipo": "PCF",
+    "descJZ": "Jefatura Zonal Puno",
+    "lon": -69.037039835,
+    "lat": -16.5632341538
+  },
+  {
+    "sIdDependencia": "74",
+    "nombre": "PCF KASANI",
+    "direccion": "Av. Panamericana S/N - Yunguyo, Puno. Provincia: Yunguyo. Distrito: Kasani",
+    "tipo": "PCF",
+    "descJZ": "Jefatura Zonal Puno",
+    "lon": -69.0955674032,
+    "lat": -16.2268075785
+  },
+  {
+    "sIdDependencia": "76",
+    "nombre": "PCF TILALI",
+    "direccion": "Jr. La Cultura S/N Plaza de Armas Tilali - Moho, Puno. Provincia: Moho. Distrito: TilalI",
+    "tipo": "PCF",
+    "descJZ": "Jefatura Zonal Puno",
+    "lon": -69.3465626427,
+    "lat": -15.5145786334
+  },
+  {
+    "sIdDependencia": "77",
+    "nombre": "PCF ESPINDOLA",
+    "direccion": "Caserío Espíndola - Ayabaca. Provincia: Ayabaca. Distrito: Espíndola",
+    "tipo": "PCF",
+    "descJZ": "Jefatura Zonal Piura",
+    "lon": -79.5302683851,
+    "lat": -4.6257538229
+  },
+  {
+    "sIdDependencia": "78",
+    "nombre": "PCM PUERTO CHIMBOTE",
+    "direccion": "ENAPU: Urbanizacion La Caleta S/N",
+    "tipo": "PCM",
+    "descJZ": "Jefatura Zonal Chimbote",
+    "lon": -78.6054806839,
+    "lat": -9.0730264857
+  },
+  {
+    "sIdDependencia": "80",
+    "nombre": "PCF TUMBES-CEBAFEV1PER",
+    "direccion": "Ecuador: Centro Binacional de Atención Fronteriza-Cantón Huaquillas",
+    "tipo": "CEBAF",
+    "descJZ": "Jefatura Zonal Tumbes",
+    "lon": -80.2161632036,
+    "lat": -3.4974353746
+  },
+  {
+    "sIdDependencia": "81",
+    "nombre": "PCF TUMBES-CEBAFEV1ECU",
+    "direccion": "Ecuador: Centro Binacional de Atención Fronteriza-Cantón Huaquillas",
+    "tipo": "CEVAF",
+    "descJZ": "Jefatura Zonal Tumbes",
+    "lon": -80.2164614408,
+    "lat": -3.4978094665
+  },
+  {
+    "sIdDependencia": "82",
+    "nombre": "LA MOLINA",
+    "direccion": "Av. Ricardo Elías Aparicio N° 740, Urb. Las Lagunas de La Molina, Municipalidad de la Molina",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Lima",
+    "lon": -76.9171298916,
+    "lat": -12.0783681466
+  },
+  {
+    "sIdDependencia": "83",
+    "nombre": "JZ TARAPOTO",
+    "direccion": "Jr. Ramírez Hurtado N° 433, Tarapoto – San Martín",
+    "tipo": "JZ",
+    "descJZ": "Jefatura Zonal Tarapoto",
+    "lon": -76.3581183475,
+    "lat": -6.48547209
+  },
+  {
+    "sIdDependencia": "84",
+    "nombre": "MAC VENTANILLA",
+    "direccion": "Municipalidad de Ventanilla Av. La Playa s/n, Alt. Urb. Zona Comercial, Ventanilla",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Callao",
+    "lon": -77.1282807,
+    "lat": -11.876221
+  },
+  {
+    "sIdDependencia": "85",
+    "nombre": "CEBAF DESAGUADERO",
+    "direccion": "Av. La Paz S/N, Pte. Internacional",
+    "tipo": "CEBAF",
+    "descJZ": "Jefatura Zonal Puno",
+    "lon": -69.0358732713,
+    "lat": -16.564085738
+  },
+  {
+    "sIdDependencia": "92",
+    "nombre": "JZ HUANCAYO",
+    "direccion": "Av. Giráldez N° 691, Huancayo",
+    "tipo": "JZ",
+    "descJZ": "Jefatura Zonal Huancayo",
+    "lon": -75.2060311,
+    "lat": -12.0660293
+  },
+  {
+    "sIdDependencia": "93",
+    "nombre": "PUERTO BAYOVAR",
+    "direccion": "Provincia: Talara. Distrito: Bayovar",
+    "tipo": "PCM",
+    "descJZ": "Jefatura Zonal Piura",
+    "lon": -81.0547317,
+    "lat": -5.7992359
+  },
+  {
+    "sIdDependencia": "96",
+    "nombre": "PCF EL ESTRECHO IQUITOS",
+    "direccion": "Calle Sargento Lores Mz 21 Lt. 19, Esquina con Calle Putumayo",
+    "tipo": "PCF",
+    "descJZ": "Jefatura Zonal Iquitos",
+    "lon": -72.6684637989,
+    "lat": -2.4481764964
+  },
+  {
+    "sIdDependencia": "97",
+    "nombre": "PCF SAN LORENZO",
+    "direccion": "Región de Madre de Dios. Provincia: Tahuamanu. Distrito: Tahuamanu",
+    "tipo": "PCF",
+    "descJZ": "Jefatura Zonal Puerto Maldonado",
+    "lon": -69.3214347208,
+    "lat": -11.4545020605
+  },
+  {
+    "sIdDependencia": "98",
+    "nombre": "PCF SHIRINGAYOC",
+    "direccion": "Distrito y provincia de Tahuamanu, región de Madre de Dios",
+    "tipo": "PCF",
+    "descJZ": "Jefatura Zonal Puerto Maldonado",
+    "lon": -69.0854247863,
+    "lat": -11.9037823705
+  },
+  {
+    "sIdDependencia": "99",
+    "nombre": "PCF BREU",
+    "direccion": "Provincia de Atalaya, Región de Ucayali. Provincia de Yurúa. Distrito: Yurúa",
+    "tipo": "PCF",
+    "descJZ": "Jefatura Zonal Pucallpa",
+    "lon": -72.7594159855,
+    "lat": -9.5299530364
+  },
+  {
+    "sIdDependencia": "AAC",
+    "nombre": "ILO",
+    "direccion": "Urb. Enapu Perú Mz. “B” s/n Ilo – Moquegua",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Tacna",
+    "lon": -71.3477983,
+    "lat": -17.6502743
+  },
+  {
+    "sIdDependencia": "ADP",
+    "nombre": "MIGRACENTRO PURUCHUCO",
+    "direccion": "Av. Prolongación Javier Prado Este 8680, Ate - Lima",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Lima",
+    "lon": -76.9315739628,
+    "lat": -12.0431402831
+  },
+  {
+    "sIdDependencia": "ADV",
+    "nombre": "MIGRACENTRO VILLA MARÍA",
+    "direccion": "C.C. Real Plaza Villa Maria, Av. Pachacutec N? 3721 - 3781, VMT",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Lima",
+    "lon": -76.9426993488,
+    "lat": -12.18041375
+  },
+  {
+    "sIdDependencia": "APR",
+    "nombre": "MIGRACENTRO PRIMAVERA",
+    "direccion": "AV. ANGAMOS ESTE No. 2681, MZ. 1, LT B-1, SAN BORJA",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Lima",
+    "lon": -77.00200715,
+    "lat": -12.1112002321
+  },
+  {
+    "sIdDependencia": "BLV",
+    "nombre": "MAC CALLAO",
+    "direccion": "Callao- MAC Callao - CC Mall Plaza Bellavista  - sótano Nivel 1 -  Av. Oscar R. Benavides  N°3866",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Callao",
+    "lon": -77.1041305,
+    "lat": -12.0561003
+  },
+  {
+    "sIdDependencia": "CHO",
+    "nombre": "SEDE ITINERANTE CHORRILLOS",
+    "direccion": "Calle San Rodolfo S/N. Urb. Villa Marina, Chorrillos.",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Lima",
+    "lon": -77.0104476,
+    "lat": -12.1909508
+  },
+  {
+    "sIdDependencia": "COD",
+    "nombre": "MAC ICA",
+    "direccion": "Centro Comercial Mega plaza Ica – Nivel 2 Av. Los Maestros N°206-208, Ica",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Ica",
+    "lon": -75.7396680386,
+    "lat": -14.0743422815
+  },
+  {
+    "sIdDependencia": "ILO",
+    "nombre": "MAC MOQUEGUA",
+    "direccion": "CC. Plaza Center Moquegua Av. Circunvalación 1B Sub lote 1-A Fundo Gramadal, Moquegua",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Tacna",
+    "lon": -70.9368016565,
+    "lat": -17.187433758
+  },
+  {
+    "sIdDependencia": "MAP",
+    "nombre": "MAC AREQUIPA PORONGOCHE",
+    "direccion": "Av. Porongoche N° 500, 2do Nivel, Paucarpata, Arequipa",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Arequipa",
+    "lon": -71.5155456811,
+    "lat": -16.4161564458
+  },
+  {
+    "sIdDependencia": "MC",
+    "nombre": "MAC CUSCO",
+    "direccion": "C.C. Real Plaza, piso 1, Av. Collasuyo N°2964, Cusco.",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Cusco",
+    "lon": -71.9501865105,
+    "lat": -13.5220166066
+  },
+  {
+    "sIdDependencia": "MCA",
+    "nombre": "MAC ANCASH",
+    "direccion": "C.C Megaplaza Chimbote – Av. Raúl Haya de la Torre N° 2694",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Chimbote",
+    "lon": -78.557579998,
+    "lat": -9.1034466961
+  },
+  {
+    "sIdDependencia": "MCC",
+    "nombre": "MAC CAJAMARCA",
+    "direccion": "C.C. Real Plaza Av. Evitamiento Norte Lote 1A - Barrio San Antonio, Cajamarca",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Cajamarca",
+    "lon": -78.5060397,
+    "lat": -7.15488
+  },
+  {
+    "sIdDependencia": "MCH",
+    "nombre": "MAC HUANUCO",
+    "direccion": "Jr. Independencia N° 1601 C.C. Real Plaza - Huánuco",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Pucallpa",
+    "lon": -76.2411371094,
+    "lat": -9.9198002071
+  },
+  {
+    "sIdDependencia": "MCJ",
+    "nombre": "MAC JUNIN",
+    "direccion": "CC. Open Plaza Huancayo. Av. Ferrocarril N° 146-150, Huancayo",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Huancayo",
+    "lon": -75.2087137621,
+    "lat": -12.0623007632
+  },
+  {
+    "sIdDependencia": "MCL",
+    "nombre": "MAC LORETO",
+    "direccion": "Av. La Marina 1338 Distrito de Punchana, Iquitos",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Iquitos",
+    "lon": -73.2426066,
+    "lat": -3.7278566
+  },
+  {
+    "sIdDependencia": "MCP",
+    "nombre": "MAC PUNO",
+    "direccion": "JR. Tumbes N°391, Distrito de Juliaca, Prov. San Román, Región de PUNO",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Puno",
+    "lon": -70.1303595915,
+    "lat": -15.4952392244
+  },
+  {
+    "sIdDependencia": "MCT",
+    "nombre": "MAC LA LIBERTAD",
+    "direccion": "CC. Real Plaza Trujillo - Av. Prolongación Cesar Vallejo Oeste N° 1345, Trujillo",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Trujillo",
+    "lon": -79.0325480819,
+    "lat": -8.1309801091
+  },
+  {
+    "sIdDependencia": "MCU",
+    "nombre": "MAC UCAYALI",
+    "direccion": "CC. Real Plaza Pucallpa – Nivel 2. Av. Centenario N° 1642, Yarinacocha, Coronel Por llo, Ucayali",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Pucallpa",
+    "lon": -74.5558535382,
+    "lat": -8.3851437818
+  },
+  {
+    "sIdDependencia": "MLN",
+    "nombre": "MAC LIMA NORTE",
+    "direccion": "CC. Mall Plaza de Comas. Av. Los Ángeles Urb. El Álamo, Comas",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Lima",
+    "lon": -77.0651184879,
+    "lat": -11.9370650518
+  },
+  {
+    "sIdDependencia": "MPI",
+    "nombre": "MAC PIURA",
+    "direccion": "CC. Real Plaza – Nivel 1. Av. Sánchez Cerro N° 234, Piura",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Piura",
+    "lon": -80.6424884737,
+    "lat": -5.1864057431
+  },
+  {
+    "sIdDependencia": "PVS",
+    "nombre": "PVM SATIPO",
+    "direccion": "Av. Aviación S/N, Satipo, Satipo – Junín",
+    "tipo": "PVM",
+    "descJZ": "Jefatura Zonal Huancayo",
+    "lon": -74.6442467942,
+    "lat": -11.2597503991
+  },
+  {
+    "sIdDependencia": "SJL",
+    "nombre": "Sede Itinerante San Juan de Lurigancho",
+    "direccion": "Las Coralinas Mz LL Lote 7 Urb. Las Flores de Lima",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Lima",
+    "lon": -77.0089707,
+    "lat": -12.0097561
+  },
+  {
+    "sIdDependencia": "SMP",
+    "nombre": "SEDE ITINERANTE SAN MARTIN DE PORRES",
+    "direccion": "Calle Santa María 297, Urb. Palao",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Lima",
+    "lon": -77.0845987,
+    "lat": -11.940408
+  },
+  {
+    "sIdDependencia": "VMT",
+    "nombre": "SEDE ITINERANTE VILLA MARIA DEL TRIUNFO",
+    "direccion": "Unión P.J. Inca Pachacútec Mz.15A Lote 1. Sector Micaela Bastidas",
+    "tipo": "AAC",
+    "descJZ": "Jefatura Zonal Lima",
+    "lon": -76.9507965,
+    "lat": -12.1798197
+  }
+]

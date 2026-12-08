@@ -32,7 +32,7 @@ staticfiles/
 media/
 
 # --- Configuración local ---
-# Nota: alertas/email_config.py se versiona a propósito (decisión del usuario).
+# Nota: backend/alertas/email_config.py se versiona a propósito (decisión del usuario).
 .env
 .env.*
 !.env.example
@@ -45,7 +45,20 @@ Alertas.rar
 *.parquet
 api_response.json
 
-# --- Prototipos y datos masivos de webalertas ---
-# Se conserva solo Departamentos.geojson porque lo sirve /api/geojson/departamentos/.
-templates/webalertas/*
-!templates/webalertas/Departamentos.geojson
+# --- Datos del backend en templates/webalertas ---
+# Solo se versiona Departamentos.geojson porque lo sirve /api/geojson/departamentos/.
+backend/templates/webalertas/*
+!backend/templates/webalertas/Departamentos.geojson
+
+# --- Prototipos y datos masivos de webalertas (V1 legado, solo locales) ---
+frontend/v1/templates/webalertas/
+
+# --- Frontend V2 (Angular) ---
+node_modules/
+.angular/
+dist/
+coverage/
+out-tsc/
+*.tsbuildinfo
+.npm/
+npm-debug.log*

@@ -1,0 +1,218 @@
+@let dep = dependencia();
+@let t = tabla();
+
+<header class="cabecera">
+  <div class="cabecera__titulo">
+    <h2 id="panel-titulo">{{ dep.nombre }}</h2>
+    <p>
+      <span>Código {{ dep.codigo }}</span>
+      @if (dep.ciudad) {
+        · <span>{{ dep.ciudad }}</span>
+      }
+      · <span>Periodo analizado: {{ fechaLarga(periodo.desde) }} – {{ fechaLarga(periodo.hasta) }}</span>
+    </p>
+  </div>
+  <ma-risk-badge [riesgo]="riesgoPuesto()" />
+  <div class="cabecera__acciones">
+    <button
+      type="button"
+      class="btn btn--ghost btn--icon solo-escritorio"
+      (click)="alternarExpandido.emit()"
+      [attr.aria-label]="expandido() ? 'Restaurar tamaño del panel' : 'Ampliar panel'"
+      [attr.aria-pressed]="expandido()"
+    >
+      <i class="fa-solid" [class.fa-up-right-and-down-left-from-center]="!expandido()" [class.fa-down-left-and-up-right-to-center]="expandido()" aria-hidden="true"></i>
+    </button>
+    <button type="button" class="btn btn--ghost btn--icon" (click)="cerrar.emit()" aria-label="Cerrar panel de detalle">
+      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    </button>
+  </div>
+</header>
+
+<div class="cuerpo">
+  @if (error()) {
+    <div class="alert alert--warning" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="empty-state" role="status"><span class="spinner" aria-hidden="true"></span> Cargando series del puesto…</div>
+  } @else {
+    <section class="kpi-grid" aria-label="Resumen de series">
+      <div class="kpi" style="--kpi-color: var(--risk-high)">
+        <div class="kpi__value">{{ t.conteo.alto }}</div>
+        <div class="kpi__label">Series riesgo alto</div>
+      </div>
+      <div class="kpi" style="--kpi-color: var(--risk-mid)">
+        <div class="kpi__value">{{ t.conteo.medio }}</div>
+        <div class="kpi__label">Series riesgo medio</div>
+      </div>
+      <div class="kpi" style="--kpi-color: var(--risk-low)">
+        <div class="kpi__value">{{ t.conteo.bajo - t.conteo.bajoOcultas }}<small> de {{ t.conteo.bajo }}</small></div>
+        <div class="kpi__label">Series riesgo bajo visibles</div>
+      </div>
+    </section>
+
+    <div class="barra">
+      <div class="field">
+        <label for="filtro-nacionalidad">Nacionalidad</label>
+        <select id="filtro-nacionalidad" class="select" [value]="nacionalidad()" (change)="cambiarNacionalidad($any($event.target).value)">
+          <option value="">Todas las nacionalidades</option>
+          @for (n of nacionalidades(); track n.codigo) {
+            <option [value]="n.codigo">{{ n.nombre }} ({{ n.codigo }})</option>
+          }
+        </select>
+      </div>
+      <button type="button" class="btn btn--sm" (click)="verCalculo.set(!verCalculo())" [attr.aria-expanded]="verCalculo()" aria-controls="ayuda-calculo">
+        <i class="fa-solid fa-circle-info" aria-hidden="true"></i> ¿Cómo se calcula el riesgo?
+      </button>
+    </div>
+
+    @if (verCalculo()) {
+      <div id="ayuda-calculo" class="alert alert--info ayuda">
+        <div>
+          Cada fila es una <strong>serie</strong> (flujo × nacionalidad × grupo etario × sexo). Las columnas D7…D1 son los 7 días
+          que terminan ayer; <span class="celda celda--anomalia mini" aria-hidden="true"></span> marca un día con anomalía.
+          <ul>
+            <li><strong>Frecuencia</strong>: días con anomalía (0–7) → PF: 0–2 = 1, 3–4 = 2, 5–7 = 3.</li>
+            <li><strong>Persistencia</strong>: mayor racha de días seguidos → PP: 0–1 = 1, 2–3 = 2, 4–7 = 3.</li>
+            <li><strong>PR = PF × PP</strong>: 6 o 9 = Alto; 3 o 4 = Medio; resto = Bajo.</li>
+          </ul>
+          Se muestran todas las series Alto y Medio y hasta 5 series Bajo. El tamaño del punto en el mapa refleja el nivel de riesgo, no el volumen de personas.
+        </div>
+      </div>
+    }
+
+    @if (t.seriesParaRenderizar.length === 0) {
+      <div class="empty-state"><i class="fa-solid fa-inbox" aria-hidden="true"></i>No hay series con anomalías para este filtro.</div>
+    } @else {
+      <div class="table-wrap">
+        <table class="table tabla-series">
+          <caption>
+            Series con anomalías. Seleccione una fila para ver su histórico de 30 días.
+            @if (t.conteo.bajoOcultas > 0) {
+              <span class="chip">{{ t.conteo.bajoOcultas }} series de riesgo bajo ocultas</span>
+            }
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Tipo</th>
+              <th scope="col">Nacionalidad</th>
+              <th scope="col">Etario</th>
+              <th scope="col">Sexo</th>
+              @for (d of t.dias; track d; let i = $index) {
+                <th scope="col" class="dia">
+                  <abbr [title]="fechaLarga(d)">D{{ 7 - i }}</abbr><br /><span class="dia__fecha">{{ fechaCorta(d) }}</span>
+                </th>
+              }
+              <th scope="col" class="num">Registros</th>
+              <th scope="col">Riesgo</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (f of t.seriesParaRenderizar; track f.serie.clave) {
+              <tr
+                tabindex="0"
+                [class.seleccionada]="seleccion()?.serie.clave === f.serie.clave"
+                [attr.aria-selected]="seleccion()?.serie.clave === f.serie.clave"
+                (click)="seleccionar(f)"
+                (keydown)="teclaFila($event, f)"
+              >
+                <td>
+                  <span class="flujo flujo--{{ f.serie.tipoFlujo }}">
+                    <i class="fa-solid" [class.fa-plane-arrival]="f.serie.tipoFlujo === 'E'" [class.fa-plane-departure]="f.serie.tipoFlujo === 'S'" aria-hidden="true"></i>
+                    {{ nombreFlujo(f.serie.tipoFlujo) }}
+                  </span>
+                </td>
+                <td>
+                  <span [title]="f.serie.nacionalidad">{{ f.serie.nacionalidadNombre }}</span>
+                </td>
+                <td>{{ nombreEtareo(f.serie.etareo) }}</td>
+                <td>{{ nombreSexo(f.serie.sexo) }}</td>
+                @for (v of f.valoresDias; track $index) {
+                  <td class="dia">
+                    <span class="celda" [class.celda--anomalia]="v === 1" [attr.aria-label]="v === 1 ? 'Anomalía' : 'Sin anomalía'" role="img"></span>
+                  </td>
+                }
+                <td class="num">
+                  @switch (registros()[f.serie.clave]) {
+                    @case (undefined) {
+                      <span class="spinner" aria-label="Cargando"></span>
+                    }
+                    @case (null) {
+                      <span title="No se pudo obtener">—</span>
+                    }
+                    @default {
+                      {{ registros()[f.serie.clave] }}
+                    }
+                  }
+                </td>
+                <td><ma-risk-badge [riesgo]="f.riesgo" /></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    @if (seleccion(); as s) {
+      <section class="card grafico" aria-labelledby="grafico-titulo">
+        <div class="card__header">
+          <h3 id="grafico-titulo">Histórico de 30 días</h3>
+          <button type="button" class="btn btn--ghost btn--icon btn--sm" (click)="seleccion.set(null)" aria-label="Cerrar gráfico">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="card__body">
+          <dl class="info-serie">
+            <div><dt>Flujo</dt><dd>{{ nombreFlujo(s.serie.tipoFlujo) }}</dd></div>
+            <div><dt>Nacionalidad</dt><dd>{{ s.serie.nacionalidadNombre }}</dd></div>
+            <div><dt>Grupo etario</dt><dd>{{ nombreEtareo(s.serie.etareo) }}</dd></div>
+            <div><dt>Sexo</dt><dd>{{ nombreSexo(s.serie.sexo) }}</dd></div>
+            <div><dt>Registros en días anómalos</dt><dd>{{ s.serie.registrosAnomalos }}</dd></div>
+            <div><dt>Días con anomalía (7 d)</dt><dd>{{ s.frecuencia }} · racha {{ s.persistencia }} · PR {{ s.pr }}</dd></div>
+          </dl>
+          @if (cargandoGrafico()) {
+            <div class="empty-state" role="status"><span class="spinner" aria-hidden="true"></span> Cargando histórico…</div>
+          } @else if (errorGrafico()) {
+            <div class="alert alert--error" role="alert">{{ errorGrafico() }}</div>
+          } @else if (puntos(); as p) {
+            <ma-series-chart [puntos]="p" [flujo]="nombreFlujo(s.serie.tipoFlujo)" [tema]="tema()" />
+          }
+        </div>
+      </section>
+    }
+  }
+</div>
+
+@if (!cargando() && t.mostrarBotonCorreo) {
+  <footer class="pie">
+    <div aria-live="polite" class="pie__estado">
+      @if (estadoCorreo(); as e) {
+        <span class="estado estado--{{ e.tipo }}">{{ e.texto }}</span>
+      }
+    </div>
+    <button type="button" class="btn btn--primary" (click)="prepararCorreo()" [disabled]="enviando()">
+      @if (enviando()) {
+        <span class="spinner" aria-hidden="true"></span>
+      } @else {
+        <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+      }
+      Enviar alerta por correo
+    </button>
+  </footer>
+}
+
+<ma-dialog #confirmar titulo="Enviar alerta por correo" tituloId="dlg-correo-titulo">
+  @if (payloadPendiente(); as p) {
+    <div class="modal__body">
+      <p style="margin: 0">
+        Se enviará la alerta de <strong>{{ p.puesto_nombre }}</strong> con <strong>{{ p.series_riesgo.length }}</strong>
+        serie(s) de riesgo medio o alto a los destinatarios configurados.
+      </p>
+    </div>
+    <div class="modal__footer">
+      <button type="button" class="btn" (click)="confirmar.cerrar()">Cancelar</button>
+      <button type="button" class="btn btn--primary" (click)="enviarCorreo()">Enviar</button>
+    </div>
+  }
+</ma-dialog>

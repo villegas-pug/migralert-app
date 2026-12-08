@@ -54,7 +54,8 @@ ROOT_URLCONF = 'Alertas.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / 'templates'],
+        # Plantillas de la V1 (frontend legado) reubicadas en el monorepo: frontend/v1/templates
+        'DIRS': [BASE_DIR.parent / 'frontend' / 'v1' / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -133,7 +134,10 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [
+    # Datos GeoJSON que lee core/dependencias_geo.py (se conservan junto al backend)
     BASE_DIR / 'static',
+    # CSS, JS e imágenes de la V1 (frontend legado) reubicados en el monorepo
+    BASE_DIR.parent / 'frontend' / 'v1' / 'static',
 ]
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 

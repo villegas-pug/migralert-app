@@ -1,0 +1,206 @@
+<div class="page">
+  <div class="page__title">
+    <div>
+      <h1><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Reporte de anomalías</h1>
+      <p>
+        Cumplimiento del formulario Fase 2 por las series notificadas.
+        @if (datos(); as d) {
+          Periodo: {{ fechaLarga(d.filtros_aplicados.fecha_desde) }} – {{ fechaLarga(d.filtros_aplicados.fecha_hasta) }}.
+        }
+      </p>
+    </div>
+    <a class="btn" routerLink="/"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver al geovisor</a>
+  </div>
+
+  @if (datos(); as d) {
+    <section class="kpi-grid" aria-label="Indicadores">
+      <div class="kpi" style="--kpi-color: var(--brand-navy)"><div class="kpi__value">{{ d.total_seguimientos }}</div><div class="kpi__label">Total notificadas</div></div>
+      <div class="kpi" style="--kpi-color: var(--risk-low)"><div class="kpi__value">{{ d.total_con_formulario }}</div><div class="kpi__label">Con formulario</div></div>
+      <div class="kpi" style="--kpi-color: var(--risk-mid)"><div class="kpi__value">{{ d.total_sin_formulario }}</div><div class="kpi__label">Sin formulario</div></div>
+      <div class="kpi" style="--kpi-color: var(--brand-teal)"><div class="kpi__value">{{ d.porcentaje_completado }} %</div><div class="kpi__label">Completado</div></div>
+      <div class="kpi" style="--kpi-color: var(--brand-lime)"><div class="kpi__value">{{ d.tiempo_promedio_respuesta }} d</div><div class="kpi__label">Tiempo promedio de respuesta</div></div>
+    </section>
+  }
+
+  <form class="card filtros" (submit)="filtrar($event)" aria-labelledby="filtros-titulo">
+    <div class="card__header"><h2 id="filtros-titulo"><i class="fa-solid fa-filter" aria-hidden="true"></i> Filtros</h2></div>
+    <div class="card__body">
+      @let f = borrador();
+      <div class="form-grid">
+        <div class="field">
+          <label for="r-dep">Dependencia</label>
+          <select id="r-dep" class="select" [value]="f.dependencia" (change)="campo('dependencia', $any($event.target).value)">
+            <option value="">Todas</option>
+            @for (dep of datos()?.dependencias ?? []; track dep.codigo) {
+              <option [value]="dep.codigo">{{ dep.nombre }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label for="r-tipo">Tipo de establecimiento</label>
+          <select id="r-tipo" class="select" [value]="f.tipo_establecimiento" (change)="campo('tipo_establecimiento', $any($event.target).value)" aria-describedby="r-tipo-nota">
+            <option value="">Todos</option>
+            <option value="PCM">PCM</option>
+            <option value="JZ">JZ</option>
+          </select>
+          <span id="r-tipo-nota" class="field__hint">Hoy el servidor no aplica este filtro.</span>
+        </div>
+        <div class="field">
+          <label for="r-estado">Estado</label>
+          <select id="r-estado" class="select" [value]="f.estado" (change)="campo('estado', $any($event.target).value)">
+            <option value="todos">Todos</option>
+            <option value="con_formulario">Con formulario</option>
+            <option value="sin_formulario">Sin formulario</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="r-riesgo">Nivel de riesgo</label>
+          <select id="r-riesgo" class="select" [value]="f.riesgo" (change)="campo('riesgo', $any($event.target).value)">
+            <option value="">Todos</option>
+            <option value="Bajo">Bajo</option>
+            <option value="Medio">Medio</option>
+            <option value="Alto">Alto</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="r-puesto">Puesto de control</label>
+          <input id="r-puesto" class="input" type="search" placeholder="Código o nombre" [value]="f.puesto" (input)="campo('puesto', $any($event.target).value)" />
+        </div>
+        <div class="field">
+          <label for="r-desde">Fecha desde</label>
+          <input id="r-desde" class="input" type="date" [value]="f.fecha_desde" (change)="campo('fecha_desde', $any($event.target).value)" />
+        </div>
+        <div class="field">
+          <label for="r-hasta">Fecha hasta</label>
+          <input id="r-hasta" class="input" type="date" [value]="f.fecha_hasta" (change)="campo('fecha_hasta', $any($event.target).value)" />
+        </div>
+        <div class="filtros__acciones">
+          <button type="submit" class="btn btn--primary"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Filtrar</button>
+          <button type="button" class="btn" (click)="limpiar()"><i class="fa-solid fa-eraser" aria-hidden="true"></i> Limpiar</button>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  @if (error()) {
+    <div class="alert alert--error" role="alert">{{ error() }}</div>
+  }
+
+  @if (datos(); as d) {
+    <div class="graficos">
+      @for (bloque of [
+        { titulo: 'Por nivel de riesgo', grupos: d.estadisticas_riesgo },
+        { titulo: 'Por tipo de flujo', grupos: d.estadisticas_flujo },
+        { titulo: 'Puestos con más notificaciones', grupos: d.estadisticas_puestos }
+      ]; track bloque.titulo) {
+        <section class="card">
+          <div class="card__header"><h2>{{ bloque.titulo }}</h2></div>
+          <div class="card__body">
+            @if (bloque.grupos.length === 0) {
+              <p class="tenue">Sin datos.</p>
+            } @else {
+              <ul class="barras">
+                @for (g of bloque.grupos; track g.clave) {
+                  <li>
+                    <div class="barras__fila">
+                      <span>{{ g.clave }}</span>
+                      <span><strong>{{ g.con_formulario }}</strong> de {{ g.total }} con formulario ({{ pct(g, g.con_formulario) }} %)</span>
+                    </div>
+                    <div class="barras__pista" aria-hidden="true">
+                      <div class="barras__con" [style.width.%]="pct(g, g.con_formulario)"></div>
+                      <div class="barras__sin" [style.width.%]="pct(g, g.sin_formulario)"></div>
+                    </div>
+                  </li>
+                }
+              </ul>
+              <div class="leyenda-barras" aria-hidden="true">
+                <span><i style="background: var(--risk-low)"></i> Con formulario</span>
+                <span><i style="background: var(--risk-mid)"></i> Sin formulario</span>
+              </div>
+            }
+          </div>
+        </section>
+      }
+      <section class="card">
+        <div class="card__header"><h2>Usuarios que completaron formularios</h2></div>
+        <div class="card__body">
+          @if (d.usuarios_completadores.length === 0) {
+            <p class="tenue">Sin formularios registrados en el periodo.</p>
+          } @else {
+            <ol class="barras">
+              @for (u of d.usuarios_completadores; track u.usuario) {
+                <li class="barras__fila"><span>{{ u.usuario }}</span><strong>{{ u.total_completados }}</strong></li>
+              }
+            </ol>
+          }
+        </div>
+      </section>
+    </div>
+  }
+
+  <section class="card" aria-labelledby="tabla-titulo" [attr.aria-busy]="cargando()">
+    <div class="card__header">
+      <h2 id="tabla-titulo">Detalle de notificaciones</h2>
+      @if (cargando()) {
+        <span class="spinner" role="status" aria-label="Cargando"></span>
+      }
+    </div>
+    @if (datos(); as d) {
+      @if (d.pagina.items.length === 0) {
+        <div class="empty-state"><i class="fa-solid fa-inbox" aria-hidden="true"></i>No hay notificaciones con los filtros aplicados.</div>
+      } @else {
+        <div class="table-wrap plano">
+          <table class="table table--stack">
+            <thead>
+              <tr>
+                <th scope="col">Estado</th>
+                <th scope="col">Puesto de control</th>
+                <th scope="col">Flujo</th>
+                <th scope="col">Nacionalidad</th>
+                <th scope="col">Etario / sexo</th>
+                <th scope="col">Fecha de envío</th>
+                <th scope="col">Riesgo</th>
+                <th scope="col">Formulario</th>
+                <th scope="col">Completado por</th>
+                <th scope="col" class="num">Tiempo resp.</th>
+                <th scope="col"><span class="sr-only">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of d.pagina.items; track r.id) {
+                <tr>
+                  <td data-label="Estado">
+                    @if (r.tiene_formulario) {
+                      <span class="estado estado--ok"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Completado</span>
+                    } @else {
+                      <span class="estado estado--pendiente"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i> Pendiente</span>
+                    }
+                  </td>
+                  <td data-label="Puesto"><strong>{{ r.nombre_puesto }}</strong> <small class="tenue">{{ r.codigo_puesto }}</small></td>
+                  <td data-label="Flujo">{{ r.tipo_flujo }}</td>
+                  <td data-label="Nacionalidad"><span [title]="r.nacionalidad_codigo">{{ r.nacionalidad }}</span></td>
+                  <td data-label="Etario / sexo">{{ nombreEtareo(r.etareo) }} · {{ r.sexo }}</td>
+                  <td data-label="Fecha de envío">{{ fechaLarga(r.fecha_envio) }}</td>
+                  <td data-label="Riesgo"><ma-risk-badge [riesgo]="r.riesgo" /></td>
+                  <td data-label="Formulario">{{ r.tiene_formulario ? 'Sí' : 'No' }}</td>
+                  <td data-label="Completado por">{{ r.usuario_completo ?? '—' }}</td>
+                  <td data-label="Tiempo resp." class="num">{{ r.tiempo_respuesta !== null ? r.tiempo_respuesta + ' d' : '—' }}</td>
+                  <td data-label="">
+                    @if (r.formulario_id) {
+                      <a class="btn btn--sm" [routerLink]="['/formulario-fase2-exito', r.formulario_id]"><i class="fa-solid fa-eye" aria-hidden="true"></i> Ver</a>
+                    } @else {
+                      <a class="btn btn--sm btn--primary" [routerLink]="['/seguimiento', r.id, 'formulario']"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Registrar</a>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="card__body">
+          <ma-paginator [pagina]="d.pagina.page" [paginas]="d.pagina.num_pages" (ir)="irPagina($event)" />
+        </div>
+      }
+    }
+  </section>
+</div>

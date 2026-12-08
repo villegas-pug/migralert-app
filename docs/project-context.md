@@ -4,7 +4,7 @@ Base de conocimiento viva y consolidada del proyecto. Es la fuente central de co
 
 > **Aviso:** este documento consolida reuniones, propuestas y acuerdos. Describe **planificación y conocimiento declarado, no funcionalidad implementada**. Para el comportamiento actual del sistema manda el código y `AGENTS.md`.
 
-**Última actualización:** 2026-12-07 (reunión `2026-12-04-mejoras_ui_migralert`)
+**Última actualización:** 2026-12-07 (reunión `2026-12-04-mejoras_ui_migralert` y decisiones del usuario [U1])
 
 ## Convenciones
 
@@ -16,7 +16,7 @@ Base de conocimiento viva y consolidada del proyecto. Es la fuente central de co
 - **Planificación vs. implementación:** `RF`, `RNF`, `PR`, `D` y `AC` son planificación pendiente de implementar (`Aprobado` = acordado, no implementado). `Contexto` y `RN` recogen lo declarado por los participantes sobre el sistema actual y deben verificarse contra el código antes de apoyarse en ellos. Un ítem se considerará implementado solo con evidencia en el código, y se anotará en la sección 9.
 - No registrar credenciales ni datos personales en este documento.
 
-Abreviatura de fuente en las tablas: **[R1]** = `2026-12-04-mejoras_ui_migralert`.
+Abreviaturas de fuente en las tablas: **[R1]** = `2026-12-04-mejoras_ui_migralert`; **[U1]** = decisiones del usuario (Rooy Guevara) al aprobar el plan de auditoría UI/UX el 2026-12-07 (no es una reunión; detalle en `docs/ui-ux/`).
 
 ## 1. Contexto, objetivos y alcance
 
@@ -72,6 +72,10 @@ Contexto técnico del código: ver `AGENTS.md`.
 | D-001 | Esta fase se limita a la interfaz; no se toca el flujo de negocio. | Aprobado | [R1] |
 | D-002 | Rooy levanta la aplicación en local (o sobre la desplegada) a partir del código fuente y trabaja ahí las mejoras. | Aprobado | [R1] |
 | D-003 | El modelo no es responsabilidad de Rooy; se modifica aparte (PR-004). | Aprobado | [R1] |
+| D-004 | Reorganizar el repositorio como monorepo (`backend/`, `frontend/v1` legado congelado, `frontend/v2`, `database/`, `docs/`) sin cambiar el comportamiento del backend; único cambio de configuración: rutas de plantillas y estáticos en `settings.py`. | Aprobado | [U1] |
+| D-005 | Desarrollar una V2 del frontend en Angular 22, primero como prototipo con datos ficticios y paridad funcional completa con la V1, preparada para integrarse después con Django. | Aprobado | [U1] |
+| D-006 | Librerías de la V2 solo open source y sin pago: MapLibre GL JS + OpenFreeMap (sustituye a ArcGIS), Apache ECharts (sustituye a Chart.js). La V1 conserva ArcGIS. | Aprobado | [U1] |
+| D-007 | Tema oscuro y claro mediante tokens; los defectos de UI se corrigen en la V2 y los de backend solo se reportan. | Aprobado | [U1] |
 
 ## 6. Acuerdos y compromisos
 
@@ -105,12 +109,18 @@ Contexto técnico del código: ver `AGENTS.md`.
 | PD-005 | Fechas límite de los compromisos AC-001 a AC-005. | [R1] |
 | PD-006 | Si el tooltip del histórico debe indicar el tipo de anomalía (entrada o salida, mayor o menor); hoy solo muestra cantidad y registros detectados. | [R1] |
 | PD-007 | Alcance y plazo de los pronósticos (PR-003). | [R1] |
+| PD-008 | **Discrepancia RN-003 con el código:** el histórico de una serie cubre 30 días en la V1, no el último año. La V2 mantiene 30 días con zoom preparado para ampliarlo. | [R1] |
+| PD-009 | **Discrepancia de criterio en la V1:** la tabla marca día anómalo con `desviaciones >= 3` u `outliers_arima > 0`; los puntos del gráfico solo con `outliers_arima > 0`. La V2 replica ambos sin unificarlos. | [U1] |
+| PD-010 | **Discrepancia RN-004/RN-005 con el código:** el riesgo usa el Modelo 02 (PF × PP) y el tamaño del punto depende del nivel y del número de anomalías, no del volumen de flujo; el color Medio de la V1 es amarillo (#EAB308) y en [R1] se dijo naranja (la V2 usa ámbar #F59E0B, por validar). | [R1] |
+| PD-011 | Validaciones de diseño de la V2: proporción mapa/panel (hoy 55/45), modo sala, agrupación de puntos, nombre oficial del producto y ejemplo del dashboard del dengue (AC-002). | [U1] |
+| PD-012 | Integración V2 ↔ Django: endpoints JSON para las pantallas que hoy se renderizan en el servidor (sesión, seguimiento, reporte, formularios), y estrategia de sesión y CSRF. Requiere trabajo de backend y aprobación aparte. | [U1] |
 
 ## 9. Historial de cambios y decisiones
 
 | Fecha | Cambio | Ítems afectados | Fuente |
 |-------|--------|-----------------|--------|
 | 2026-12-07 | Alta inicial del consolidado a partir de la primera reunión. RF-003 y RF-004 quedan como Aprobado por indicación del usuario (el resumen de Meet los da por definidos; la transcripción los presenta como idea de Fernando). | Todos | [R1] |
+| 2026-12-07 | Auditoría UI/UX y nueva arquitectura aprobadas por el usuario: monorepo y V2 Angular con datos ficticios. Se registran las discrepancias con el código detectadas en la auditoría. RF-001 a RF-004 tienen implementación de prototipo en `frontend/v2` (datos ficticios, sin integrar con Django); la V1 sigue sin ellos. | D-004 a D-007, PD-008 a PD-012, RF-001 a RF-004 | [U1] |
 
 ## 10. Reuniones procesadas y fuentes
 

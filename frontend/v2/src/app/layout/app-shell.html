@@ -1,0 +1,113 @@
+<header class="header" [class.header--sala]="theme.modoSala()">
+  <a class="brand" routerLink="/" aria-label="MigrAlert, ir al geovisor">
+    <img src="images/logow.png" alt="Migraciones Perú" class="brand__logo" width="135" height="38" />
+    <span class="brand__name">MigrAlert</span>
+  </a>
+  <span class="header__title" aria-live="polite">{{ tituloPagina() }}</span>
+
+  <div class="header__actions">
+    @if (session.esAdministrador()) {
+      <button
+        type="button"
+        class="btn btn--ghost btn--icon nav-toggle"
+        [attr.aria-expanded]="navAbierta()"
+        aria-controls="nav-principal"
+        aria-label="Abrir navegación"
+        (click)="navAbierta.set(!navAbierta())"
+      >
+        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+      </button>
+      <nav id="nav-principal" class="nav" [class.nav--abierta]="navAbierta()" aria-label="Principal">
+        <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }" (click)="navAbierta.set(false)">
+          <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Geovisor
+        </a>
+        <a routerLink="/reporte-anomalias" routerLinkActive="activo" (click)="navAbierta.set(false)">
+          <i class="fa-solid fa-chart-column" aria-hidden="true"></i> Reporte
+        </a>
+        <a routerLink="/seguimiento-anomalias" routerLinkActive="activo" (click)="navAbierta.set(false)">
+          <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Seguimiento
+        </a>
+      </nav>
+    }
+
+    <button
+      type="button"
+      class="btn btn--ghost btn--icon on-header"
+      (click)="theme.alternar()"
+      [attr.aria-label]="theme.tema() === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
+      [title]="theme.tema() === 'dark' ? 'Tema claro' : 'Tema oscuro'"
+    >
+      <i class="fa-solid" [class.fa-sun]="theme.tema() === 'dark'" [class.fa-moon]="theme.tema() === 'light'" aria-hidden="true"></i>
+    </button>
+
+    @if (session.usuario(); as u) {
+      <div class="user-menu" #menu>
+        <button
+          type="button"
+          class="user-menu__btn on-header"
+          [attr.aria-expanded]="menuAbierto()"
+          aria-haspopup="menu"
+          aria-controls="menu-usuario"
+          (click)="menuAbierto.set(!menuAbierto())"
+        >
+          <i class="fa-solid fa-circle-user" aria-hidden="true"></i>
+          <span class="user-menu__name">{{ u.nombre_completo || u.username }}</span>
+          <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+        </button>
+        @if (menuAbierto()) {
+          <ul id="menu-usuario" class="user-menu__list" role="menu">
+            <li role="none">
+              <button type="button" role="menuitem" (click)="abrir('perfil')">
+                <i class="fa-solid fa-id-badge" aria-hidden="true"></i> Perfil
+              </button>
+            </li>
+            <li role="none">
+              <button type="button" role="menuitem" (click)="abrir('password')">
+                <i class="fa-solid fa-key" aria-hidden="true"></i> Cambiar contraseña
+              </button>
+            </li>
+            <li role="none">
+              <button type="button" role="menuitem" (click)="abrir('salir')">
+                <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Cerrar sesión
+              </button>
+            </li>
+          </ul>
+        }
+      </div>
+    } @else {
+      <a class="btn btn--sm on-header-btn" routerLink="/login">
+        <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Iniciar sesión
+      </a>
+    }
+  </div>
+</header>
+
+<main id="contenido" class="content" tabindex="-1">
+  <router-outlet />
+</main>
+
+<ma-dialog #perfil titulo="Perfil de usuario" tituloId="dlg-perfil-titulo">
+  @if (session.usuario(); as u) {
+    <dl class="modal__body perfil">
+      <div><dt>Usuario</dt><dd>{{ u.username }}</dd></div>
+      <div><dt>Nombre</dt><dd>{{ u.nombre_completo || '—' }}</dd></div>
+      <div><dt>Correo</dt><dd>{{ u.email || '—' }}</dd></div>
+      <div><dt>N.º de empleado</dt><dd>{{ u.numero_empleado || '—' }}</dd></div>
+      <div>
+        <dt>Rol</dt>
+        <dd>{{ u.puesto_control ? 'Inspector · ' + u.puesto_control.nombre + ' (' + u.puesto_control.codigo + ')' : 'Administrador' }}</dd>
+      </div>
+      <div><dt>Último acceso</dt><dd>{{ u.ultimo_acceso }}</dd></div>
+    </dl>
+  }
+</ma-dialog>
+
+<ma-password-dialog />
+
+<ma-dialog #salir titulo="Cerrar sesión" tituloId="dlg-salir-titulo">
+  <div class="modal__body"><p style="margin: 0">¿Desea cerrar la sesión?</p></div>
+  <div class="modal__footer">
+    <button type="button" class="btn" (click)="salir.cerrar()">Cancelar</button>
+    <button type="button" class="btn btn--primary" (click)="cerrarSesion()">Cerrar sesión</button>
+  </div>
+</ma-dialog>

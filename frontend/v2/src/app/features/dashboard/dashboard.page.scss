@@ -1,0 +1,194 @@
+:host {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.geovisor {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--header-h));
+  min-height: 0;
+}
+:host-context([data-sala='true']) .geovisor {
+  height: 100dvh;
+}
+
+.resumen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-sm);
+  &__periodo {
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  &__nota,
+  &__estado {
+    color: var(--text-muted);
+    font-size: var(--fs-xs);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  &__estado {
+    margin-left: auto;
+  }
+}
+
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  &__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface-2);
+    cursor: pointer;
+    user-select: none;
+    input {
+      accent-color: var(--brand-teal);
+      margin: 0;
+    }
+  }
+}
+
+.aviso {
+  margin: var(--space-2) var(--space-4) 0;
+}
+
+.area {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  position: relative;
+  &__mapa {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+  &__feed {
+    position: absolute;
+    top: var(--space-3);
+    left: var(--space-3);
+    z-index: 3;
+  }
+}
+
+.vacio {
+  position: absolute;
+  left: 50%;
+  top: var(--space-3);
+  transform: translateX(-50%);
+  z-index: 3;
+}
+
+.separador {
+  width: 10px;
+  flex-shrink: 0;
+  cursor: col-resize;
+  background: var(--surface-2);
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  span {
+    width: 3px;
+    height: 36px;
+    border-radius: 2px;
+    background: var(--text-muted);
+    opacity: 0.6;
+  }
+  &:hover span,
+  &:focus-visible span {
+    background: var(--brand-teal);
+    opacity: 1;
+  }
+}
+
+.panel {
+  width: var(--ancho-panel, 45%);
+  flex-shrink: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow);
+  &__asa {
+    display: none;
+  }
+  ma-detail-panel {
+    flex: 1;
+    min-height: 0;
+  }
+}
+.geovisor--expandido .panel {
+  width: min(100%, calc(100vw - 120px));
+}
+
+/* ---------- Móvil: panel inferior deslizable (25 / 60 / 100 %) ---------- */
+@media (max-width: 767px) {
+  .resumen {
+    padding: var(--space-2);
+    &__nota {
+      display: none;
+    }
+  }
+  .separador {
+    display: none;
+  }
+  .panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    z-index: 10;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background: var(--surface);
+    transition: height var(--transition);
+    &--baja {
+      height: 25%;
+    }
+    &--media {
+      height: 60%;
+    }
+    &--alta {
+      height: 100%;
+      border-radius: 0;
+    }
+    &__asa {
+      display: grid;
+      place-items: center;
+      height: 24px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      span {
+        width: 44px;
+        height: 5px;
+        border-radius: 3px;
+        background: var(--text-muted);
+      }
+    }
+  }
+  .area__feed {
+    left: var(--space-2);
+    top: var(--space-2);
+  }
+}

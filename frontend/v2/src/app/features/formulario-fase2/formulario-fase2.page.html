@@ -1,0 +1,230 @@
+<div class="page formulario">
+  <div class="page__title">
+    <div>
+      <h1><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Formulario Fase 2</h1>
+      <p>Acciones operativas y justificaciones ante la anomalía notificada.</p>
+    </div>
+  </div>
+
+  @if (cargando()) {
+    <div class="empty-state" role="status"><span class="spinner" aria-hidden="true"></span> Cargando datos del puesto…</div>
+  } @else {
+    @if (errorCarga()) {
+      <div class="alert alert--error" role="alert">{{ errorCarga() }}</div>
+    }
+
+    @if (seguimiento(); as s) {
+      <section class="card contexto" aria-label="Anomalía notificada">
+        <div class="card__body">
+          <h2><i class="fa-solid fa-envelope-open-text" aria-hidden="true"></i> Anomalía notificada por correo</h2>
+          <dl class="datos">
+            <div><dt>Flujo</dt><dd>{{ nombreFlujo(s.tipo_flujo) }}</dd></div>
+            <div><dt>Nacionalidad</dt><dd>{{ nombrePais(s.nacionalidad) }} ({{ s.nacionalidad }})</dd></div>
+            <div><dt>Grupo etario</dt><dd>{{ nombreEtareo(s.etareo) }}</dd></div>
+            <div><dt>Sexo</dt><dd>{{ nombreSexo(s.sexo) }}</dd></div>
+            <div><dt>Riesgo</dt><dd><ma-risk-badge [riesgo]="s.riesgo" /> <small>PR = {{ s.pr }}</small></dd></div>
+            <div><dt>Fecha de envío</dt><dd>{{ fechaLarga(s.fecha_envio_dia) }}</dd></div>
+          </dl>
+          @if (s.formulario_fase2) {
+            <div class="alert alert--info">Este seguimiento ya tiene un formulario registrado. Puede registrar uno nuevo si corresponde.</div>
+          }
+        </div>
+      </section>
+    }
+
+    @if (codigo() && nombre()) {
+      <section class="alert alert--info puesto" aria-label="Puesto de control">
+        <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+        <div>
+          <strong>Puesto de control: {{ nombre() }}</strong>
+          <div>
+            Código {{ codigo() }} ·
+            @switch (tipo()) {
+              @case ('PCM') { Puesto de Control Migratorio (PCM) }
+              @case ('JZ') { Jefatura Zonal (JZ) }
+              @default { Tipo no especificado }
+            }
+          </div>
+        </div>
+      </section>
+    } @else if (puestoIncompleto()) {
+      <div class="alert alert--warning" role="alert">
+        Se recibió una anomalía para el código de puesto <strong>{{ codigo() }}</strong>, pero no se encontró información completa del puesto.
+      </div>
+    }
+
+    <form class="card" (submit)="guardar($event)" novalidate aria-labelledby="form-titulo">
+      <div class="card__header"><h2 id="form-titulo">Registro de acciones</h2></div>
+      <div class="card__body cuerpo">
+        @if (errorEnvio()) {
+          <div class="alert alert--error" role="alert">{{ errorEnvio() }}</div>
+        }
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="codigo">Código del puesto</label>
+            <input id="codigo" class="input" [value]="codigo() || 'No especificado'" readonly />
+          </div>
+          <div class="field">
+            <label for="nombre">Nombre del puesto</label>
+            <input id="nombre" class="input" [value]="nombre() || 'No especificado'" readonly />
+          </div>
+        </div>
+
+        <fieldset class="grupo">
+          <legend><i class="fa-solid fa-list-check" aria-hidden="true"></i> Acciones operativas realizadas y resultados</legend>
+          <div class="field">
+            <label for="acciones">
+              Indique las acciones operativas realizadas y resultados en mérito a la anomalía <span class="req" aria-hidden="true">*</span>
+              <span class="sr-only">(obligatorio)</span>
+            </label>
+            <textarea
+              id="acciones"
+              class="textarea"
+              rows="5"
+              placeholder="Describa las acciones operativas realizadas y los resultados obtenidos…"
+              [formField]="f.acciones_operativas"
+              [attr.aria-invalid]="f.acciones_operativas().touched() && f.acciones_operativas().invalid()"
+              aria-describedby="acciones-err"
+            ></textarea>
+            <span id="acciones-err" class="field__error">
+              @if (f.acciones_operativas().touched()) {
+                {{ f.acciones_operativas().errors()[0]?.message }}
+              }
+            </span>
+          </div>
+        </fieldset>
+
+        @if (tipo() === 'PCM') {
+          <fieldset class="grupo">
+            <legend><i class="fa-solid fa-plane" aria-hidden="true"></i> Preguntas para Puesto de Control Migratorio</legend>
+            <div class="field">
+              <label for="justificacion">¿Hubo algún evento que justifique la anomalía?</label>
+              <span id="justificacion-ayuda" class="field__hint">Vuelos repatriados, expulsiones, órdenes de salida, etc.</span>
+              <textarea
+                id="justificacion"
+                class="textarea"
+                rows="3"
+                placeholder="Ej.: vuelos repatriados, expulsiones, órdenes de salida…"
+                [formField]="f.eventos_justificacion"
+                aria-describedby="justificacion-ayuda"
+              ></textarea>
+            </div>
+            <div class="form-grid">
+              @for (c of cantidades; track c.id) {
+                <div class="field">
+                  <label [for]="c.id">{{ c.etiqueta }}</label>
+                  <input
+                    [id]="c.id"
+                    class="input"
+                    type="number"
+                    inputmode="numeric"
+                    [formField]="f[c.clave]"
+                    [attr.aria-invalid]="f[c.clave]().invalid()"
+                    [attr.aria-describedby]="c.id + '-err'"
+                  />
+                  <span [id]="c.id + '-err'" class="field__error">{{ f[c.clave]().errors()[0]?.message }}</span>
+                </div>
+              }
+            </div>
+          </fieldset>
+        }
+
+        @if (tipo() === 'JZ') {
+          <fieldset class="grupo">
+            <legend><i class="fa-solid fa-earth-americas" aria-hidden="true"></i> Preguntas para Jefatura Zonal</legend>
+            <div class="field">
+              <label for="limitrofe">¿Hubo algún evento en el país limítrofe que justifique la anomalía?</label>
+              <textarea
+                id="limitrofe"
+                class="textarea"
+                rows="3"
+                placeholder="Describa eventos relevantes en el país limítrofe…"
+                [formField]="f.eventos_pais_limitrofe"
+              ></textarea>
+            </div>
+          </fieldset>
+        }
+
+        <div class="field">
+          <label for="notas">Notas adicionales</label>
+          <textarea id="notas" class="textarea" rows="3" placeholder="Información adicional relevante…" [formField]="f.notas_adicionales"></textarea>
+        </div>
+
+        <div class="acciones">
+          @if (seguimiento()) {
+            <a class="btn" routerLink="/seguimiento-anomalias"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a seguimiento</a>
+          } @else {
+            <a class="btn" routerLink="/"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver al geovisor</a>
+          }
+          <button type="submit" class="btn btn--primary" [disabled]="f().submitting()">
+            @if (f().submitting()) {
+              <span class="spinner" aria-hidden="true"></span> Guardando…
+            } @else {
+              <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Guardar formulario
+            }
+          </button>
+        </div>
+      </div>
+    </form>
+
+    @if (historial().length > 0) {
+      <section class="card" aria-labelledby="historial-titulo">
+        <div class="card__header">
+          <h2 id="historial-titulo"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Formularios anteriores de este puesto</h2>
+          <span class="chip">{{ historial().length }}</span>
+        </div>
+        <div class="table-wrap" style="border: 0; border-radius: 0">
+          <table class="table table--stack">
+            <thead>
+              <tr>
+                <th scope="col">Fecha de anomalía</th>
+                <th scope="col">Fecha de creación</th>
+                <th scope="col">Usuario</th>
+                <th scope="col"><span class="sr-only">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (h of historial(); track h.id) {
+                <tr>
+                  <td data-label="Fecha de anomalía">{{ fechaLarga(h.fecha_anomalia) }}</td>
+                  <td data-label="Fecha de creación">{{ fechaLarga(h.fecha_creacion) }} {{ h.fecha_creacion.slice(11, 16) }}</td>
+                  <td data-label="Usuario">{{ h.usuario ?? 'N/A' }}</td>
+                  <td data-label="">
+                    <button type="button" class="btn btn--sm" (click)="abrirHistorial(h)">
+                      <i class="fa-solid fa-eye" aria-hidden="true"></i> Ver<span class="sr-only"> formulario del {{ fechaLarga(h.fecha_anomalia) }}</span>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  }
+</div>
+
+<ma-dialog #dlgHist [titulo]="'Formulario Fase 2 · ' + (verFormulario() ? fechaLarga(verFormulario()!.fecha_anomalia) : '')" tituloId="dlg-hist-titulo">
+  @if (verFormulario(); as v) {
+    <dl class="modal__body detalle-hist">
+      <div><dt>Puesto</dt><dd>{{ v.nombre_puesto }}</dd></div>
+      <div><dt>Fecha de anomalía</dt><dd>{{ fechaLarga(v.fecha_anomalia) }}</dd></div>
+      <div><dt>Acciones operativas</dt><dd>{{ v.acciones_operativas }}</dd></div>
+      @if (v.tipo_establecimiento === 'PCM') {
+        @if (v.eventos_justificacion) {
+          <div><dt>Eventos que justifican</dt><dd>{{ v.eventos_justificacion }}</dd></div>
+        }
+        <div><dt>Derivados a control secundario</dt><dd>{{ v.cantidad_derivados_secundarios ?? 0 }}</dd></div>
+        <div><dt>Inadmitidos</dt><dd>{{ v.cantidad_inadmitidos ?? 0 }}</dd></div>
+        <div><dt>Con anomalías migratorias</dt><dd>{{ v.cantidad_alertas_migratorias ?? 0 }}</dd></div>
+      } @else if (v.tipo_establecimiento === 'JZ' && v.eventos_pais_limitrofe) {
+        <div><dt>Eventos en país limítrofe</dt><dd>{{ v.eventos_pais_limitrofe }}</dd></div>
+      }
+      @if (v.notas_adicionales) {
+        <div><dt>Notas adicionales</dt><dd>{{ v.notas_adicionales }}</dd></div>
+      }
+    </dl>
+    <div class="modal__footer"><button type="button" class="btn" (click)="dlgHist.cerrar()">Cerrar</button></div>
+  }
+</ma-dialog>

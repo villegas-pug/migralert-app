@@ -1,0 +1,149 @@
+<div class="page">
+  <div class="page__title">
+    <div>
+      <h1><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Seguimiento de anomalías</h1>
+      <p>Series notificadas por correo y estado de su formulario Fase 2.</p>
+    </div>
+    <a class="btn" routerLink="/"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver al geovisor</a>
+  </div>
+
+  @if (datos(); as d) {
+    <section class="kpi-grid" aria-label="Indicadores">
+      <div class="kpi" style="--kpi-color: var(--brand-navy)"><div class="kpi__value">{{ d.total_seguimientos }}</div><div class="kpi__label">Total series</div></div>
+      <div class="kpi" style="--kpi-color: var(--risk-mid)"><div class="kpi__value">{{ d.total_medio }}</div><div class="kpi__label">Riesgo medio</div></div>
+      <div class="kpi" style="--kpi-color: var(--risk-high)"><div class="kpi__value">{{ d.total_alto }}</div><div class="kpi__label">Riesgo alto</div></div>
+      <div class="kpi" style="--kpi-color: var(--risk-low)"><div class="kpi__value">{{ d.total_con_comentarios }}</div><div class="kpi__label">Con formulario</div></div>
+      <div class="kpi" style="--kpi-color: var(--brand-teal)"><div class="kpi__value">{{ d.total_filtrados }}</div><div class="kpi__label">Resultados filtrados</div></div>
+    </section>
+  }
+
+  <form class="card filtros" (submit)="filtrar($event)" aria-labelledby="filtros-titulo">
+    <div class="card__header"><h2 id="filtros-titulo"><i class="fa-solid fa-filter" aria-hidden="true"></i> Filtros</h2></div>
+    <div class="card__body">
+      @let f = borrador();
+      <div class="form-grid">
+        <div class="field">
+          <label for="f-dep">Dependencia</label>
+          <select id="f-dep" class="select" [value]="f.dependencia" (change)="campo('dependencia', $any($event.target).value)">
+            <option value="">Todas las dependencias</option>
+            @for (dep of datos()?.dependencias ?? []; track dep.codigo) {
+              <option [value]="dep.codigo">{{ dep.nombre }} ({{ dep.codigo }})</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-flujo">Tipo de flujo</label>
+          <select id="f-flujo" class="select" [value]="f.tipo_flujo" (change)="campo('tipo_flujo', $any($event.target).value)">
+            <option value="">Todos</option>
+            <option value="E">Entradas</option>
+            <option value="S">Salidas</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-riesgo">Riesgo</label>
+          <select id="f-riesgo" class="select" [value]="f.riesgo" (change)="campo('riesgo', $any($event.target).value)">
+            <option value="">Todos</option>
+            <option value="Bajo">Bajo</option>
+            <option value="Medio">Medio</option>
+            <option value="Alto">Alto</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-form">Formulario</label>
+          <select id="f-form" class="select" [value]="f.con_comentarios" (change)="campo('con_comentarios', $any($event.target).value)">
+            <option value="">Todos</option>
+            <option value="si">Con formulario</option>
+            <option value="no">Sin formulario</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-puesto">Puesto (nombre o código)</label>
+          <input id="f-puesto" class="input" type="search" placeholder="Buscar puesto…" [value]="f.puesto" (input)="campo('puesto', $any($event.target).value)" />
+        </div>
+        <div class="field">
+          <label for="f-desde">Fecha desde</label>
+          <input id="f-desde" class="input" type="date" [value]="f.fecha_desde" (change)="campo('fecha_desde', $any($event.target).value)" />
+        </div>
+        <div class="field">
+          <label for="f-hasta">Fecha hasta</label>
+          <input id="f-hasta" class="input" type="date" [value]="f.fecha_hasta" (change)="campo('fecha_hasta', $any($event.target).value)" />
+        </div>
+        <div class="filtros__acciones">
+          <button type="submit" class="btn btn--primary"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Filtrar</button>
+          <button type="button" class="btn" (click)="limpiar()"><i class="fa-solid fa-eraser" aria-hidden="true"></i> Limpiar</button>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  @if (error()) {
+    <div class="alert alert--error" role="alert">{{ error() }}</div>
+  }
+
+  <section class="card" aria-labelledby="tabla-titulo" [attr.aria-busy]="cargando()">
+    <div class="card__header">
+      <h2 id="tabla-titulo">Series notificadas</h2>
+      @if (cargando()) {
+        <span class="spinner" role="status" aria-label="Cargando"></span>
+      }
+    </div>
+    @if (datos(); as d) {
+      @if (d.pagina.items.length === 0) {
+        <div class="empty-state"><i class="fa-solid fa-inbox" aria-hidden="true"></i>No se encontraron series con los filtros aplicados.</div>
+      } @else {
+        <div class="table-wrap plano">
+          <table class="table table--stack">
+            <thead>
+              <tr>
+                <th scope="col">Fecha de envío</th>
+                <th scope="col">Dependencia</th>
+                <th scope="col">Serie</th>
+                <th scope="col">Flujo</th>
+                <th scope="col">Nacionalidad</th>
+                <th scope="col">Etario</th>
+                <th scope="col">Sexo</th>
+                <th scope="col">Riesgo</th>
+                <th scope="col">Formulario</th>
+                <th scope="col"><span class="sr-only">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (s of d.pagina.items; track s.id) {
+                <tr>
+                  <td data-label="Fecha de envío">{{ fechaLarga(s.fecha_envio_dia) }} <small class="tenue">{{ hora(s.fecha_envio_correo) }}</small></td>
+                  <td data-label="Dependencia"><strong>{{ s.nombre_dependencia }}</strong> <small class="tenue">{{ s.s_id_dependencia }}</small></td>
+                  <td data-label="Serie"><code>{{ s.tipo_flujo }}{{ s.s_id_dependencia }}{{ s.nacionalidad }}{{ s.etareo }}{{ s.sexo }}</code></td>
+                  <td data-label="Flujo">{{ nombreFlujo(s.tipo_flujo) }}</td>
+                  <td data-label="Nacionalidad"><span [title]="s.nacionalidad">{{ nombrePais(s.nacionalidad) }}</span></td>
+                  <td data-label="Etario">{{ nombreEtareo(s.etareo) }}</td>
+                  <td data-label="Sexo">{{ nombreSexo(s.sexo) }}</td>
+                  <td data-label="Riesgo"><ma-risk-badge [riesgo]="s.riesgo" /></td>
+                  <td data-label="Formulario">
+                    @if (s.formulario_fase2; as fm) {
+                      <span class="estado estado--ok"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Registrado</span>
+                      <small class="tenue">{{ fechaLarga(fm.fecha_creacion) }}{{ fm.usuario ? ' · por ' + fm.usuario : '' }}</small>
+                    } @else {
+                      <span class="estado estado--pendiente"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i> Pendiente</span>
+                    }
+                  </td>
+                  <td data-label="">
+                    @if (s.formulario_fase2; as fm) {
+                      <a class="btn btn--sm" [routerLink]="['/formulario-fase2-exito', fm.id]"><i class="fa-solid fa-eye" aria-hidden="true"></i> Ver formulario</a>
+                    } @else {
+                      <a class="btn btn--sm btn--primary" [routerLink]="['/seguimiento', s.id, 'formulario']">
+                        <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Registrar formulario
+                      </a>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="card__body">
+          <ma-paginator [pagina]="d.pagina.page" [paginas]="d.pagina.num_pages" (ir)="irPagina($event)" />
+        </div>
+      }
+    }
+  </section>
+</div>

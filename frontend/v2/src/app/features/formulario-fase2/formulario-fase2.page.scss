@@ -1,0 +1,78 @@
+.formulario {
+  max-width: 960px;
+}
+
+.page__title h1 i {
+  color: var(--brand-teal);
+}
+
+.contexto h2,
+.card__header h2 {
+  font-size: var(--fs-md);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.datos,
+.detalle-hist {
+  margin: var(--space-3) 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
+  dt {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  dd {
+    margin: 2px 0 0;
+    font-weight: 600;
+    white-space: pre-line;
+  }
+}
+.detalle-hist {
+  grid-template-columns: 1fr;
+}
+
+.puesto {
+  align-items: center;
+  i {
+    font-size: 1.5rem;
+    color: var(--brand-navy);
+  }
+}
+
+.cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.grupo {
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  legend {
+    padding: 0 var(--space-2);
+    font-weight: 650;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    i {
+      color: var(--brand-teal);
+    }
+  }
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3);
+}

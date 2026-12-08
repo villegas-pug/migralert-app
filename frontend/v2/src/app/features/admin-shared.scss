@@ -1,0 +1,115 @@
+/* Estilos compartidos por Seguimiento y Reporte */
+.page__title h1 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  i {
+    color: var(--brand-teal);
+  }
+}
+
+.card__header h2 {
+  font-size: var(--fs-md);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.filtros__acciones {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-end;
+}
+
+.plano {
+  border: 0;
+  border-radius: 0;
+}
+
+.tenue {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+code {
+  font-size: var(--fs-xs);
+  background: var(--surface-2);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: var(--fs-xs);
+  &--ok {
+    color: var(--risk-low);
+  }
+  &--pendiente {
+    color: #b45309;
+  }
+}
+[data-theme='dark'] .estado--pendiente,
+:host-context([data-theme='dark']) .estado--pendiente {
+  color: var(--risk-mid);
+}
+
+.graficos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--space-4);
+}
+
+.barras {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  li {
+    display: grid;
+    gap: 4px;
+  }
+  .barras__fila {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+    font-size: var(--fs-sm);
+  }
+  .barras__pista {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--surface-3);
+    overflow: hidden;
+    display: flex;
+  }
+  .barras__con {
+    background: var(--risk-low);
+  }
+  .barras__sin {
+    background: var(--risk-mid);
+  }
+}
+
+.leyenda-barras {
+  display: flex;
+  gap: var(--space-3);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  margin-top: var(--space-3);
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  i {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+}

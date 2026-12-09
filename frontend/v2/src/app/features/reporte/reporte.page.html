@@ -87,55 +87,58 @@
   }
 
   @if (datos(); as d) {
-    <div class="graficos">
-      @for (bloque of [
-        { titulo: 'Por nivel de riesgo', grupos: d.estadisticas_riesgo },
-        { titulo: 'Por tipo de flujo', grupos: d.estadisticas_flujo },
-        { titulo: 'Puestos con más notificaciones', grupos: d.estadisticas_puestos }
-      ]; track bloque.titulo) {
+    <details class="card estadisticas">
+      <summary>Desglose del cumplimiento</summary>
+      <div class="graficos">
+        @for (bloque of [
+          { titulo: 'Por nivel de riesgo', grupos: d.estadisticas_riesgo },
+          { titulo: 'Por tipo de flujo', grupos: d.estadisticas_flujo },
+          { titulo: 'Puestos con más notificaciones', grupos: d.estadisticas_puestos }
+        ]; track bloque.titulo) {
+          <section class="card">
+            <div class="card__header"><h2>{{ bloque.titulo }}</h2></div>
+            <div class="card__body">
+              @if (bloque.grupos.length === 0) {
+                <p class="tenue">Sin datos.</p>
+              } @else {
+                <ul class="barras">
+                  @for (g of bloque.grupos; track g.clave) {
+                    <li>
+                      <div class="barras__fila">
+                        <span>{{ g.clave }}</span>
+                        <span><strong>{{ g.con_formulario }}</strong> de {{ g.total }} con formulario ({{ pct(g, g.con_formulario) }} %)</span>
+                      </div>
+                      <div class="barras__pista" aria-hidden="true">
+                        <div class="barras__con" [style.width.%]="pct(g, g.con_formulario)"></div>
+                        <div class="barras__sin" [style.width.%]="pct(g, g.sin_formulario)"></div>
+                      </div>
+                    </li>
+                  }
+                </ul>
+                <div class="leyenda-barras" aria-hidden="true">
+                  <span><i style="background: var(--risk-low)"></i> Con formulario</span>
+                  <span><i style="background: var(--risk-mid)"></i> Sin formulario</span>
+                </div>
+              }
+            </div>
+          </section>
+        }
         <section class="card">
-          <div class="card__header"><h2>{{ bloque.titulo }}</h2></div>
+          <div class="card__header"><h2>Usuarios que completaron formularios</h2></div>
           <div class="card__body">
-            @if (bloque.grupos.length === 0) {
-              <p class="tenue">Sin datos.</p>
+            @if (d.usuarios_completadores.length === 0) {
+              <p class="tenue">Sin formularios registrados en el periodo.</p>
             } @else {
-              <ul class="barras">
-                @for (g of bloque.grupos; track g.clave) {
-                  <li>
-                    <div class="barras__fila">
-                      <span>{{ g.clave }}</span>
-                      <span><strong>{{ g.con_formulario }}</strong> de {{ g.total }} con formulario ({{ pct(g, g.con_formulario) }} %)</span>
-                    </div>
-                    <div class="barras__pista" aria-hidden="true">
-                      <div class="barras__con" [style.width.%]="pct(g, g.con_formulario)"></div>
-                      <div class="barras__sin" [style.width.%]="pct(g, g.sin_formulario)"></div>
-                    </div>
-                  </li>
+              <ol class="barras">
+                @for (u of d.usuarios_completadores; track u.usuario) {
+                  <li class="barras__fila"><span>{{ u.usuario }}</span><strong>{{ u.total_completados }}</strong></li>
                 }
-              </ul>
-              <div class="leyenda-barras" aria-hidden="true">
-                <span><i style="background: var(--risk-low)"></i> Con formulario</span>
-                <span><i style="background: var(--risk-mid)"></i> Sin formulario</span>
-              </div>
+              </ol>
             }
           </div>
         </section>
-      }
-      <section class="card">
-        <div class="card__header"><h2>Usuarios que completaron formularios</h2></div>
-        <div class="card__body">
-          @if (d.usuarios_completadores.length === 0) {
-            <p class="tenue">Sin formularios registrados en el periodo.</p>
-          } @else {
-            <ol class="barras">
-              @for (u of d.usuarios_completadores; track u.usuario) {
-                <li class="barras__fila"><span>{{ u.usuario }}</span><strong>{{ u.total_completados }}</strong></li>
-              }
-            </ol>
-          }
-        </div>
-      </section>
-    </div>
+      </div>
+    </details>
   }
 
   <section class="card" aria-labelledby="tabla-titulo" [attr.aria-busy]="cargando()">

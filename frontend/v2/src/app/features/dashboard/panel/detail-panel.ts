@@ -1,13 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { Observable, catchError, forkJoin, map, of, switchMap, tap } from 'rxjs';
 import { AlertasApiService } from '../../../core/api/alertas-api.service';
 import { nombreEtareo, nombreFlujo, nombrePais, nombreSexo } from '../../../core/domain/catalogos';
 import { construirPayloadCorreo } from '../../../core/domain/email-payload';
-import { RELOJ, fechaCorta, fechaLarga, isoLocal, ultimosDias, ventana } from '../../../core/domain/fechas';
+import { RELOJ, fechaLarga, isoLocal, ultimosDias, ventana } from '../../../core/domain/fechas';
 import { SerieConRiesgo, calcularTablaSeries, estiloMarcador } from '../../../core/domain/risk';
 import { DependenciaMapa, DetalleAlerta, EnviarCorreoPayload } from '../../../core/models/api.models';
 import { Tema } from '../../../core/ui/theme.service';
+import { environment } from '../../../../environments/environment';
 import { Dialog } from '../../../shared/ui/dialog';
 import { RiskBadge } from '../../../shared/ui/risk-badge';
 import { PuntoSerie, SeriesChart } from './series-chart';
@@ -25,19 +26,21 @@ export class DetailPanel {
   readonly dependencia = input.required<DependenciaMapa>();
   readonly tema = input<Tema>('dark');
   readonly expandido = input(false);
+  readonly compacto = input(false);
   readonly cerrar = output<void>();
   readonly alternarExpandido = output<void>();
 
   private readonly api = inject(AlertasApiService);
   private readonly hoy = inject(RELOJ)();
   private readonly confirmar = viewChild.required<Dialog>('confirmar');
+  private readonly cuerpo = viewChild.required<ElementRef<HTMLElement>>('cuerpo');
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly nombreFlujo = nombreFlujo;
-  protected readonly nombrePais = nombrePais;
   protected readonly nombreEtareo = nombreEtareo;
   protected readonly nombreSexo = nombreSexo;
-  protected readonly fechaCorta = fechaCorta;
   protected readonly fechaLarga = fechaLarga;
+  protected readonly mock = environment.useMocks;
 
   protected readonly periodo = ventana(this.hoy, 7);
   protected readonly cargando = signal(true);
@@ -92,6 +95,7 @@ export class DetailPanel {
   }
 
   private reiniciar(): void {
+    this.cuerpo().nativeElement.scrollTop = 0;
     this.cargando.set(true);
     this.error.set('');
     this.detalle.set([]);
@@ -100,6 +104,8 @@ export class DetailPanel {
     this.seleccion.set(null);
     this.puntos.set(null);
     this.estadoCorreo.set(null);
+    this.enviando.set(false);
+    this.payloadPendiente.set(null);
   }
 
   private cargarRegistros(): Observable<unknown> {
@@ -113,7 +119,9 @@ export class DetailPanel {
           catchError(() => of([f.serie.clave, null] as const)),
         ),
       ),
-    ).pipe(tap((pares) => this.registros.update((r) => ({ ...r, ...Object.fromEntries(pares) }))));
+    ).pipe(tap((pares) => {
+      if (this.codigoPuesto() === dep) this.registros.update((r) => ({ ...r, ...Object.fromEntries(pares) }));
+    }));
   }
 
   protected cambiarNacionalidad(codigo: string): void {
@@ -121,23 +129,27 @@ export class DetailPanel {
     this.nacionalidad.set(codigo);
     this.seleccion.set(null);
     this.puntos.set(null);
-    this.cargarRegistros().subscribe();
+    this.cargarRegistros().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
   }
 
   /** Clic en una fila: gráfico de 30 días (datos-mapa de 30 días + registros-serie). */
   protected seleccionar(fila: SerieConRiesgo): void {
     if (this.seleccion()?.serie.clave === fila.serie.clave) return;
     this.seleccion.set(fila);
+    this.puntos.set(null);
     this.cargandoGrafico.set(true);
     this.errorGrafico.set('');
     const dep = this.dependencia().sIdDependencia;
+    this.cuerpo().nativeElement.scrollTop = 0;
+    requestAnimationFrame(() => document.getElementById('grafico-titulo')?.focus());
+    const vigente = () => this.seleccion() === fila && this.codigoPuesto() === dep;
     const v30 = ventana(this.hoy, 30);
     forkJoin({
       mapa: this.api.datosMapa({ dependencia: dep, fecha_desde: v30.desde, fecha_hasta: v30.hasta }),
       serie: this.api.registrosSerie({ dependencia: dep, serie: fila.serie.clave, fecha_desde: v30.desde, fecha_hasta: v30.hasta }),
-    }).subscribe({
+    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: ({ mapa, serie }) => {
-        if (this.seleccion()?.serie.clave !== fila.serie.clave) return;
+        if (!vigente()) return;
         const detalle = mapa.dependencias.find((d) => d.sIdDependencia === dep)?.alertas.detalle ?? [];
         const porFecha = new Map(detalle.filter((d) => d.serie === fila.serie.clave).map((d) => [d.dFechaControl.slice(0, 10), d]));
         const regPorFecha = new Map(serie.registros.map((r) => [r.dFechaControl.slice(0, 10), r.registros]));
@@ -156,17 +168,18 @@ export class DetailPanel {
         this.cargandoGrafico.set(false);
       },
       error: () => {
+        if (!vigente()) return;
         this.errorGrafico.set('No se pudo cargar el histórico de la serie.');
         this.cargandoGrafico.set(false);
       },
     });
   }
 
-  protected teclaFila(ev: KeyboardEvent, fila: SerieConRiesgo): void {
-    if (ev.key === 'Enter' || ev.key === ' ') {
-      ev.preventDefault();
-      this.seleccionar(fila);
-    }
+  protected volverASeries(): void {
+    const clave = this.seleccion()?.serie.clave;
+    const fila = this.tabla().seriesParaRenderizar.findIndex((f) => f.serie.clave === clave);
+    this.seleccion.set(null);
+    requestAnimationFrame(() => document.getElementById(`serie-${fila}`)?.focus());
   }
 
   protected prepararCorreo(): void {
@@ -188,6 +201,7 @@ export class DetailPanel {
     this.estadoCorreo.set({ tipo: 'info', texto: 'Enviando correo…' });
     this.api.enviarCorreo(payload).subscribe({
       next: (r) => {
+        if (this.payloadPendiente() !== payload) return;
         this.enviando.set(false);
         this.estadoCorreo.set(
           r.success
@@ -196,6 +210,7 @@ export class DetailPanel {
         );
       },
       error: (e) => {
+        if (this.payloadPendiente() !== payload) return;
         this.enviando.set(false);
         const body = e?.error as { error?: string; error_code?: string; retry_after?: number } | undefined;
         const texto =

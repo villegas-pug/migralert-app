@@ -38,10 +38,11 @@
 
 .puesto {
   align-items: center;
-  i {
-    font-size: 1.5rem;
-    color: var(--brand-navy);
-  }
+  justify-content: flex-start;
+  background: var(--surface-2);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  i { font-size: 1.3rem; color: var(--accent); }
+  span { color: var(--text-muted); font-size: var(--fs-sm); }
 }
 
 .cuerpo {
@@ -51,6 +52,7 @@
 }
 
 .grupo {
+  min-width: 0;
   margin: 0;
   padding: var(--space-4);
   border: 1px solid var(--border);
@@ -68,6 +70,11 @@
       color: var(--brand-teal);
     }
   }
+}
+
+@media (max-width: 767px) {
+  .formulario .card__header, .formulario .card__body { padding-inline: var(--space-3); }
+  .grupo { padding: var(--space-3); }
 }
 
 .acciones {

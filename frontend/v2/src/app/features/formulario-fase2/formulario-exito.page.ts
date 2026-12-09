@@ -25,8 +25,7 @@ interface Estado {
       } @else if (e.formulario; as f) {
         <section class="card exito__card" aria-labelledby="exito-titulo">
           <div class="exito__icono" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></div>
-          <h1 id="exito-titulo">¡Registro completado exitosamente!</h1>
-          <p>El formulario de acciones operativas quedó registrado.</p>
+          <h1 id="exito-titulo">Formulario registrado</h1>
           <dl class="resumen">
             <div><dt>Puesto</dt><dd>{{ f.nombre_puesto }}</dd></div>
             <div><dt>Código</dt><dd>{{ f.codigo_puesto }}</dd></div>
@@ -51,14 +50,16 @@ interface Estado {
   `,
   styles: `
     .exito { max-width: 720px; }
-    .exito__card { padding: var(--space-6) var(--space-5); text-align: center; display: flex; flex-direction: column; gap: var(--space-3); }
-    .exito__icono { font-size: 3.5rem; color: var(--risk-low); }
+    .exito__card { padding: var(--space-6) var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); }
+    .exito__icono {
+      width: 48px; height: 48px; display: grid; place-items: center;
+      font-size: 1.4rem; color: var(--risk-low-text); background: var(--risk-low-soft); border-radius: var(--radius-md);
+    }
     h1 { font-size: var(--fs-xl); }
-    p { margin: 0; color: var(--text-muted); }
     .resumen { margin: var(--space-3) 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-3); text-align: left; }
     dt { font-size: var(--fs-xs); color: var(--text-muted); text-transform: uppercase; }
     dd { margin: 2px 0 0; font-weight: 600; }
-    .acciones { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: center; }
+    .acciones { display: flex; flex-wrap: wrap; gap: var(--space-2); }
   `,
 })
 export class FormularioExitoPage {

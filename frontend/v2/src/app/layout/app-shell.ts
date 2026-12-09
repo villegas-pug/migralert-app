@@ -1,8 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { filter, map } from 'rxjs';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { Title } from '@angular/platform-browser';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { SessionService } from '../core/auth/session.service';
 import { ThemeService } from '../core/ui/theme.service';
 import { Dialog } from '../shared/ui/dialog';
@@ -16,7 +13,7 @@ import { PasswordDialog } from './password-dialog';
   selector: 'ma-app-shell',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, Dialog, PasswordDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(document:keydown.escape)': 'menuAbierto.set(false)', '(document:click)': 'clickFuera($event)' },
+  host: { '(document:keydown.escape)': 'cerrarMenus()', '(document:click)': 'clickFuera($event)' },
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.scss',
 })
@@ -24,21 +21,15 @@ export class AppShell {
   protected readonly session = inject(SessionService);
   protected readonly theme = inject(ThemeService);
   private readonly router = inject(Router);
-  private readonly title = inject(Title);
   private readonly menuRef = viewChild<ElementRef<HTMLElement>>('menu');
+  private readonly cuenta = viewChild<ElementRef<HTMLButtonElement>>('cuenta');
+  private readonly navToggle = viewChild<ElementRef<HTMLButtonElement>>('navToggle');
   protected readonly perfil = viewChild.required<Dialog>('perfil');
   protected readonly salir = viewChild.required<Dialog>('salir');
   protected readonly password = viewChild.required(PasswordDialog);
 
   protected readonly menuAbierto = signal(false);
   protected readonly navAbierta = signal(false);
-  protected readonly tituloPagina = toSignal(
-    this.router.events.pipe(
-      filter((e) => e instanceof NavigationEnd),
-      map(() => this.title.getTitle().split(' · ')[0]),
-    ),
-    { initialValue: '' },
-  );
 
   constructor() {
     // Comprueba la sesión también en rutas públicas para mostrar el menú correcto
@@ -51,10 +42,22 @@ export class AppShell {
   }
 
   protected abrir(accion: 'perfil' | 'password' | 'salir'): void {
+    this.cuenta()?.nativeElement.focus();
     this.menuAbierto.set(false);
     if (accion === 'perfil') this.perfil().abrir();
     else if (accion === 'password') this.password().abrir();
     else this.salir().abrir();
+  }
+
+  protected cerrarMenus(): void {
+    if (this.menuAbierto()) {
+      this.menuAbierto.set(false);
+      this.cuenta()?.nativeElement.focus();
+    }
+    if (this.navAbierta()) {
+      this.navAbierta.set(false);
+      this.navToggle()?.nativeElement.focus();
+    }
   }
 
   protected cerrarSesion(): void {

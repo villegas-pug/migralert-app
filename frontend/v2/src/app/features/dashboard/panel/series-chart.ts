@@ -17,7 +17,7 @@ export interface PuntoSerie {
 
 /**
  * Gráfico de 30 días de una serie. Replica `graficos_series.js` de la V1: barras sin anomalía
- * (claras) y con anomalía (#ff8a80), puntos "Outliers detectados", línea de registros y sombreado
+ * (claras) y con anomalía, puntos de anomalía, línea de registros y sombreado
  * de los últimos 7 días. Añade zoom (dataZoom) y tooltip con fecha, flujo y estado (PD-006).
  */
 @Component({
@@ -65,9 +65,10 @@ export class SeriesChart {
     if (!this.chart) return;
     const p = this.puntos();
     const oscuro = this.tema() === 'dark';
-    const texto = oscuro ? '#e6edf7' : '#0f172a';
-    const tenue = oscuro ? '#9fb0cc' : '#475569';
-    const rejilla = oscuro ? '#2a3752' : '#e2e8f0';
+    const texto = oscuro ? '#eef5f7' : '#142535';
+    const tenue = oscuro ? '#a5bac5' : '#4b6270';
+    const rejilla = oscuro ? '#2b4151' : '#d1dde2';
+    const linea = oscuro ? '#71decf' : '#086c66';
     const etiquetas = p.map((x) => fechaCorta(x.fecha));
     const inicio7 = etiquetas[Math.max(0, etiquetas.length - 7)];
     const fin7 = etiquetas[etiquetas.length - 1];
@@ -76,12 +77,13 @@ export class SeriesChart {
       {
         backgroundColor: 'transparent',
         textStyle: { color: texto, fontFamily: "'Inter Variable', Inter, system-ui, sans-serif" },
-        grid: { left: 48, right: 16, top: 40, bottom: 64 },
-        legend: { top: 4, textStyle: { color: tenue, fontSize: 11 }, itemWidth: 14, itemHeight: 10 },
+        animation: !matchMedia('(prefers-reduced-motion: reduce)').matches,
+        grid: { left: 62, right: 18, top: 64, bottom: 62 },
+        legend: { top: 4, left: 'center', textStyle: { color: tenue, fontSize: 11 }, itemWidth: 12, itemHeight: 9 },
         tooltip: {
           trigger: 'axis',
           axisPointer: { type: 'shadow' },
-          backgroundColor: oscuro ? '#111a2e' : '#ffffff',
+          backgroundColor: oscuro ? '#14212e' : '#ffffff',
           borderColor: rejilla,
           textStyle: { color: texto },
           formatter: (params: unknown) => {
@@ -89,7 +91,7 @@ export class SeriesChart {
             const x = p[lista[0]?.dataIndex ?? 0];
             if (!x) return '';
             const estado = x.anomalia
-              ? '<span style="color:#ef4444;font-weight:700">● Anomalía detectada</span>'
+              ? `<span style="color:${oscuro ? '#ffacac' : '#a02327'};font-weight:700">● Anomalía detectada</span>`
               : '<span>○ Sin anomalía</span>';
             const desv = x.desviaciones !== null ? `<br/>Desviaciones: ${x.desviaciones}` : '';
             return `<strong>${fechaLarga(x.fecha)}</strong><br/>Flujo: ${this.flujo()}<br/>Registros: <strong>${x.registros}</strong><br/>${estado}${desv}`;
@@ -98,7 +100,7 @@ export class SeriesChart {
         xAxis: {
           type: 'category',
           data: etiquetas,
-          axisLabel: { color: tenue, fontSize: 10, rotate: 45 },
+          axisLabel: { color: tenue, fontSize: 10, hideOverlap: true },
           axisLine: { lineStyle: { color: rejilla } },
         },
         yAxis: {
@@ -114,36 +116,36 @@ export class SeriesChart {
         ],
         series: [
           {
-            name: 'Registros sin anomalía',
+            name: 'Sin anomalía',
             type: 'bar',
             stack: 'reg',
             data: p.map((x) => (x.anomalia ? null : x.registros)),
-            itemStyle: { color: oscuro ? '#e2e8f0' : '#ffffff', borderColor: '#999999', borderWidth: 1 },
+            itemStyle: { color: oscuro ? '#59737e' : '#c4d5dc', borderRadius: [3, 3, 0, 0] },
             markArea: {
               silent: true,
-              itemStyle: { color: oscuro ? 'rgba(56,189,248,0.10)' : 'rgba(26,69,148,0.08)' },
+              itemStyle: { color: oscuro ? 'rgba(113,222,207,0.12)' : 'rgba(8,108,102,0.09)' },
               label: { show: true, position: 'insideTop', color: tenue, fontSize: 10, formatter: 'Últimos 7 días' },
               data: [[{ xAxis: inicio7 }, { xAxis: fin7 }]],
             },
           },
           {
-            name: 'Registros con anomalía',
+            name: 'Con anomalía',
             type: 'bar',
             stack: 'reg',
             data: p.map((x) => (x.anomalia ? x.registros : null)),
-            itemStyle: { color: '#ff8a80' },
+            itemStyle: { color: '#ec847d', borderRadius: [3, 3, 0, 0] },
           },
           {
-            name: 'Cantidad de registros',
+            name: 'Registros',
             type: 'line',
             data: p.map((x) => x.registros),
             smooth: true,
             symbol: 'none',
-            lineStyle: { color: '#3b82f6', width: 2 },
-            itemStyle: { color: '#3b82f6' },
+            lineStyle: { color: linea, width: 2 },
+            itemStyle: { color: linea },
           },
           {
-            name: 'Outliers detectados',
+            name: 'Anomalía detectada',
             type: 'scatter',
             data: p.map((x) => (x.anomalia ? x.registros : null)),
             symbolSize: 9,

@@ -1,77 +1,77 @@
 .login {
   min-height: 100dvh;
   display: grid;
-  place-items: center;
-  padding: var(--space-4);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  background: var(--bg);
+}
+
+.login__brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(24px, 5vw, 72px);
+  color: #f0f7f9;
+  background-color: #101f2d;
+  background-image:
+    linear-gradient(90deg, rgb(132 205 215 / 0.065) 1px, transparent 1px),
+    linear-gradient(rgb(132 205 215 / 0.065) 1px, transparent 1px),
+    radial-gradient(ellipse at 80% 74%, #204653, transparent 60%);
+  background-size: 36px 36px, 36px 36px, auto;
+}
+.login__brandtop img { width: 154px; height: auto; display: block; }
+.login__identity { margin: 42px 0 min(22vh, 160px); }
+.login__name { margin: 10px 0 0; font-size: clamp(2.8rem, 5.4vw, 5.5rem); letter-spacing: -0.075em; line-height: 1; font-weight: 725; }
+.login__description { margin: 9px 0 0; color: #b2d5da; font-size: clamp(0.95rem, 1.65vw, 1.25rem); }
+.login__radar {
+  position: absolute;
+  z-index: -1;
+  inset: auto -24% -28% auto;
+  width: min(64vw, 740px);
+  aspect-ratio: 1;
+  border-radius: 50%;
   background:
-    radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--brand-teal) 35%, transparent), transparent 45%),
-    radial-gradient(circle at 85% 80%, color-mix(in srgb, var(--brand-green) 30%, transparent), transparent 40%),
-    linear-gradient(135deg, var(--brand-navy), #0b1f4d);
+    radial-gradient(circle, #71decf 0 2px, transparent 3px),
+    repeating-radial-gradient(circle, transparent 0 59px, rgb(113 222 207 / 0.24) 60px 61px, transparent 62px 64px),
+    conic-gradient(from 0deg, rgb(113 222 207 / 0.22), transparent 72deg 325deg, rgb(113 222 207 / 0.08));
 }
 
 .login__card {
-  width: min(420px, 100%);
-  background: var(--surface);
+  width: min(390px, calc(100% - 48px));
+  justify-self: center;
+  align-self: center;
   color: var(--text);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 20px 50px rgb(0 0 0 / 0.35);
-  overflow: hidden;
+  padding-block: 35px;
 }
 
-.login__header {
-  text-align: center;
-  padding: var(--space-6) var(--space-5) var(--space-4);
-  background: #fff;
-  border-bottom: 4px solid var(--brand-teal);
-  img {
-    width: 220px;
-    height: auto;
-    margin-bottom: var(--space-3);
-  }
-  h1 {
-    font-size: var(--fs-xl);
-    color: var(--brand-navy);
-  }
-  p {
-    margin: var(--space-1) 0 0;
-    color: #475569;
-    font-size: var(--fs-sm);
-  }
-}
-
-.login__form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-5);
-}
-
-.password {
-  display: flex;
-  gap: var(--space-2);
-  .input {
-    flex: 1;
-  }
-}
-
-.login__submit {
-  width: 100%;
-  min-height: 44px;
-  margin-top: var(--space-2);
-}
+.login__header h1 { font-size: clamp(1.85rem, 3vw, 2.65rem); letter-spacing: -0.055em; }
+.login__form { display: flex; flex-direction: column; gap: 10px; padding-block: 16px 20px; }
+.password { display: flex; gap: 6px; .input { flex: 1; min-width: 0; } }
+.login__submit { width: 100%; min-height: 44px; }
 
 .login__mock {
-  margin: 0 var(--space-5) var(--space-4);
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
   font-size: var(--fs-xs);
-  code {
-    font-size: var(--fs-xs);
-  }
+  strong { color: var(--accent); }
+  dl { display: grid; gap: 5px; margin: 7px 0 0; }
+  dl > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 3px 8px; }
+  dt { color: var(--text-muted); }
+  dd { margin: 0; }
+  code { font-size: inherit; }
 }
 
-.login__footer {
-  text-align: center;
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-  padding: var(--space-3);
-  border-top: 1px solid var(--border);
+@media (max-width: 767px) {
+  .login { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .login__brand { gap: 22px; padding: 20px 24px; }
+  .login__identity { margin: 0; }
+  .login__identity img { display: none; }
+  .login__brandtop img { width: 108px; }
+  .login__name { font-size: 2rem; }
+  .login__card { align-self: start; }
+  .login__radar { inset: auto -15% -85% auto; }
 }

@@ -1,92 +1,120 @@
 <div class="geovisor" [class.geovisor--con-panel]="depSeleccionada()" [class.geovisor--expandido]="expandido()" [style.--ancho-panel.px]="anchoPanel()">
-  <h1 class="sr-only">Geovisor de anomalías migratorias</h1>
-
-  <section class="resumen" aria-label="Resumen nacional del periodo">
-    <span class="resumen__periodo">
-      <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
-      {{ fechaLarga(periodo.desde) }} – {{ fechaLarga(periodo.hasta) }}
-    </span>
-    <fieldset class="leyenda">
-      <legend class="sr-only">Mostrar puestos por nivel de riesgo</legend>
-      @for (n of niveles; track n) {
-        <label class="leyenda__item">
-          <input type="checkbox" [checked]="visibles().includes(n)" (change)="alternarNivel(n, $any($event.target).checked)" />
-          <span class="dot dot--{{ n }}" aria-hidden="true"></span>
-          {{ n }} <strong>{{ conteo()[n] }}</strong>
-        </label>
-      }
-    </fieldset>
-    <span class="resumen__nota" title="El tamaño del punto refleja el nivel de riesgo y la cantidad de anomalías, no el volumen de personas.">
-      <i class="fa-solid fa-circle-info" aria-hidden="true"></i> Tamaño = riesgo, no volumen
-    </span>
-    <span class="resumen__estado" aria-live="polite">
-      @if (cargando()) {
-        <span class="spinner" aria-hidden="true"></span> Cargando alertas…
-      } @else if (actualizado(); as a) {
-        Actualizado {{ a.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }) }}
-      }
-    </span>
-    <button type="button" class="btn btn--sm" (click)="alternarSala()" [attr.aria-pressed]="theme.modoSala()">
-      <i class="fa-solid" [class.fa-tv]="!theme.modoSala()" [class.fa-right-from-bracket]="theme.modoSala()" aria-hidden="true"></i>
-      {{ theme.modoSala() ? 'Salir de modo sala' : 'Modo sala' }}
-    </button>
-  </section>
-
-  @if (error()) {
-    <div class="aviso alert alert--error" role="alert">
-      <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><span>{{ error() }}</span>
+  <header class="workspace">
+    <div>
+      <div class="workspace__section"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Monitoreo nacional</div>
+      <h1>Geovisor de anomalías</h1>
     </div>
-  }
-
-  <div class="area">
-    <div class="area__mapa">
-      <ma-map-view
-        [dependencias]="dependencias()"
-        [visibles]="visibles()"
-        [seleccionado]="seleccionado()"
-        [tema]="theme.tema()"
-        (seleccionar)="seleccionar($event)"
-      />
-      <ma-alerts-feed
-        class="area__feed"
-        [dependencias]="dependencias()"
-        [visiblesRiesgo]="visibles()"
-        [seleccionado]="seleccionado()"
-        (elegir)="desdeLista($event)"
-      />
-      @if (!cargando() && dependencias().length === 0 && !error()) {
-        <div class="vacio chip" role="status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Sin anomalías en el periodo</div>
-      }
-    </div>
-
-    @if (depSeleccionada(); as dep) {
-      <div
-        class="separador"
-        role="separator"
-        tabindex="0"
-        aria-orientation="vertical"
-        aria-label="Redimensionar panel de detalle (flechas izquierda y derecha)"
-        aria-controls="panel-detalle"
-        [attr.aria-valuenow]="anchoPanel()"
-        [attr.aria-valuemin]="360"
-        [attr.aria-valuemax]="anchoMaximo()"
-        (pointerdown)="iniciarArrastre($event)"
-        (keydown)="teclaSeparador($event)"
-      >
-        <span aria-hidden="true"></span>
+    <div class="workspace__actions">
+      <div class="workspace__period">
+        <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
+        <span><small>Periodo de análisis</small><strong>{{ fechaLarga(periodo.desde) }} – {{ fechaLarga(periodo.hasta) }}</strong></span>
       </div>
-      <aside id="panel-detalle" class="panel panel--{{ altura() }}" aria-labelledby="panel-titulo">
-        <button type="button" class="panel__asa" (click)="ciclarAltura()" aria-label="Cambiar altura del panel">
-          <span aria-hidden="true"></span>
-        </button>
-        <ma-detail-panel
-          [dependencia]="dep"
-          [tema]="theme.tema()"
-          [expandido]="expandido()"
-          (cerrar)="cerrarPanel()"
-          (alternarExpandido)="alternarExpandido()"
-        />
-      </aside>
+      <button type="button" class="btn btn--sm" (click)="alternarSala()" [attr.aria-pressed]="theme.modoSala()">
+        <i class="fa-solid" [class.fa-tv]="!theme.modoSala()" [class.fa-right-from-bracket]="theme.modoSala()" aria-hidden="true"></i>
+        {{ theme.modoSala() ? 'Salir de modo sala' : 'Modo sala' }}
+      </button>
+    </div>
+  </header>
+
+  <div class="console">
+    <section class="resumen" aria-label="Controles del mapa">
+      <fieldset class="leyenda">
+        <legend class="sr-only">Mostrar puestos por nivel de riesgo</legend>
+        <span class="leyenda__titulo" aria-hidden="true">Riesgo</span>
+        @for (n of niveles; track n) {
+          <label class="leyenda__item">
+            <input class="sr-only" type="checkbox" [checked]="visibles().includes(n)" (change)="alternarNivel(n, $any($event.target).checked)" />
+            <span class="leyenda__control">
+              <span class="dot dot--{{ n }}" aria-hidden="true"></span>{{ n }}
+              <strong>{{ actualizado() ? conteo()[n] : '—' }}</strong>
+            </span>
+          </label>
+        }
+      </fieldset>
+      <div class="resumen__estado">
+        @if (mock) {
+          <span class="sandbox"><i class="fa-solid fa-flask" aria-hidden="true"></i> Datos ficticios</span>
+        }
+        @if (cargando()) {
+          <span role="status"><span class="spinner" aria-hidden="true"></span> Cargando alertas…</span>
+        } @else if (actualizado(); as a) {
+          <span class="timestamp" title="Última actualización de los datos">
+            <i class="fa-solid fa-clock" aria-hidden="true"></i> Actualizado {{ a.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }) }}
+          </span>
+        }
+      </div>
+      <div class="busqueda" (keydown.escape)="busqueda.set('')">
+        <label class="sr-only" for="buscar-puesto">Buscar puesto de control</label>
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input id="buscar-puesto" type="search" class="input" placeholder="Buscar puesto de control" autocomplete="off"
+          [value]="busqueda()" (input)="busqueda.set($any($event.target).value)"
+          (keydown.enter)="resultados()[0] && desdeBusqueda(resultados()[0].puesto.codigo)" />
+        @if (busqueda().trim()) {
+          <div class="busqueda__resultados" aria-label="Resultados de puestos">
+            <p role="status">
+              @if (resultados().length) {
+                {{ resultados().length === 8 ? 'Primeras 8 coincidencias' : resultados().length + ' coincidencia(s)' }}
+              } @else {
+                Sin coincidencias con los filtros activos.
+              }
+            </p>
+            @if (resultados().length) {
+              <ul>
+                @for (r of resultados(); track r.puesto.codigo) {
+                  <li>
+                    <button type="button" (click)="desdeBusqueda(r.puesto.codigo)">
+                      <span><strong>{{ r.puesto.nombre }}</strong><small>{{ r.puesto.codigo }} · {{ r.puesto.ciudad }}</small></span>
+                      <ma-risk-badge [riesgo]="r.riesgo" />
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        }
+      </div>
+    </section>
+    @if (error()) {
+      <div class="aviso alert alert--error" role="alert">{{ error() }}</div>
     }
+
+    <div class="area">
+      <div class="area__mapa">
+        <ma-map-view [dependencias]="dependencias()" [visibles]="visibles()" [seleccionado]="seleccionado()"
+          [tema]="theme.tema()" (seleccionar)="desdeMapa($event)" />
+        @if (!cargando() && dependencias().length && visibles().length) {
+          <ma-alerts-feed class="area__feed" [dependencias]="dependencias()" [visiblesRiesgo]="visibles()" [seleccionado]="seleccionado()"
+            (elegir)="desdeLista($event)" />
+        }
+        @if (!cargando() && !error() && (!dependencias().length || !visibles().length)) {
+          <div class="vacio chip" role="status">
+            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+            {{ dependencias().length ? 'Active un nivel de riesgo para ver puestos' : 'Sin anomalías en el periodo' }}
+          </div>
+        }
+        <div class="area__tools">
+          <button type="button" class="btn btn--sm" (click)="vistaNacional()">
+            <i class="fa-solid fa-crosshairs" aria-hidden="true"></i> Vista nacional
+          </button>
+          <details class="map-info">
+            <summary title="Cómo leer el mapa" aria-label="Cómo leer el mapa"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></summary>
+            <p>El color muestra el riesgo. El tamaño combina nivel de riesgo y cantidad de anomalías. Los pulsos destacan los niveles medio y alto.</p>
+          </details>
+        </div>
+      </div>
+      @if (depSeleccionada(); as dep) {
+        <div class="separador" role="separator" tabindex="0" aria-orientation="vertical"
+          aria-label="Redimensionar panel de detalle (flechas izquierda y derecha)" aria-controls="panel-detalle"
+          [attr.aria-valuenow]="anchoPanel()" [attr.aria-valuemin]="360" [attr.aria-valuemax]="anchoMaximo()"
+          (pointerdown)="iniciarArrastre($event)" (keydown)="teclaSeparador($event)">
+          <span aria-hidden="true"></span>
+        </div>
+        <aside id="panel-detalle" class="panel panel--{{ altura() }}" aria-labelledby="panel-titulo">
+          <button type="button" class="panel__asa" (click)="ciclarAltura()" [attr.aria-label]="'Cambiar altura del panel (actual: ' + altura() + ')'"><span aria-hidden="true"></span></button>
+          <ma-detail-panel [dependencia]="dep" [tema]="theme.tema()" [expandido]="expandido()" [compacto]="altura() === 'baja'"
+            (cerrar)="cerrarPanel()" (alternarExpandido)="alternarExpandido()" />
+        </aside>
+      }
+    </div>
   </div>
 </div>

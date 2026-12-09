@@ -6,6 +6,8 @@ import { RELOJ, fechaLarga, ventana } from '../../core/domain/fechas';
 import { estiloMarcador } from '../../core/domain/risk';
 import { DependenciaMapa, NivelRiesgo } from '../../core/models/api.models';
 import { ThemeService } from '../../core/ui/theme.service';
+import { environment } from '../../../environments/environment';
+import { RiskBadge } from '../../shared/ui/risk-badge';
 import { AlertsFeed } from './feed/alerts-feed';
 import { MapView } from './map/map-view';
 import { DetailPanel } from './panel/detail-panel';
@@ -18,16 +20,18 @@ type AlturaHoja = 'baja' | 'media' | 'alta';
 
 @Component({
   selector: 'ma-dashboard-page',
-  imports: [MapView, AlertsFeed, DetailPanel],
+  imports: [MapView, AlertsFeed, DetailPanel, RiskBadge],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './dashboard.page.html',
   styleUrl: './dashboard.page.scss',
-  host: { '(window:resize)': 'limitarAncho()' },
+  host: { '(window:resize)': 'limitarAncho()', '(document:fullscreenchange)': 'ajustarSala()' },
 })
 export class DashboardPage {
   private readonly api = inject(AlertasApiService);
   protected readonly theme = inject(ThemeService);
   private readonly mapa = viewChild(MapView);
+  private focoAnterior: HTMLElement | null = null;
+  private salaEnPantallaCompleta = false;
   private readonly hoy = inject(RELOJ)();
 
   protected readonly niveles = NIVELES;
@@ -42,7 +46,24 @@ export class DashboardPage {
   protected readonly anchoPanel = signal(this.anchoInicial());
   protected readonly expandido = signal(false);
   protected readonly altura = signal<AlturaHoja>('media');
+  protected readonly busqueda = signal('');
+  protected readonly mock = environment.useMocks;
 
+  protected readonly resultados = computed(() => {
+    const normalizar = (valor: string) => valor.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('es-PE');
+    const consulta = normalizar(this.busqueda().trim());
+    if (!consulta) return [];
+    const visibles = this.visibles();
+    return this.dependencias()
+      .flatMap((puesto) => {
+        const estilo = estiloMarcador(puesto);
+        const texto = normalizar(`${puesto.nombre} ${puesto.codigo} ${puesto.ciudad}`);
+        return estilo && visibles.includes(estilo.nivelRiesgo) && texto.includes(consulta)
+          ? [{ puesto, riesgo: estilo.nivelRiesgo }]
+          : [];
+      })
+      .slice(0, 8);
+  });
   protected readonly conteo = computed(() => {
     const c: Record<NivelRiesgo, number> = { Alto: 0, Medio: 0, Bajo: 0 };
     for (const d of this.dependencias()) {
@@ -71,7 +92,11 @@ export class DashboardPage {
       .subscribe((r) => {
         this.cargando.set(false);
         if (!r) return;
-        this.error.set(r.error ? `El servidor informó un error: ${r.error}` : '');
+        if (r.error) {
+          this.error.set(`El servidor informó un error: ${r.error}`);
+          return;
+        }
+        this.error.set('');
         this.dependencias.set(r.dependencias ?? []);
         this.actualizado.set(new Date());
       });
@@ -84,21 +109,39 @@ export class DashboardPage {
 
   /** Clic en el mapa: abre el panel una sola vez (la V1 lo abría hasta 3 veces). */
   protected seleccionar(codigo: string): void {
+    const foco = document.activeElement;
+    if (foco instanceof HTMLElement && !foco.closest('#panel-detalle')) this.focoAnterior = foco;
     this.seleccionado.set(codigo);
     this.altura.set('media');
-    queueMicrotask(() => this.mapa()?.redimensionar());
+    requestAnimationFrame(() => document.getElementById('panel-titulo')?.focus());
   }
 
   /** Lista RF-004: centra el mapa y abre el análisis. */
   protected desdeLista(codigo: string): void {
-    this.mapa()?.volarA(codigo);
     this.seleccionar(codigo);
+    requestAnimationFrame(() => this.mapa()?.volarA(codigo));
+  }
+
+  protected desdeMapa(codigo: string): void {
+    this.seleccionar(codigo);
+    if (matchMedia('(max-width: 767px)').matches) {
+      requestAnimationFrame(() => this.mapa()?.volarA(codigo, false));
+    }
+  }
+
+  protected desdeBusqueda(codigo: string): void {
+    this.desdeLista(codigo);
+    this.busqueda.set('');
   }
 
   protected cerrarPanel(): void {
     this.seleccionado.set(null);
     this.expandido.set(false);
-    queueMicrotask(() => this.mapa()?.redimensionar());
+    const destino = this.focoAnterior;
+    requestAnimationFrame(() => {
+      if (destino?.isConnected && destino !== document.body) destino.focus();
+      else document.getElementById('buscar-puesto')?.focus();
+    });
   }
 
   protected alternarExpandido(): void {
@@ -109,9 +152,21 @@ export class DashboardPage {
   protected alternarSala(): void {
     const activar = !this.theme.modoSala();
     this.theme.modoSala.set(activar);
-    if (activar) document.documentElement.requestFullscreen?.().catch(() => undefined);
+    if (activar) document.documentElement.requestFullscreen?.().then(() => {
+      this.salaEnPantallaCompleta = true;
+    }).catch(() => undefined);
     else if (document.fullscreenElement) document.exitFullscreen().catch(() => undefined);
     queueMicrotask(() => this.mapa()?.redimensionar());
+  }
+
+  protected ajustarSala(): void {
+    if (!this.salaEnPantallaCompleta || document.fullscreenElement) return;
+    this.salaEnPantallaCompleta = false;
+    this.theme.modoSala.set(false);
+  }
+
+  protected vistaNacional(): void {
+    this.mapa()?.encuadrarPeru();
   }
 
   protected ciclarAltura(): void {
@@ -128,11 +183,13 @@ export class DashboardPage {
     const soltar = () => {
       handle.removeEventListener('pointermove', mover);
       handle.removeEventListener('pointerup', soltar);
+      handle.removeEventListener('pointercancel', soltar);
       this.guardarAncho();
       this.mapa()?.redimensionar();
     };
     handle.addEventListener('pointermove', mover);
     handle.addEventListener('pointerup', soltar);
+    handle.addEventListener('pointercancel', soltar);
   }
 
   protected teclaSeparador(ev: KeyboardEvent): void {

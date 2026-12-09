@@ -91,7 +91,13 @@ export class FormularioFase2Page {
         switchMap(([codigo, segId]) => {
           this.cargando.set(true);
           this.errorCarga.set('');
+          this.errorEnvio.set('');
           this.modelo.set({ ...VACIO });
+          this.codigo.set('');
+          this.nombre.set('');
+          this.tipo.set(null);
+          this.seguimiento.set(null);
+          this.historial.set([]);
           if (segId) {
             return this.api.seguimientoDetalle(Number(segId)).pipe(
               switchMap((seg) => {
@@ -104,7 +110,6 @@ export class FormularioFase2Page {
               }),
             );
           }
-          this.seguimiento.set(null);
           return codigo ? this.cargarPuesto(codigo, '') : of(null);
         }),
         takeUntilDestroyed(),
@@ -138,6 +143,7 @@ export class FormularioFase2Page {
 
   protected async guardar(ev: Event): Promise<void> {
     ev.preventDefault();
+    const formulario = ev.currentTarget as HTMLFormElement;
     this.errorEnvio.set('');
     await submit(this.f, async () => {
       const m = this.modelo();
@@ -168,5 +174,8 @@ export class FormularioFase2Page {
       }
       return undefined;
     });
+    if (this.f().invalid()) {
+      requestAnimationFrame(() => formulario.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+    }
   }
 }

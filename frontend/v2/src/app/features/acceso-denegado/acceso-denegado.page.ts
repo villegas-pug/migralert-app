@@ -21,7 +21,7 @@ import { ThemeService } from '../../core/ui/theme.service';
           </p>
         }
         <div class="grid">
-          <div class="alert alert--success">
+          <div class="permisos">
             <div>
               <strong>Funciones permitidas</strong>
               <ul>
@@ -31,7 +31,7 @@ import { ThemeService } from '../../core/ui/theme.service';
               </ul>
             </div>
           </div>
-          <div class="alert alert--error">
+          <div class="permisos">
             <div>
               <strong>Requiere perfil administrador</strong>
               <ul>
@@ -62,27 +62,26 @@ import { ThemeService } from '../../core/ui/theme.service';
     .denegado__card {
       width: min(640px, 100%);
       padding: var(--space-6) var(--space-5);
-      text-align: center;
       display: flex;
       flex-direction: column;
       gap: var(--space-3);
     }
     .denegado__icon {
-      width: 72px;
-      height: 72px;
-      margin: 0 auto;
+      width: 48px;
+      height: 48px;
       display: grid;
       place-items: center;
-      border-radius: 50%;
-      background: var(--risk-high-soft);
-      color: var(--risk-high);
-      font-size: 2rem;
+      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 1.3rem;
     }
     p { margin: 0; color: var(--text-muted); }
     .rol { color: var(--text); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-3); text-align: left; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: var(--space-3); }
+    .permisos { padding: var(--space-3); background: var(--surface-2); border-radius: var(--radius-sm); }
     ul { margin: var(--space-2) 0 0; padding-left: 1.2em; }
-    .acciones { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: center; }
+    .acciones { display: flex; flex-wrap: wrap; gap: var(--space-2); }
   `,
 })
 export class AccesoDenegadoPage {

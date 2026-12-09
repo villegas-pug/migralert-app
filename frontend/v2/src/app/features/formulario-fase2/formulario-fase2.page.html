@@ -32,50 +32,37 @@
       </section>
     }
 
-    @if (codigo() && nombre()) {
-      <section class="alert alert--info puesto" aria-label="Puesto de control">
-        <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-        <div>
-          <strong>Puesto de control: {{ nombre() }}</strong>
-          <div>
-            Código {{ codigo() }} ·
-            @switch (tipo()) {
-              @case ('PCM') { Puesto de Control Migratorio (PCM) }
-              @case ('JZ') { Jefatura Zonal (JZ) }
-              @default { Tipo no especificado }
-            }
-          </div>
-        </div>
-      </section>
-    } @else if (puestoIncompleto()) {
+    @if (puestoIncompleto()) {
       <div class="alert alert--warning" role="alert">
         Se recibió una anomalía para el código de puesto <strong>{{ codigo() }}</strong>, pero no se encontró información completa del puesto.
       </div>
     }
 
     <form class="card" (submit)="guardar($event)" novalidate aria-labelledby="form-titulo">
-      <div class="card__header"><h2 id="form-titulo">Registro de acciones</h2></div>
+      <div class="card__header puesto">
+        <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+        <div>
+          <h2 id="form-titulo">{{ nombre() || 'Puesto de control sin especificar' }}</h2>
+          <span>
+            Código {{ codigo() || 'sin especificar' }} ·
+            @switch (tipo()) {
+              @case ('PCM') { Puesto de Control Migratorio (PCM) }
+              @case ('JZ') { Jefatura Zonal (JZ) }
+              @default { Tipo no especificado }
+            }
+          </span>
+        </div>
+      </div>
       <div class="card__body cuerpo">
         @if (errorEnvio()) {
           <div class="alert alert--error" role="alert">{{ errorEnvio() }}</div>
         }
 
-        <div class="form-grid">
-          <div class="field">
-            <label for="codigo">Código del puesto</label>
-            <input id="codigo" class="input" [value]="codigo() || 'No especificado'" readonly />
-          </div>
-          <div class="field">
-            <label for="nombre">Nombre del puesto</label>
-            <input id="nombre" class="input" [value]="nombre() || 'No especificado'" readonly />
-          </div>
-        </div>
-
         <fieldset class="grupo">
           <legend><i class="fa-solid fa-list-check" aria-hidden="true"></i> Acciones operativas realizadas y resultados</legend>
           <div class="field">
             <label for="acciones">
-              Indique las acciones operativas realizadas y resultados en mérito a la anomalía <span class="req" aria-hidden="true">*</span>
+              Acciones realizadas y resultados <span class="req" aria-hidden="true">*</span>
               <span class="sr-only">(obligatorio)</span>
             </label>
             <textarea

@@ -1,9 +1,18 @@
 <main id="contenido" class="login">
+  <div class="login__brand">
+    <div class="login__brandtop">
+      <img src="images/logow.png" alt="Superintendencia Nacional de Migraciones — Perú" width="135" height="38" />
+    </div>
+    <div class="login__identity">
+      <img src="favicon.svg" alt="" width="48" height="48" />
+      <p class="login__name">MigrAlert</p>
+      <p class="login__description">Monitoreo de anomalías migratorias</p>
+    </div>
+    <div class="login__radar" aria-hidden="true"></div>
+  </div>
   <section class="login__card" aria-labelledby="login-titulo">
     <header class="login__header">
-      <img src="images/migraciones-logo.png" alt="Superintendencia Nacional de Migraciones — Perú" width="240" height="72" />
-      <h1 id="login-titulo">MigrAlert</h1>
-      <p>Geovisor de anomalías migratorias</p>
+      <h1 id="login-titulo">Iniciar sesión</h1>
     </header>
 
     <form class="login__form" (submit)="ingresar($event)" novalidate>
@@ -73,15 +82,13 @@
     </form>
 
     @if (mock) {
-      <aside class="alert alert--info login__mock" aria-label="Datos de prueba">
-        <i class="fa-solid fa-flask" aria-hidden="true"></i>
-        <div>
-          <strong>Prototipo con datos ficticios.</strong>
-          Administrador: <code>admin / admin123</code> · Inspector: <code>inspector / inspector123</code>
-        </div>
+      <aside class="login__mock" aria-label="Cuentas de prueba para el prototipo">
+        <strong><i class="fa-solid fa-flask" aria-hidden="true"></i> Acceso de prueba</strong>
+        <dl>
+          <div><dt>Administrador</dt><dd><code>admin / admin123</code></dd></div>
+          <div><dt>Inspector</dt><dd><code>inspector / inspector123</code></dd></div>
+        </dl>
       </aside>
     }
-
-    <footer class="login__footer">Superintendencia Nacional de Migraciones · Perú</footer>
   </section>
 </main>

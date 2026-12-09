@@ -27,6 +27,7 @@ const ESTILOS: Record<Tema, string> = {
 };
 const CENTRO_PERU: [number, number] = [-75, -9.5];
 const ZOOM_INICIAL = 5;
+const LIMITES_PERU: [[number, number], [number, number]] = [[-81.6, -18.5], [-68.5, 0]];
 const PERIODO_PULSO_MS = 2400;
 const ANILLOS = 3;
 
@@ -55,7 +56,7 @@ export function aGeoJson(deps: DependenciaMapa[]): FeatureCollection<Point> {
         estado: d.estado,
         riesgo: estilo.nivelRiesgo,
         color: COLOR_RIESGO[estilo.nivelRiesgo],
-        radio: radioPixeles(estilo.size),
+        radio: radioPixeles(estilo.size) * 0.55,
         total: d.alertas.total,
       },
     });
@@ -67,7 +68,7 @@ export function aGeoJson(deps: DependenciaMapa[]): FeatureCollection<Point> {
   selector: 'ma-map-view',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div #mapa class="mapa" role="application" aria-label="Mapa de puestos de control con anomalías. Use la lista de alertas para navegar con teclado."></div>
+    <div #mapa class="mapa" role="region" aria-label="Mapa de puestos de control con anomalías. Use la búsqueda o la lista de alertas para seleccionar con teclado."></div>
     @if (sinWebGL()) {
       <div class="aviso alert alert--warning" role="alert">
         <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
@@ -104,13 +105,17 @@ export class MapView {
   private departamentos: GeoJsonFeatureCollection | null = null;
   private temaAplicado: Tema | null = null;
   private animacion = 0;
+  private observador?: ResizeObserver;
+  private popup?: import('maplibre-gl').Popup;
+  private readonly destroyRef = inject(DestroyRef);
   private readonly listo = signal(false);
   private readonly reducirMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   constructor() {
     afterNextRender(() => void this.iniciar());
-    inject(DestroyRef).onDestroy(() => {
+    this.destroyRef.onDestroy(() => {
       cancelAnimationFrame(this.animacion);
+      this.observador?.disconnect();
       this.map?.remove();
     });
 
@@ -124,6 +129,7 @@ export class MapView {
       const visibles = this.visibles();
       const sel = this.seleccionado();
       if (!this.listo()) return;
+      if (!sel) this.popup?.remove();
       this.aplicarFiltros(visibles, sel);
     });
     effect(() => {
@@ -133,10 +139,33 @@ export class MapView {
   }
 
   /** Centra el mapa en un puesto (lista rotativa RF-004). */
-  volarA(codigo: string): void {
+  volarA(codigo: string, acercar = true): void {
     const d = this.dependencias().find((x) => x.codigo === codigo);
-    if (!d || !this.map) return;
-    this.map.flyTo({ center: d.coordenadas, zoom: Math.max(this.map.getZoom(), 8), essential: true, duration: this.reducirMovimiento ? 0 : 1200 });
+    if (!d?.coordenadas || !this.map) return;
+    if (acercar) this.popup?.remove();
+    this.map.resize();
+    const altura = this.contenedor().nativeElement.clientHeight;
+    const desplazamiento = matchMedia('(max-width: 767px)').matches ? Math.max(58, altura * 0.12) - altura / 2 : 0;
+    this.map.flyTo({
+      center: d.coordenadas,
+      zoom: acercar ? Math.max(this.map.getZoom(), 8) : this.map.getZoom(),
+      offset: [0, desplazamiento],
+      essential: true,
+      duration: this.reducirMovimiento ? 0 : 950,
+    });
+  }
+
+  encuadrarPeru(): void {
+    if (!this.map) return;
+    this.popup?.remove();
+    this.map.resize();
+    const ancho = this.contenedor().nativeElement.clientWidth;
+    const movil = matchMedia('(max-width: 767px)').matches;
+    this.map.fitBounds(LIMITES_PERU, {
+      padding: { top: movil ? 64 : 24, bottom: 46, left: ancho >= 860 ? 245 : 20, right: 35 },
+      maxZoom: 6.5,
+      duration: 0,
+    });
   }
 
   /** Recalcula el tamaño cuando cambia el ancho del panel. */
@@ -153,7 +182,9 @@ export class MapView {
       );
       const { Map, NavigationControl, ScaleControl, FullscreenControl, AttributionControl } = this.ml;
       const tema = this.tema();
-      const estilo = await this.resolverEstilo(tema);
+      const { estilo, respaldo } = await this.resolverEstilo(tema);
+      if (this.destroyRef.destroyed) return;
+      this.basemapRespaldo.set(respaldo);
       this.map = new Map({
         container: this.contenedor().nativeElement,
         style: estilo,
@@ -165,6 +196,13 @@ export class MapView {
         pitchWithRotate: false,
         touchPitch: false,
         attributionControl: false,
+        locale: {
+          'NavigationControl.ZoomIn': 'Acercar',
+          'NavigationControl.ZoomOut': 'Alejar',
+          'FullscreenControl.Enter': 'Ampliar mapa a pantalla completa',
+          'FullscreenControl.Exit': 'Salir de pantalla completa del mapa',
+          'AttributionControl.ToggleAttribution': 'Fuentes cartográficas',
+        },
       });
       this.temaAplicado = tema;
       this.map.touchZoomRotate.disableRotation();
@@ -176,6 +214,9 @@ export class MapView {
       // Cada carga de estilo (inicial o cambio de tema) vuelve a instalar las capas propias
       this.map.on('style.load', () => this.instalarCapas());
       this.registrarEventos();
+      this.observador = new ResizeObserver(() => this.redimensionar());
+      this.observador.observe(this.contenedor().nativeElement);
+      this.encuadrarPeru();
     } catch (e) {
       console.error('[mapa] No se pudo iniciar MapLibre', e);
       this.sinWebGL.set(true);
@@ -183,26 +224,48 @@ export class MapView {
   }
 
   /** Comprueba el basemap externo; si falla, usa el estilo local con la silueta del Perú. */
-  private async resolverEstilo(tema: Tema): Promise<string | StyleSpecification> {
+  private async resolverEstilo(tema: Tema): Promise<{ estilo: StyleSpecification; respaldo: boolean }> {
+    const ctrl = new AbortController();
+    const tiempo = setTimeout(() => ctrl.abort(), 5000);
     try {
-      const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 5000);
       const r = await fetch(ESTILOS[tema], { signal: ctrl.signal });
-      clearTimeout(t);
       if (!r.ok) throw new Error(String(r.status));
-      this.basemapRespaldo.set(false);
-      return ESTILOS[tema];
+      const estilo = (await r.json()) as StyleSpecification;
+      if (tema === 'dark') {
+        for (const capa of estilo.layers) {
+          if (capa.type === 'background') capa.paint = { ...capa.paint, 'background-color': '#1b2d35' };
+          if (capa.type === 'fill' && capa['source-layer'] === 'water') {
+            capa.paint = { ...capa.paint, 'fill-color': '#0d1d2a' };
+          }
+          if (capa.type === 'symbol' && capa.layout?.['text-field']) {
+            const principal = ['place', 'water_name'].includes(capa['source-layer'] ?? '');
+            capa.paint = {
+              ...capa.paint, 'text-color': principal ? '#a9bdc4' : '#8097a1',
+              'text-halo-color': '#0d1d2a', 'text-halo-width': 1,
+            };
+          }
+        }
+      }
+      return { estilo, respaldo: false };
     } catch {
-      this.basemapRespaldo.set(true);
-      return estiloRespaldo(tema);
+      return { estilo: estiloRespaldo(tema), respaldo: true };
+    } finally {
+      clearTimeout(tiempo);
     }
   }
 
   private async cargarEstilo(tema: Tema): Promise<void> {
-    this.temaAplicado = tema;
     this.listo.set(false);
+    const { estilo, respaldo } = await this.resolverEstilo(tema);
+    if (this.destroyRef.destroyed) return;
+    if (this.tema() !== tema) {
+      void this.cargarEstilo(this.tema());
+      return;
+    }
+    this.temaAplicado = tema;
+    this.basemapRespaldo.set(respaldo);
     // diff: false fuerza una carga completa y, con ella, el evento style.load que reinstala las capas propias
-    this.map?.setStyle(await this.resolverEstilo(tema), { diff: false });
+    this.map?.setStyle(estilo, { diff: false });
   }
 
   private instalarCapas(): void {
@@ -210,14 +273,15 @@ export class MapView {
     const oscuro = this.temaAplicado === 'dark';
     if (this.departamentos && !map.getSource('departamentos')) {
       map.addSource('departamentos', { type: 'geojson', data: this.departamentos as unknown as FeatureCollection });
-      if (this.basemapRespaldo()) {
-        map.addLayer({ id: 'peru-relleno', type: 'fill', source: 'departamentos', paint: { 'fill-color': oscuro ? '#1b2640' : '#ffffff', 'fill-opacity': 0.9 } });
-      }
+      map.addLayer({
+        id: 'peru-relleno', type: 'fill', source: 'departamentos',
+        paint: { 'fill-color': oscuro ? '#3a6673' : '#a9ced9', 'fill-opacity': this.basemapRespaldo() ? 0.65 : 0.11 },
+      });
       map.addLayer({
         id: 'peru-borde',
         type: 'line',
         source: 'departamentos',
-        paint: { 'line-color': oscuro ? '#38bdf8' : '#1a4594', 'line-width': 1.5, 'line-opacity': 0.7 },
+        paint: { 'line-color': oscuro ? '#5ca8b4' : '#467689', 'line-width': 1, 'line-opacity': 0.65 },
       });
     }
     map.addSource('alertas', { type: 'geojson', data: aGeoJson(this.dependencias()) });
@@ -231,7 +295,7 @@ export class MapView {
           'circle-color': ['get', 'color'],
           'circle-opacity': 0,
           'circle-stroke-color': ['get', 'color'],
-          'circle-stroke-width': 2,
+          'circle-stroke-width': 1.3,
           'circle-stroke-opacity': this.reducirMovimiento && i === 0 ? 0.45 : 0,
           'circle-pitch-alignment': 'map',
         },
@@ -245,7 +309,7 @@ export class MapView {
         'circle-radius': ['+', ['get', 'radio'], 6],
         'circle-color': 'transparent',
         'circle-stroke-color': oscuro ? '#ffffff' : '#0f172a',
-        'circle-stroke-width': 3,
+        'circle-stroke-width': 2,
       },
     });
     map.addLayer({
@@ -256,8 +320,8 @@ export class MapView {
         'circle-radius': ['get', 'radio'],
         'circle-color': ['get', 'color'],
         'circle-opacity': 0.92,
-        'circle-stroke-color': '#ffffff',
-        'circle-stroke-width': 1.5,
+        'circle-stroke-color': oscuro ? '#e2edf1' : '#ffffff',
+        'circle-stroke-width': 1.2,
       },
     });
     if (this.reducirMovimiento) {
@@ -288,7 +352,7 @@ export class MapView {
         for (let i = 0; i < ANILLOS; i++) {
           const p = ((ahora % PERIODO_PULSO_MS) / PERIODO_PULSO_MS + i / ANILLOS) % 1;
           map.setPaintProperty(`pulso-${i}`, 'circle-radius', ['*', ['get', 'radio'], 1 + 1.5 * p]);
-          map.setPaintProperty(`pulso-${i}`, 'circle-stroke-opacity', 0.8 * (1 - p));
+          map.setPaintProperty(`pulso-${i}`, 'circle-stroke-opacity', 0.55 * (1 - p));
         }
       }
       this.animacion = requestAnimationFrame(paso);
@@ -300,6 +364,19 @@ export class MapView {
   private registrarEventos(): void {
     const map = this.map!;
     const { Popup } = this.ml!;
+    map.setMissingStyleImageResolver((id) => {
+      if (id !== 'circle-11' || map.hasImage(id)) return;
+      // Algunos estilos de OpenFreeMap referencian este símbolo sin incluirlo en el sprite.
+      const lienzo = document.createElement('canvas');
+      lienzo.width = lienzo.height = 12;
+      const contexto = lienzo.getContext('2d');
+      if (!contexto) return;
+      contexto.fillStyle = this.temaAplicado === 'dark' ? '#a9bdc4' : '#4b6270';
+      contexto.beginPath();
+      contexto.arc(6, 6, 2.5, 0, Math.PI * 2);
+      contexto.fill();
+      map.addImage(id, contexto.getImageData(0, 0, 12, 12));
+    });
     // Un solo listener por evento, registrado una vez (antipatrón P3 de la V1: listeners duplicados)
     map.on('mouseenter', 'alertas-circulo', () => (map.getCanvas().style.cursor = 'pointer'));
     map.on('mouseleave', 'alertas-circulo', () => (map.getCanvas().style.cursor = ''));
@@ -325,7 +402,8 @@ export class MapView {
         div.textContent = `${k}: ${v}`;
         cont.appendChild(div);
       }
-      new Popup({ closeButton: true, maxWidth: '280px' })
+      this.popup?.remove();
+      this.popup = new Popup({ closeButton: true, focusAfterOpen: false, maxWidth: '260px' })
         .setLngLat((f.geometry as Point).coordinates as [number, number])
         .setDOMContent(cont)
         .addTo(map);

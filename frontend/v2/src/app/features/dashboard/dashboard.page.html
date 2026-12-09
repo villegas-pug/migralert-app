@@ -1,4 +1,4 @@
-<div class="geovisor" [class.geovisor--con-panel]="depSeleccionada()" [class.geovisor--expandido]="expandido()" [style.--ancho-panel.px]="anchoPanel()">
+<div class="geovisor" [class.geovisor--con-panel]="depSeleccionada()" [class.geovisor--expandido]="expandido()" [style.--alto-panel.%]="proporcionPanel()">
   <header class="workspace">
     <div>
       <div class="workspace__section"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Monitoreo nacional</div>
@@ -81,11 +81,7 @@
     <div class="area">
       <div class="area__mapa">
         <ma-map-view [dependencias]="dependencias()" [visibles]="visibles()" [seleccionado]="seleccionado()"
-          [tema]="theme.tema()" (seleccionar)="desdeMapa($event)" />
-        @if (!cargando() && dependencias().length && visibles().length) {
-          <ma-alerts-feed class="area__feed" [dependencias]="dependencias()" [visiblesRiesgo]="visibles()" [seleccionado]="seleccionado()"
-            (elegir)="desdeLista($event)" />
-        }
+          [tema]="theme.tema()" (seleccionar)="desdeMapa($event)" (interaccion)="mapaEnUso.set($event)" />
         @if (!cargando() && !error() && (!dependencias().length || !visibles().length)) {
           <div class="vacio chip" role="status">
             <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
@@ -102,10 +98,12 @@
           </details>
         </div>
       </div>
+      <ma-alerts-feed [dependencias]="dependencias()" [visiblesRiesgo]="visibles()" [seleccionado]="seleccionado()"
+        [cargando]="cargando()" [error]="error()" [mapaEnUso]="mapaEnUso()" (elegir)="desdeLista($event)" />
       @if (depSeleccionada(); as dep) {
-        <div class="separador" role="separator" tabindex="0" aria-orientation="vertical"
-          aria-label="Redimensionar panel de detalle (flechas izquierda y derecha)" aria-controls="panel-detalle"
-          [attr.aria-valuenow]="anchoPanel()" [attr.aria-valuemin]="360" [attr.aria-valuemax]="anchoMaximo()"
+        <div class="separador" role="separator" tabindex="0" aria-orientation="horizontal"
+          aria-label="Redimensionar panel de detalle (flechas arriba y abajo)" aria-controls="panel-detalle"
+          [attr.aria-valuenow]="proporcionPanel()" [attr.aria-valuemin]="alturaMin" [attr.aria-valuemax]="alturaMax"
           (pointerdown)="iniciarArrastre($event)" (keydown)="teclaSeparador($event)">
           <span aria-hidden="true"></span>
         </div>

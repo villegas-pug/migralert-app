@@ -1,70 +1,67 @@
-:host { display: block; max-width: calc(100% - 66px); }
+
+:host { display: block; position: relative; z-index: 4; }
 .feed {
-  width: min(282px, 100%);
-  background: color-mix(in srgb, var(--surface) 97%, transparent);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow);
-  &__header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 57px;
+  padding: 5px 10px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  &__label, &__controles, &__cabecera { display: flex; align-items: center; gap: 6px; }
+  &__label i { color: var(--accent); }
+  h2 { font-size: var(--fs-xs); white-space: nowrap; }
+  &__estado { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); }
+  ul { list-style: none; margin: 0; padding: 0; }
+  &__turno {
     display: flex;
-    align-items: center;
-    gap: 9px;
-    padding: 9px 9px 9px 11px;
-    h2 {
-      flex: 1;
-      font-size: var(--fs-sm);
-      small { display: block; margin-top: 3px; color: var(--text-muted); font-size: 0.69em; font-weight: 500; }
-    }
+    flex: 1;
+    min-width: 0;
+    gap: 6px;
+    li { flex: 1; min-width: 0; }
   }
-  &__icon {
+  &__puesto {
     display: grid;
-    place-items: center;
-    width: 31px;
-    height: 31px;
-    border-radius: 7px;
-    background: var(--accent-soft);
-    color: var(--accent);
-    font-size: 0.83rem;
-  }
-  &__lista { list-style: none; margin: 0; padding: 0 6px; }
-  &__lista li { border-top: 1px solid var(--border); }
-  &__item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 9px;
+    gap: 2px;
     width: 100%;
-    min-height: 52px;
-    padding: 6px 5px;
-    border: 0;
-    border-radius: 4px;
-    background: transparent;
-    color: inherit;
+    min-height: 44px;
+    padding: 4px 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    background: var(--surface-2);
     font: inherit;
+    font-size: var(--fs-xs);
     text-align: left;
     cursor: pointer;
-    &:hover { background: var(--surface-2); }
-    &.activo { background: var(--accent-soft); }
-    &:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-    small { display: block; font-size: var(--fs-xs); color: var(--text-muted); line-height: 1.2; }
+    > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    span { color: var(--text-muted); }
+    &:hover, &[aria-current='true'] { background: var(--accent-soft); border-color: var(--accent); }
   }
-  &__texto strong { display: block; font-size: 0.75rem; line-height: 1.2; margin-bottom: 4px; overflow-wrap: anywhere; }
-  &__metric { display: grid; gap: 3px; justify-items: end; white-space: nowrap; }
-  &__pie, &__vacio {
-    margin: 0;
-    padding: 5px 9px 5px 11px;
-    border-top: 1px solid var(--border);
-    color: var(--text-muted);
-    font-size: var(--fs-xs);
+  &__controles { gap: 2px; flex-shrink: 0; }
+  &__controles .btn--icon { width: 28px; padding: 0; }
+  &__todas strong { color: var(--accent); }
+  &__lista {
+    position: absolute;
+    right: 8px;
+    bottom: calc(100% + 6px);
+    width: min(360px, calc(100% - 16px));
+    max-height: min(54dvh, 420px);
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    ul { padding: 5px; display: grid; gap: 4px; }
   }
-  &__pie, &__nav { display: flex; align-items: center; justify-content: space-between; }
-  &__nav .btn { width: 29px; padding: 0; }
+  &__cabecera { position: sticky; top: 0; justify-content: space-between; padding-left: 10px; background: var(--surface); }
 }
-
-@media (max-height: 610px) {
-  .feed__lista { max-height: 148px; overflow: auto; }
-}
-@media (pointer: coarse) {
-  .feed__nav .btn { width: 44px; }
+@media (max-width: 767px) {
+  .feed { flex-wrap: wrap; gap: 4px; padding: 4px 6px; }
+  .feed__label { width: 100%; }
+  .feed__todas span, .feed__registros { display: none; }
+  .feed__controles .btn { min-height: 44px; min-width: 34px; }
+  .feed__todas { padding-inline: 6px; }
 }

@@ -4,7 +4,7 @@ import { DependenciaMapa, NivelRiesgo } from '../../../core/models/api.models';
 import { RiskBadge } from '../../../shared/ui/risk-badge';
 
 const PESO: Record<NivelRiesgo, number> = { Alto: 3, Medio: 2, Bajo: 1 };
-const VISIBLES = 5;
+
 const MAXIMO = 15;
 const ROTACION_MS = 5000;
 
@@ -17,57 +17,61 @@ const ROTACION_MS = 5000;
     '(mouseleave)': 'punteroDentro.set(false)',
     '(focusin)': 'focoDentro.set(true)',
     '(focusout)': 'actualizarFoco($event)',
+    '(window:resize)': 'actualizarTamano()',
+    '(keydown.escape)': 'cerrarLista()',
   },
   template: `
     <section class="feed" aria-labelledby="feed-titulo">
-      <header class="feed__header">
-        <span class="feed__icon" aria-hidden="true"><i class="fa-solid fa-tower-broadcast"></i></span>
-        <h2 id="feed-titulo">Alertas en curso <small>{{ items().length }} puestos{{ pausada() && paginas() > 1 ? ' · En pausa' : '' }}</small></h2>
-        <button type="button" class="btn btn--ghost btn--icon btn--sm" (click)="plegada.set(!plegada())"
-          [attr.aria-expanded]="!plegada()" aria-controls="feed-contenido"
-          [attr.aria-label]="plegada() ? 'Mostrar lista de alertas' : 'Ocultar lista de alertas'">
-          <i class="fa-solid" [class.fa-chevron-up]="!plegada()" [class.fa-chevron-down]="plegada()" aria-hidden="true"></i>
-        </button>
-      </header>
-      <div id="feed-contenido" [hidden]="plegada()">
-        @if (items().length) {
-          <ul class="feed__lista">
-            @for (it of ventana(); track it.puesto.codigo) {
-              <li>
-                <button type="button" class="feed__item" [class.activo]="it.puesto.codigo === seleccionado()"
-                  [attr.aria-current]="it.puesto.codigo === seleccionado() ? 'true' : null" (click)="elegir.emit(it.puesto.codigo)">
-                  <span class="feed__texto">
-                    <strong>{{ it.puesto.nombre }}</strong>
-                    <small>{{ it.puesto.ciudad }}</small>
-                  </span>
-                  <span class="feed__metric">
-                    <ma-risk-badge [riesgo]="it.riesgo" />
-                    <small title="Registros anómalos">{{ it.puesto.alertas.total }} {{ it.puesto.alertas.total === 1 ? 'registro' : 'registros' }}<span class="sr-only"> con anomalía</span></small>
-                  </span>
-                </button>
-              </li>
-            }
-          </ul>
-          @if (paginas() > 1) {
-            <footer class="feed__pie">
-              <span>{{ inicio() + 1 }}–{{ inicio() + ventana().length }} de {{ items().length }}</span>
-              <div class="feed__nav">
-                <button type="button" class="btn btn--ghost btn--icon btn--sm" (click)="mover(-1)" aria-label="Alertas anteriores">
-                  <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
-                </button>
-                <button type="button" class="btn btn--ghost btn--icon btn--sm" (click)="pausada.set(!pausada())"
-                  [attr.aria-pressed]="pausada()" [attr.aria-label]="pausada() ? 'Reanudar rotación de alertas' : 'Pausar rotación de alertas'">
-                  <i class="fa-solid" [class.fa-pause]="!pausada()" [class.fa-play]="pausada()" aria-hidden="true"></i>
-                </button>
-                <button type="button" class="btn btn--ghost btn--icon btn--sm" (click)="mover(1)" aria-label="Alertas siguientes">
-                  <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-                </button>
-              </div>
-            </footer>
+      <div class="feed__label">
+        <i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i>
+        <h2 id="feed-titulo">Alertas en curso</h2>
+      </div>
+      @if (cargando()) {
+        <p class="feed__estado" role="status">Cargando alertas…</p>
+      } @else if (error() && !items().length) {
+        <p class="feed__estado" role="status">Alertas temporalmente no disponibles</p>
+      } @else if (!items().length) {
+        <p class="feed__estado" role="status">Sin alertas para los niveles seleccionados</p>
+      } @else {
+        <ul class="feed__turno">
+          @for (it of ventana(); track it.puesto.codigo) {
+            <li>
+              <button type="button" class="feed__puesto" [attr.aria-current]="it.puesto.codigo === seleccionado() ? 'true' : null"
+                (click)="elegir.emit(it.puesto.codigo)">
+                <strong>{{ it.puesto.nombre }}</strong>
+                <span><ma-risk-badge [riesgo]="it.riesgo" /> <small>{{ it.puesto.alertas.total }} <span class="feed__registros">registros</span><span class="sr-only"> con anomalía</span></small></span>
+              </button>
+            </li>
           }
-        } @else {
-          <p class="feed__vacio">Sin alertas para los niveles seleccionados.</p>
-        }
+        </ul>
+        <div class="feed__controles">
+          @if (paginas() > 1) {
+            <button type="button" class="btn btn--ghost btn--icon btn--sm" (click)="mover(-1)" aria-label="Alertas anteriores"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+            <button type="button" class="btn btn--ghost btn--icon btn--sm" (click)="pausada.set(!pausada())"
+              [attr.aria-pressed]="pausada()" [attr.aria-label]="pausada() ? 'Reanudar rotación de alertas' : 'Pausar rotación de alertas'">
+              <i class="fa-solid" [class.fa-pause]="!pausada()" [class.fa-play]="pausada()" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="btn btn--ghost btn--icon btn--sm" (click)="mover(1)" aria-label="Alertas siguientes"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+          }
+          <button type="button" class="btn btn--sm feed__todas" id="ver-alertas" (click)="listaAbierta.set(!listaAbierta())"
+            [attr.aria-expanded]="listaAbierta()" aria-controls="feed-lista" aria-label="Ver alertas">
+            <i class="fa-solid fa-list" aria-hidden="true"></i><span>Ver alertas</span><strong>{{ items().length }}</strong>
+          </button>
+        </div>
+      }
+      <div id="feed-lista" class="feed__lista" [hidden]="!listaAbierta() || !items().length">
+        <div class="feed__cabecera">
+          <strong>Puestos con alertas</strong>
+          <button type="button" class="btn btn--ghost btn--icon btn--sm" (click)="cerrarLista()" aria-label="Cerrar lista de alertas"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </div>
+        <ul>
+          @for (it of items(); track it.puesto.codigo) {
+            <li><button type="button" class="feed__puesto" (click)="elegirDesdeLista(it.puesto.codigo)">
+              <strong>{{ it.puesto.nombre }}</strong><span>{{ it.puesto.ciudad }}</span>
+              <span><ma-risk-badge [riesgo]="it.riesgo" /> <small>{{ it.puesto.alertas.total }} registros anómalos</small></span>
+            </button></li>
+          }
+        </ul>
       </div>
     </section>
   `,
@@ -78,9 +82,13 @@ export class AlertsFeed {
   readonly visiblesRiesgo = input.required<NivelRiesgo[]>();
   readonly seleccionado = input<string | null>(null);
   readonly elegir = output<string>();
+  readonly cargando = input(false);
+  readonly error = input('');
+  readonly mapaEnUso = input(false);
 
   protected readonly pausada = signal(matchMedia('(prefers-reduced-motion: reduce)').matches);
-  protected readonly plegada = signal(matchMedia('(max-width: 767px)').matches);
+  protected readonly listaAbierta = signal(false);
+  private readonly visibles = signal(this.tamanoTurno());
   protected readonly punteroDentro = signal(false);
   protected readonly focoDentro = signal(false);
   private readonly pagina = signal(0);
@@ -96,13 +104,13 @@ export class AlertsFeed {
       .slice(0, MAXIMO);
   });
 
-  protected readonly paginas = computed(() => Math.max(1, Math.ceil(this.items().length / VISIBLES)));
-  protected readonly inicio = computed(() => (this.pagina() % this.paginas()) * VISIBLES);
-  protected readonly ventana = computed(() => this.items().slice(this.inicio(), this.inicio() + VISIBLES));
+  protected readonly paginas = computed(() => Math.max(1, Math.ceil(this.items().length / this.visibles())));
+  protected readonly inicio = computed(() => (this.pagina() % this.paginas()) * this.visibles());
+  protected readonly ventana = computed(() => this.items().slice(this.inicio(), this.inicio() + this.visibles()));
 
   constructor() {
     const id = setInterval(() => {
-      if (!this.pausada() && !this.punteroDentro() && !this.focoDentro() && !this.plegada() && this.paginas() > 1) {
+      if (!this.pausada() && !this.punteroDentro() && !this.focoDentro() && !this.listaAbierta() && !this.mapaEnUso() && this.paginas() > 1) {
         this.mover(1);
       }
     }, ROTACION_MS);
@@ -112,6 +120,26 @@ export class AlertsFeed {
   protected mover(paso: number): void {
     const total = this.paginas();
     this.pagina.update((pagina) => (pagina + paso + total) % total);
+  }
+
+  private tamanoTurno(): number {
+    if (matchMedia('(min-width: 1200px)').matches) return 3;
+    return matchMedia('(min-width: 768px)').matches ? 2 : 1;
+  }
+
+  protected actualizarTamano(): void {
+    this.visibles.set(this.tamanoTurno());
+  }
+
+  protected cerrarLista(): void {
+    if (!this.listaAbierta()) return;
+    this.listaAbierta.set(false);
+    document.getElementById('ver-alertas')?.focus();
+  }
+
+  protected elegirDesdeLista(codigo: string): void {
+    this.cerrarLista();
+    this.elegir.emit(codigo);
   }
 
   protected actualizarFoco(evento: FocusEvent): void {

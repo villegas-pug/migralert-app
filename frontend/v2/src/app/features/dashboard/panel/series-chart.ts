@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, effect, inject, input, viewChild } from '@angular/core';
-import { BarChart, LineChart, ScatterChart } from 'echarts/charts';
+import { LineChart, ScatterChart } from 'echarts/charts';
 import { DataZoomComponent, GridComponent, LegendComponent, MarkAreaComponent, TooltipComponent } from 'echarts/components';
 import * as echarts from 'echarts/core';
 import { CanvasRenderer } from 'echarts/renderers';
 import { fechaCorta, fechaLarga } from '../../../core/domain/fechas';
 import { Tema } from '../../../core/ui/theme.service';
 
-echarts.use([BarChart, LineChart, ScatterChart, GridComponent, TooltipComponent, LegendComponent, DataZoomComponent, MarkAreaComponent, CanvasRenderer]);
+echarts.use([LineChart, ScatterChart, GridComponent, TooltipComponent, LegendComponent, DataZoomComponent, MarkAreaComponent, CanvasRenderer]);
 
 export interface PuntoSerie {
   fecha: string; // YYYY-MM-DD
@@ -15,18 +15,14 @@ export interface PuntoSerie {
   desviaciones: number | null;
 }
 
-/**
- * Gráfico de 30 días de una serie. Replica `graficos_series.js` de la V1: barras sin anomalía
- * (claras) y con anomalía, puntos de anomalía, línea de registros y sombreado
- * de los últimos 7 días. Añade zoom (dataZoom) y tooltip con fecha, flujo y estado (PD-006).
- */
+/** Histórico diario con ventana semanal, anomalías marcadas y zoom. */
 @Component({
   selector: 'ma-series-chart',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div #grafico class="grafico" role="img" [attr.aria-label]="descripcion()"></div>`,
   styles: `
     :host { display: block; }
-    .grafico { width: 100%; height: 300px; }
+    .grafico { width: 100%; height: clamp(112px, calc(100cqh - 50px), 245px); }
   `,
 })
 export class SeriesChart {
@@ -78,11 +74,12 @@ export class SeriesChart {
         backgroundColor: 'transparent',
         textStyle: { color: texto, fontFamily: "'Inter Variable', Inter, system-ui, sans-serif" },
         animation: !matchMedia('(prefers-reduced-motion: reduce)').matches,
-        grid: { left: 62, right: 18, top: 64, bottom: 62 },
+        grid: { left: 52, right: 13, top: 33, bottom: 42 },
         legend: { top: 4, left: 'center', textStyle: { color: tenue, fontSize: 11 }, itemWidth: 12, itemHeight: 9 },
         tooltip: {
           trigger: 'axis',
-          axisPointer: { type: 'shadow' },
+          axisPointer: { type: 'line' },
+          confine: true,
           backgroundColor: oscuro ? '#14212e' : '#ffffff',
           borderColor: rejilla,
           textStyle: { color: texto },
@@ -112,34 +109,21 @@ export class SeriesChart {
         },
         dataZoom: [
           { type: 'inside', start: 0, end: 100 },
-          { type: 'slider', height: 18, bottom: 6, borderColor: rejilla, textStyle: { color: tenue, fontSize: 10 } },
+          { type: 'slider', height: 14, bottom: 3, borderColor: rejilla, textStyle: { color: tenue, fontSize: 10 } },
         ],
         series: [
           {
-            name: 'Sin anomalía',
-            type: 'bar',
-            stack: 'reg',
-            data: p.map((x) => (x.anomalia ? null : x.registros)),
-            itemStyle: { color: oscuro ? '#59737e' : '#c4d5dc', borderRadius: [3, 3, 0, 0] },
+            name: 'Registros',
+            type: 'line',
+            data: p.map((x) => x.registros),
+            smooth: false,
+            areaStyle: { color: linea, opacity: 0.10 },
             markArea: {
               silent: true,
               itemStyle: { color: oscuro ? 'rgba(113,222,207,0.12)' : 'rgba(8,108,102,0.09)' },
               label: { show: true, position: 'insideTop', color: tenue, fontSize: 10, formatter: 'Últimos 7 días' },
               data: [[{ xAxis: inicio7 }, { xAxis: fin7 }]],
             },
-          },
-          {
-            name: 'Con anomalía',
-            type: 'bar',
-            stack: 'reg',
-            data: p.map((x) => (x.anomalia ? x.registros : null)),
-            itemStyle: { color: '#ec847d', borderRadius: [3, 3, 0, 0] },
-          },
-          {
-            name: 'Registros',
-            type: 'line',
-            data: p.map((x) => x.registros),
-            smooth: true,
             symbol: 'none',
             lineStyle: { color: linea, width: 2 },
             itemStyle: { color: linea },

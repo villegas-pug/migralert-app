@@ -12,12 +12,13 @@ import { environment } from '../../../../environments/environment';
 import { Dialog } from '../../../shared/ui/dialog';
 import { RiskBadge } from '../../../shared/ui/risk-badge';
 import { PuntoSerie, SeriesChart } from './series-chart';
+import { RiskSummary } from '../risk-summary';
 
 type EstadoCorreo = { tipo: 'info' | 'success' | 'error'; texto: string } | null;
 
 @Component({
   selector: 'ma-detail-panel',
-  imports: [RiskBadge, SeriesChart, Dialog],
+  imports: [RiskBadge, SeriesChart, Dialog, RiskSummary],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './detail-panel.html',
   styleUrl: './detail-panel.scss',
@@ -48,6 +49,7 @@ export class DetailPanel {
   private readonly detalle = signal<DetalleAlerta[]>([]);
   protected readonly nacionalidad = signal('');
   protected readonly registros = signal<Record<string, number | null>>({});
+  protected readonly vistaHistorica = signal(false);
   protected readonly seleccion = signal<SerieConRiesgo | null>(null);
   protected readonly puntos = signal<PuntoSerie[] | null>(null);
   protected readonly cargandoGrafico = signal(false);
@@ -60,6 +62,9 @@ export class DetailPanel {
   private readonly codigoPuesto = computed(() => this.dependencia().sIdDependencia);
   protected readonly riesgoPuesto = computed(() => estiloMarcador(this.dependencia())?.nivelRiesgo ?? 'Bajo');
   protected readonly tabla = computed(() => calcularTablaSeries(this.detalle(), this.nacionalidad(), this.hoy));
+  protected readonly grupos = computed(() => (['Alto', 'Medio', 'Bajo'] as const)
+    .map((riesgo) => ({ riesgo, filas: this.tabla().seriesParaRenderizar.filter((serie) => serie.riesgo === riesgo) }))
+    .filter((grupo) => grupo.filas.length));
   /** Nacionalidades presentes en el detalle (la V1 lista los códigos tal cual). */
   protected readonly nacionalidades = computed(() =>
     [...new Set(this.detalle().map((d) => d.sIdPaisNacionalidad).filter(Boolean))]
@@ -101,6 +106,7 @@ export class DetailPanel {
     this.detalle.set([]);
     this.nacionalidad.set('');
     this.registros.set({});
+    this.vistaHistorica.set(false);
     this.seleccion.set(null);
     this.puntos.set(null);
     this.estadoCorreo.set(null);
@@ -127,6 +133,7 @@ export class DetailPanel {
   protected cambiarNacionalidad(codigo: string): void {
     // Igual que la V1: se repinta la tabla y se oculta el gráfico
     this.nacionalidad.set(codigo);
+    this.vistaHistorica.set(false);
     this.seleccion.set(null);
     this.puntos.set(null);
     this.cargarRegistros().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
@@ -134,14 +141,16 @@ export class DetailPanel {
 
   /** Clic en una fila: gráfico de 30 días (datos-mapa de 30 días + registros-serie). */
   protected seleccionar(fila: SerieConRiesgo): void {
+    this.vistaHistorica.set(true);
+    requestAnimationFrame(() => document.getElementById('grafico-titulo')?.focus({ preventScroll: true }));
     if (this.seleccion()?.serie.clave === fila.serie.clave) return;
     this.seleccion.set(fila);
     this.puntos.set(null);
     this.cargandoGrafico.set(true);
     this.errorGrafico.set('');
     const dep = this.dependencia().sIdDependencia;
-    this.cuerpo().nativeElement.scrollTop = 0;
-    requestAnimationFrame(() => document.getElementById('grafico-titulo')?.focus());
+    const historico = this.cuerpo().nativeElement.querySelector('.historico');
+    historico?.scrollTo(0, 0);
     const vigente = () => this.seleccion() === fila && this.codigoPuesto() === dep;
     const v30 = ventana(this.hoy, 30);
     forkJoin({
@@ -177,9 +186,13 @@ export class DetailPanel {
 
   protected volverASeries(): void {
     const clave = this.seleccion()?.serie.clave;
-    const fila = this.tabla().seriesParaRenderizar.findIndex((f) => f.serie.clave === clave);
-    this.seleccion.set(null);
-    requestAnimationFrame(() => document.getElementById(`serie-${fila}`)?.focus());
+    this.vistaHistorica.set(false);
+    requestAnimationFrame(() => (document.getElementById('serie-' + clave) ?? document.getElementById('series-titulo'))?.focus());
+  }
+
+  protected mostrarHistorico(): void {
+    this.vistaHistorica.set(true);
+    requestAnimationFrame(() => document.getElementById('grafico-titulo')?.focus({ preventScroll: true }));
   }
 
   protected prepararCorreo(): void {

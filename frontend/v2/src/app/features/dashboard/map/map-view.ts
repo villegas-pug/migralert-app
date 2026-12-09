@@ -4,6 +4,7 @@ import {
   DestroyRef,
   ElementRef,
   afterNextRender,
+  computed,
   effect,
   inject,
   input,
@@ -17,6 +18,8 @@ import { AlertasApiService } from '../../../core/api/alertas-api.service';
 import { estiloMarcador, radioPixeles } from '../../../core/domain/risk';
 import { DependenciaMapa, GeoJsonFeatureCollection, NivelRiesgo } from '../../../core/models/api.models';
 import { Tema } from '../../../core/ui/theme.service';
+import { RiskBadge } from '../../../shared/ui/risk-badge';
+import { RiskSummary } from '../risk-summary';
 
 /** Colores únicos del sistema de diseño (la clasificación sale de nivel_info, como en la V1). */
 export const COLOR_RIESGO: Record<NivelRiesgo, string> = { Alto: '#dc2626', Medio: '#f59e0b', Bajo: '#16a34a' };
@@ -66,9 +69,20 @@ export function aGeoJson(deps: DependenciaMapa[]): FeatureCollection<Point> {
 
 @Component({
   selector: 'ma-map-view',
+  imports: [RiskBadge, RiskSummary],
+  host: { '(document:keydown.escape)': 'ocultarFicha()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div #mapa class="mapa" role="region" aria-label="Mapa de puestos de control con anomalías. Use la búsqueda o la lista de alertas para seleccionar con teclado."></div>
+    @if (ficha(); as f) {
+      <aside class="ficha" role="tooltip" [style.left.px]="f.x" [style.top.px]="f.y" [class.ficha--izquierda]="f.izquierda">
+        <div class="ficha__meta"><ma-risk-badge [riesgo]="f.riesgo" /><span>Puesto {{ f.puesto.codigo }}</span></div>
+        <strong>{{ f.puesto.nombre }}</strong>
+        @if (f.puesto.ciudad) { <p>{{ f.puesto.ciudad }}</p> }
+        @if (f.puesto.estado && f.puesto.estado !== f.puesto.ciudad) { <p>{{ f.puesto.estado }}</p> }
+        <ma-risk-summary [puesto]="f.puesto" />
+      </aside>
+    }
     @if (sinWebGL()) {
       <div class="aviso alert alert--warning" role="alert">
         <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
@@ -84,6 +98,17 @@ export function aGeoJson(deps: DependenciaMapa[]): FeatureCollection<Point> {
   styles: `
     :host { position: relative; display: block; width: 100%; height: 100%; }
     .mapa { position: absolute; inset: 0; }
+    .ficha {
+      position: absolute; z-index: 3; width: min(250px, calc(100% - 24px)); pointer-events: none;
+      padding: 10px 12px; border: 1px solid var(--border); border-left: 3px solid var(--accent);
+      border-radius: var(--radius-md); background: var(--surface); color: var(--text); box-shadow: var(--shadow);
+      transform: translateX(12px); animation: ficha-aparece 150ms ease-out;
+    }
+    .ficha--izquierda { transform: translateX(calc(-100% - 12px)); }
+    .ficha__meta { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-bottom: 5px; color: var(--text-muted); font-size: var(--fs-xs); }
+    .ficha p { font-size: var(--fs-xs); color: var(--text-muted); margin: 0 0 5px; }
+    @keyframes ficha-aparece { from { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .ficha { animation: none; } }
     .aviso { position: absolute; inset: auto 16px 16px 16px; z-index: 2; }
     .respaldo { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 2; }
   `,
@@ -94,6 +119,7 @@ export class MapView {
   readonly seleccionado = input<string | null>(null);
   readonly tema = input<Tema>('dark');
   readonly seleccionar = output<string>();
+  readonly interaccion = output<boolean>();
 
   protected readonly sinWebGL = signal(false);
   protected readonly basemapRespaldo = signal(false);
@@ -106,7 +132,16 @@ export class MapView {
   private temaAplicado: Tema | null = null;
   private animacion = 0;
   private observador?: ResizeObserver;
-  private popup?: import('maplibre-gl').Popup;
+  private readonly ancla = signal<{ codigo: string; x: number; y: number; izquierda: boolean } | null>(null);
+  private sobreCodigo: string | null = null;
+  private esperaFicha?: ReturnType<typeof setTimeout>;
+  protected readonly ficha = computed(() => {
+    const ancla = this.ancla();
+    if (!ancla || this.seleccionado() === ancla.codigo) return null;
+    const puesto = this.dependencias().find((d) => d.codigo === ancla.codigo);
+    const riesgo = puesto && estiloMarcador(puesto)?.nivelRiesgo;
+    return puesto && riesgo && this.visibles().includes(riesgo) ? { ...ancla, puesto, riesgo } : null;
+  });
   private readonly destroyRef = inject(DestroyRef);
   private readonly listo = signal(false);
   private readonly reducirMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -115,6 +150,7 @@ export class MapView {
     afterNextRender(() => void this.iniciar());
     this.destroyRef.onDestroy(() => {
       cancelAnimationFrame(this.animacion);
+      clearTimeout(this.esperaFicha);
       this.observador?.disconnect();
       this.map?.remove();
     });
@@ -129,7 +165,6 @@ export class MapView {
       const visibles = this.visibles();
       const sel = this.seleccionado();
       if (!this.listo()) return;
-      if (!sel) this.popup?.remove();
       this.aplicarFiltros(visibles, sel);
     });
     effect(() => {
@@ -142,14 +177,11 @@ export class MapView {
   volarA(codigo: string, acercar = true): void {
     const d = this.dependencias().find((x) => x.codigo === codigo);
     if (!d?.coordenadas || !this.map) return;
-    if (acercar) this.popup?.remove();
+    this.ocultarFicha();
     this.map.resize();
-    const altura = this.contenedor().nativeElement.clientHeight;
-    const desplazamiento = matchMedia('(max-width: 767px)').matches ? Math.max(58, altura * 0.12) - altura / 2 : 0;
     this.map.flyTo({
       center: d.coordenadas,
       zoom: acercar ? Math.max(this.map.getZoom(), 8) : this.map.getZoom(),
-      offset: [0, desplazamiento],
       essential: true,
       duration: this.reducirMovimiento ? 0 : 950,
     });
@@ -157,12 +189,11 @@ export class MapView {
 
   encuadrarPeru(): void {
     if (!this.map) return;
-    this.popup?.remove();
+    this.ocultarFicha();
     this.map.resize();
-    const ancho = this.contenedor().nativeElement.clientWidth;
     const movil = matchMedia('(max-width: 767px)').matches;
     this.map.fitBounds(LIMITES_PERU, {
-      padding: { top: movil ? 64 : 24, bottom: 46, left: ancho >= 860 ? 245 : 20, right: 35 },
+      padding: { top: movil ? 12 : 20, bottom: 37, left: 23, right: 44 },
       maxZoom: 6.5,
       duration: 0,
     });
@@ -363,7 +394,6 @@ export class MapView {
 
   private registrarEventos(): void {
     const map = this.map!;
-    const { Popup } = this.ml!;
     map.setMissingStyleImageResolver((id) => {
       if (id !== 'circle-11' || map.hasImage(id)) return;
       // Algunos estilos de OpenFreeMap referencian este símbolo sin incluirlo en el sprite.
@@ -378,36 +408,48 @@ export class MapView {
       map.addImage(id, contexto.getImageData(0, 0, 12, 12));
     });
     // Un solo listener por evento, registrado una vez (antipatrón P3 de la V1: listeners duplicados)
-    map.on('mouseenter', 'alertas-circulo', () => (map.getCanvas().style.cursor = 'pointer'));
-    map.on('mouseleave', 'alertas-circulo', () => (map.getCanvas().style.cursor = ''));
-    map.on('click', 'alertas-circulo', (e) => {
-      const f = e.features?.[0];
-      if (!f) return;
-      const p = f.properties as { codigo: string; nombre: string; ciudad: string; estado: string; riesgo: NivelRiesgo };
-      const cont = document.createElement('div');
-      cont.className = 'popup';
-      // Se construye con textContent (sin HTML sin escapar: corrige el XSS de la V1)
-      const filas: Array<[string, string]> = [
-        ['Código', p.codigo],
-        ['Ciudad', p.ciudad || '—'],
-        ['Estado', p.estado || '—'],
-        ['Riesgo', p.riesgo],
-      ];
-      const h = document.createElement('strong');
-      h.textContent = p.nombre;
-      cont.appendChild(h);
-      for (const [k, v] of filas) {
-        const div = document.createElement('div');
-        div.style.fontSize = '0.8rem';
-        div.textContent = `${k}: ${v}`;
-        cont.appendChild(div);
-      }
-      this.popup?.remove();
-      this.popup = new Popup({ closeButton: true, focusAfterOpen: false, maxWidth: '260px' })
-        .setLngLat((f.geometry as Point).coordinates as [number, number])
-        .setDOMContent(cont)
-        .addTo(map);
-      this.seleccionar.emit(p.codigo);
+    map.on('movestart', () => {
+      this.ocultarFicha();
+      this.sobreCodigo = null;
+      this.interaccion.emit(true);
     });
+    map.on('moveend', () => this.interaccion.emit(false));
+    map.on('mousemove', 'alertas-circulo', (e) => {
+      map.getCanvas().style.cursor = 'pointer';
+      const f = e.features?.[0];
+      const codigo = f?.properties['codigo'] as string | undefined;
+      if (!f || !codigo || codigo === this.sobreCodigo || map.isMoving() || !matchMedia('(hover: hover)').matches) return;
+      this.ocultarFicha();
+      this.sobreCodigo = codigo;
+      const coordenadas = (f.geometry as Point).coordinates as [number, number];
+      this.esperaFicha = setTimeout(() => {
+        const punto = map.project(coordenadas);
+        const canvas = map.getCanvas();
+        if (canvas.clientHeight < 150) return;
+        const izquierda = punto.x > canvas.clientWidth / 2;
+        const ancho = Math.min(250, canvas.clientWidth - 24);
+        this.ancla.set({
+          codigo,
+          x: izquierda ? Math.max(ancho + 20, punto.x) : Math.min(punto.x, canvas.clientWidth - ancho - 20),
+          y: Math.max(8, Math.min(punto.y - 38, canvas.clientHeight - 147)),
+          izquierda,
+        });
+      }, 200);
+    });
+    map.on('mouseleave', 'alertas-circulo', () => {
+      map.getCanvas().style.cursor = '';
+      this.sobreCodigo = null;
+      this.ocultarFicha();
+    });
+    map.on('click', 'alertas-circulo', (e) => {
+      const codigo = e.features?.[0]?.properties['codigo'] as string | undefined;
+      this.ocultarFicha();
+      if (codigo) this.seleccionar.emit(codigo);
+    });
+  }
+
+  protected ocultarFicha(): void {
+    clearTimeout(this.esperaFicha);
+    this.ancla.set(null);
   }
 }

@@ -5,7 +5,7 @@
   <div class="cabecera__titulo">
     <p class="cabecera__etiqueta"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Puesto de control · {{ dep.codigo }}</p>
     <h2 id="panel-titulo" tabindex="-1">{{ dep.nombre }}</h2>
-    <p>{{ dep.ciudad }}</p>
+<div class="cabecera__resumen"><p>{{ dep.ciudad }}</p><ma-risk-summary [puesto]="dep" /></div>
   </div>
   <div class="cabecera__acciones">
     <ma-risk-badge [riesgo]="riesgoPuesto()" />
@@ -26,43 +26,17 @@
 
   @if (cargando()) {
     <div class="empty-state" role="status"><span class="spinner" aria-hidden="true"></span> Cargando series del puesto…</div>
-  } @else if (seleccion(); as s) {
-    <section class="historico" aria-labelledby="grafico-titulo">
-      <button type="button" class="btn btn--ghost btn--sm volver" (click)="volverASeries()">
-        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a las series
-      </button>
-      <h3 id="grafico-titulo" tabindex="-1">Histórico de 30 días</h3>
-      <p class="historico__serie">{{ s.serie.nacionalidadNombre }} · {{ nombreFlujo(s.serie.tipoFlujo) }} · {{ nombreEtareo(s.serie.etareo) }} · {{ nombreSexo(s.serie.sexo) }}</p>
-      <dl class="info-serie">
-        <div><dt>Riesgo de la serie</dt><dd><ma-risk-badge [riesgo]="s.riesgo" /></dd></div>
-        <div><dt>Registros en días anómalos</dt><dd>{{ s.serie.registrosAnomalos }}</dd></div>
-        <div><dt>Días con anomalía (7 d)</dt><dd>{{ s.frecuencia }} · racha {{ s.persistencia }} · PR {{ s.pr }}</dd></div>
-      </dl>
-      @if (cargandoGrafico()) {
-        <div class="empty-state" role="status"><span class="spinner" aria-hidden="true"></span> Cargando histórico…</div>
-      } @else if (errorGrafico()) {
-        <div class="alert alert--error" role="alert">{{ errorGrafico() }}</div>
-      } @else if (puntos(); as p) {
-        <ma-series-chart [puntos]="p" [flujo]="nombreFlujo(s.serie.tipoFlujo)" [tema]="tema()" />
-        <details class="consulta">
-          <summary>Ver registros por día</summary>
-          <div class="table-wrap">
-            <table class="table">
-              <caption class="sr-only">Registros diarios de los últimos 30 días</caption>
-              <thead><tr><th scope="col">Fecha</th><th scope="col" class="num">Registros</th><th scope="col">Estado</th></tr></thead>
-              <tbody>
-                @for (punto of p; track punto.fecha) {
-                  <tr><th scope="row">{{ fechaLarga(punto.fecha) }}</th><td class="num">{{ punto.registros }}</td><td>{{ punto.anomalia ? 'Anomalía' : 'Sin anomalía' }}</td></tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        </details>
-      }
-    </section>
   } @else {
+    @if (seleccion()) {
+      <div class="vistas" role="group" aria-label="Vista del análisis">
+        <button type="button" class="btn btn--sm" [attr.aria-pressed]="!vistaHistorica()" (click)="volverASeries()">Series</button>
+        <button type="button" class="btn btn--sm" [attr.aria-pressed]="vistaHistorica()" (click)="mostrarHistorico()">Histórico</button>
+      </div>
+    }
+    <div class="analisis" [class.analisis--doble]="seleccion()" [class.analisis--historico]="vistaHistorica()">
+    <section class="semana" aria-labelledby="series-titulo">
     <div class="encabezado-series">
-      <h3>Series con anomalías</h3>
+      <h3 id="series-titulo" tabindex="-1">Series con anomalías</h3>
       <p>{{ fechaLarga(periodo.desde) }} – {{ fechaLarga(periodo.hasta) }}</p>
     </div>
     <section class="resumen-series" aria-label="Series por nivel de riesgo">
@@ -119,11 +93,13 @@
               <th scope="col" class="num">Riesgo <small>Registros</small></th>
             </tr>
           </thead>
+          @for (grupo of grupos(); track grupo.riesgo) {
           <tbody>
-            @for (f of t.seriesParaRenderizar; track f.serie.clave; let i = $index) {
-              <tr (click)="seleccionar(f)">
+            <tr class="grupo"><th colspan="9" scope="rowgroup"><span class="dot dot--{{ grupo.riesgo }}"></span> Riesgo {{ grupo.riesgo.toLowerCase() }}</th></tr>
+            @for (f of grupo.filas; track f.serie.clave) {
+              <tr [class.elegida]="seleccion()?.serie?.clave === f.serie.clave" (click)="seleccionar(f)">
                 <th scope="row">
-                  <button type="button" class="serie" [id]="'serie-' + i"
+                  <button type="button" class="serie" [id]="'serie-' + f.serie.clave" [attr.aria-pressed]="seleccion()?.serie?.clave === f.serie.clave"
                     [attr.aria-label]="'Ver histórico: ' + f.serie.nacionalidadNombre + ', ' + nombreFlujo(f.serie.tipoFlujo) + ', ' + nombreEtareo(f.serie.etareo) + ', ' + nombreSexo(f.serie.sexo)">
                     <strong>{{ f.serie.nacionalidadNombre }}</strong>
                     <span>{{ nombreFlujo(f.serie.tipoFlujo) }} · {{ nombreEtareo(f.serie.etareo) }} · {{ nombreSexo(f.serie.sexo) }}</span>
@@ -147,9 +123,44 @@
               </tr>
             }
           </tbody>
+          }
         </table>
       </div>
     }
+    </section>
+    @if (seleccion(); as s) {
+    <section class="historico" aria-labelledby="grafico-titulo">
+      <h3 id="grafico-titulo" tabindex="-1">Histórico de 30 días</h3>
+      <p class="historico__serie">{{ s.serie.nacionalidadNombre }} · {{ nombreFlujo(s.serie.tipoFlujo) }} · {{ nombreEtareo(s.serie.etareo) }} · {{ nombreSexo(s.serie.sexo) }}</p>
+      @if (cargandoGrafico()) {
+        <div class="empty-state" role="status"><span class="spinner" aria-hidden="true"></span> Cargando histórico…</div>
+      } @else if (errorGrafico()) {
+        <div class="alert alert--error" role="alert">{{ errorGrafico() }}</div>
+      } @else if (puntos(); as p) {
+        <ma-series-chart [puntos]="p" [flujo]="nombreFlujo(s.serie.tipoFlujo)" [tema]="tema()" />
+      <dl class="info-serie">
+        <div><dt>Riesgo de la serie</dt><dd><ma-risk-badge [riesgo]="s.riesgo" /></dd></div>
+        <div><dt>Registros en días anómalos</dt><dd>{{ s.serie.registrosAnomalos }}</dd></div>
+        <div><dt>Días con anomalía (7 d)</dt><dd>{{ s.frecuencia }} · racha {{ s.persistencia }} · PR {{ s.pr }}</dd></div>
+      </dl>
+        <details class="consulta">
+          <summary>Ver registros por día</summary>
+          <div class="table-wrap">
+            <table class="table">
+              <caption class="sr-only">Registros diarios de los últimos 30 días</caption>
+              <thead><tr><th scope="col">Fecha</th><th scope="col" class="num">Registros</th><th scope="col">Estado</th></tr></thead>
+              <tbody>
+                @for (punto of p; track punto.fecha) {
+                  <tr><th scope="row">{{ fechaLarga(punto.fecha) }}</th><td class="num">{{ punto.registros }}</td><td>{{ punto.anomalia ? 'Anomalía' : 'Sin anomalía' }}</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </details>
+      }
+    </section>
+    }
+    </div>
   }
 </div>
 

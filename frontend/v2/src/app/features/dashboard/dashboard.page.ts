@@ -13,8 +13,8 @@ import { MapView } from './map/map-view';
 import { DetailPanel } from './panel/detail-panel';
 
 const REFRESCO_MS = 30_000; // igual que la V1
-const CLAVE_ANCHO = 'alertPanelWidth'; // misma clave de localStorage que la V1
-const ANCHO_MIN = 360;
+const ALTURA_MIN = 30;
+const ALTURA_MAX = 58;
 const NIVELES: NivelRiesgo[] = ['Alto', 'Medio', 'Bajo'];
 type AlturaHoja = 'baja' | 'media' | 'alta';
 
@@ -24,13 +24,14 @@ type AlturaHoja = 'baja' | 'media' | 'alta';
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './dashboard.page.html',
   styleUrl: './dashboard.page.scss',
-  host: { '(window:resize)': 'limitarAncho()', '(document:fullscreenchange)': 'ajustarSala()' },
+  host: { '(document:fullscreenchange)': 'ajustarSala()' },
 })
 export class DashboardPage {
   private readonly api = inject(AlertasApiService);
   protected readonly theme = inject(ThemeService);
   private readonly mapa = viewChild(MapView);
   private focoAnterior: HTMLElement | null = null;
+  private regresoAAlertas = false;
   private salaEnPantallaCompleta = false;
   private readonly hoy = inject(RELOJ)();
 
@@ -43,7 +44,10 @@ export class DashboardPage {
   protected readonly actualizado = signal<Date | null>(null);
   protected readonly visibles = signal<NivelRiesgo[]>([...NIVELES]);
   protected readonly seleccionado = signal<string | null>(null);
-  protected readonly anchoPanel = signal(this.anchoInicial());
+  protected readonly proporcionPanel = signal(42);
+  protected readonly mapaEnUso = signal(false);
+  protected readonly alturaMin = ALTURA_MIN;
+  protected readonly alturaMax = ALTURA_MAX;
   protected readonly expandido = signal(false);
   protected readonly altura = signal<AlturaHoja>('media');
   protected readonly busqueda = signal('');
@@ -110,10 +114,13 @@ export class DashboardPage {
   /** Clic en el mapa: abre el panel una sola vez (la V1 lo abría hasta 3 veces). */
   protected seleccionar(codigo: string): void {
     const foco = document.activeElement;
-    if (foco instanceof HTMLElement && !foco.closest('#panel-detalle')) this.focoAnterior = foco;
+    if (foco instanceof HTMLElement && !foco.closest('#panel-detalle')) {
+      this.focoAnterior = foco;
+      this.regresoAAlertas = Boolean(foco.closest('ma-alerts-feed'));
+    }
     this.seleccionado.set(codigo);
     this.altura.set('media');
-    requestAnimationFrame(() => document.getElementById('panel-titulo')?.focus());
+    requestAnimationFrame(() => document.getElementById('panel-titulo')?.focus({ preventScroll: true }));
   }
 
   /** Lista RF-004: centra el mapa y abre el análisis. */
@@ -124,9 +131,7 @@ export class DashboardPage {
 
   protected desdeMapa(codigo: string): void {
     this.seleccionar(codigo);
-    if (matchMedia('(max-width: 767px)').matches) {
-      requestAnimationFrame(() => this.mapa()?.volarA(codigo, false));
-    }
+    requestAnimationFrame(() => this.mapa()?.volarA(codigo, false));
   }
 
   protected desdeBusqueda(codigo: string): void {
@@ -140,13 +145,14 @@ export class DashboardPage {
     const destino = this.focoAnterior;
     requestAnimationFrame(() => {
       if (destino?.isConnected && destino !== document.body) destino.focus();
-      else document.getElementById('buscar-puesto')?.focus();
+      else (document.getElementById(this.regresoAAlertas ? 'ver-alertas' : 'buscar-puesto') ?? document.getElementById('buscar-puesto'))?.focus();
     });
   }
 
   protected alternarExpandido(): void {
     this.expandido.update((e) => !e);
-    queueMicrotask(() => this.mapa()?.redimensionar());
+    const codigo = this.seleccionado();
+    if (codigo) requestAnimationFrame(() => this.mapa()?.volarA(codigo, false));
   }
 
   protected alternarSala(): void {
@@ -174,63 +180,29 @@ export class DashboardPage {
     this.altura.update((a) => orden[(orden.indexOf(a) + 1) % orden.length]);
   }
 
-  // ---------------- Redimensionado del panel (como la V1, persistido en localStorage)
   protected iniciarArrastre(ev: PointerEvent): void {
     ev.preventDefault();
     const handle = ev.currentTarget as HTMLElement;
+    const espacio = handle.parentElement!.getBoundingClientRect();
+    handle.focus();
     handle.setPointerCapture(ev.pointerId);
-    const mover = (e: PointerEvent) => this.fijarAncho(window.innerWidth - e.clientX);
-    const soltar = () => {
-      handle.removeEventListener('pointermove', mover);
-      handle.removeEventListener('pointerup', soltar);
-      handle.removeEventListener('pointercancel', soltar);
-      this.guardarAncho();
-      this.mapa()?.redimensionar();
+    const mover = (e: PointerEvent) => {
+      this.expandido.set(false);
+      this.fijarAltura((espacio.bottom - e.clientY) * 100 / espacio.height);
     };
+    const limpiar = () => handle.removeEventListener('pointermove', mover);
     handle.addEventListener('pointermove', mover);
-    handle.addEventListener('pointerup', soltar);
-    handle.addEventListener('pointercancel', soltar);
+    handle.addEventListener('lostpointercapture', limpiar, { once: true });
   }
 
   protected teclaSeparador(ev: KeyboardEvent): void {
-    const paso = ev.shiftKey ? 80 : 20;
-    if (ev.key === 'ArrowLeft') this.fijarAncho(this.anchoPanel() + paso);
-    else if (ev.key === 'ArrowRight') this.fijarAncho(this.anchoPanel() - paso);
-    else return;
+    if (ev.key !== 'ArrowUp' && ev.key !== 'ArrowDown') return;
     ev.preventDefault();
-    this.guardarAncho();
-    this.mapa()?.redimensionar();
+    this.expandido.set(false);
+    this.fijarAltura(this.proporcionPanel() + (ev.key === 'ArrowUp' ? 3 : -3));
   }
 
-  protected limitarAncho(): void {
-    this.fijarAncho(this.anchoPanel());
-  }
-
-  protected anchoMaximo(): number {
-    return Math.max(ANCHO_MIN, Math.round(window.innerWidth * 0.75));
-  }
-
-  private fijarAncho(px: number): void {
-    this.anchoPanel.set(Math.round(Math.min(Math.max(px, ANCHO_MIN), this.anchoMaximo())));
-  }
-
-  private guardarAncho(): void {
-    try {
-      localStorage.setItem(CLAVE_ANCHO, String(this.anchoPanel()));
-    } catch {
-      /* sin almacenamiento: el ancho dura la sesión */
-    }
-  }
-
-  private anchoInicial(): number {
-    let guardado = NaN;
-    try {
-      guardado = Number.parseInt(localStorage.getItem(CLAVE_ANCHO) ?? '', 10);
-    } catch {
-      /* sin almacenamiento */
-    }
-    // Por defecto 45 % (RF-002: el panel ya no ocupa más que el mapa; proporción por validar)
-    const base = Number.isFinite(guardado) ? guardado : Math.round(window.innerWidth * 0.45);
-    return Math.min(Math.max(base, ANCHO_MIN), Math.max(ANCHO_MIN, Math.round(window.innerWidth * 0.75)));
+  private fijarAltura(valor: number): void {
+    this.proporcionPanel.set(Math.round(Math.min(ALTURA_MAX, Math.max(ALTURA_MIN, valor))));
   }
 }

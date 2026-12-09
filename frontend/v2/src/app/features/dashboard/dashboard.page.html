@@ -23,7 +23,7 @@
             <input class="sr-only" type="checkbox" [checked]="visibles().includes(n)" (change)="alternarNivel(n, $any($event.target).checked)" />
             <span class="leyenda__control">
               <span class="risk-symbol" aria-hidden="true"><span [style.--diametro.px]="marcadoresRiesgo[n].radio * 2"
-                [style.background-color]="coloresRiesgo[n]"></span></span>{{ n }}
+                [style.background]="degradadoRiesgo(n)"></span></span>{{ n }}
               <strong>{{ actualizado() ? conteo()[n] : '—' }}</strong>
             </span>
           </label>
@@ -80,7 +80,7 @@
       <div class="contexto-mapa">
       <div class="area__mapa">
         <ma-map-view [dependencias]="dependencias()" [visibles]="visibles()" [seleccionado]="seleccionado()"
-          [tema]="theme.tema()" [pausarOndas]="pausarOndas()" (movimientoReducido)="movimientoReducido.set($event)"
+          [tema]="theme.tema()" [actualizado]="actualizado()" [pausarOndas]="pausarOndas()" (movimientoReducido)="movimientoReducido.set($event)"
           (seleccionar)="desdeMapa($event)" (interaccion)="mapaEnUso.set($event)" />
         @if (!cargando() && !error() && (!dependencias().length || !visibles().length)) {
           <div class="vacio chip" role="status">
@@ -96,9 +96,23 @@
             [attr.aria-pressed]="pausarOndas() || movimientoReducido()" [disabled]="movimientoReducido()" (click)="pausarOndas.set(!pausarOndas())">
             <i class="fa-solid" [class.fa-play]="pausarOndas() || movimientoReducido()" [class.fa-pause]="!pausarOndas() && !movimientoReducido()" aria-hidden="true"></i>
           </button>
-          <details class="map-info">
-            <summary title="Cómo leer el mapa" aria-label="Cómo leer el mapa"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></summary>
-            <p>El tamaño del núcleo indica el riesgo. Las ondas más amplias corresponden a riesgo alto. Selecciona +N para ver los puestos superpuestos.</p>
+          <details class="map-info" #leyendaMapa (keydown.escape)="leyendaMapa.open = false; controlLeyenda.focus()">
+            <summary #controlLeyenda title="Leyenda de riesgo" aria-label="Leyenda de riesgo"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></summary>
+            <div class="map-info__panel">
+              <strong>Leyenda de riesgo</strong>
+              <ul>
+                @for (nivel of niveles; track nivel) {
+                  @let estilo = marcadoresRiesgo[nivel];
+                  <li>
+                    <span class="map-info__muestra" aria-hidden="true"
+                      [style.--nucleo.px]="estilo.radio * 2" [style.--onda.px]="estilo.radioEstatico * 2"
+                      [style.--tono]="estilo.onda" [style.--degradado]="degradadoRiesgo(nivel)"></span>
+                    <span>{{ nivel }} <small>{{ nivel === 'Alto' ? 'Ondas amplias' : nivel === 'Medio' ? 'Onda moderada' : 'Onda suave' }}</small></span>
+                  </li>
+                }
+              </ul>
+              <p><strong>+N</strong> Puestos adicionales en el mismo grupo.</p>
+            </div>
           </details>
         </div>
       </div>

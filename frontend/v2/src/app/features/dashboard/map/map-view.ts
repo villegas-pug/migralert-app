@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  NgZone,
   afterNextRender,
   computed,
   effect,
@@ -21,9 +22,7 @@ import { DependenciaMapa, GeoJsonFeatureCollection, NivelRiesgo } from '../../..
 import { Tema } from '../../../core/ui/theme.service';
 import { RiskBadge } from '../../../shared/ui/risk-badge';
 import { RiskSummary } from '../risk-summary';
-
-/** Colores únicos del sistema de diseño (la clasificación sale de nivel_info, como en la V1). */
-export const COLOR_RIESGO: Record<NivelRiesgo, string> = { Alto: '#dc2626', Medio: '#f59e0b', Bajo: '#16a34a' };
+import { degradadoNucleo, MARCADORES, NIVELES_MARCADOR, registrarTexturasRiesgo } from './risk-marker';
 
 const ESTILOS: Record<Tema, string> = {
   dark: 'https://tiles.openfreemap.org/styles/dark',
@@ -32,15 +31,10 @@ const ESTILOS: Record<Tema, string> = {
 const CENTRO_PERU: [number, number] = [-75, -9.5];
 const ZOOM_INICIAL = 5;
 const LIMITES_PERU: [[number, number], [number, number]] = [[-81.6, -18.5], [-68.5, 0]];
-const ANILLOS = 3;
-export const MARCADORES = {
-  Alto: { prioridad: 3, radio: 10, halo: 4, opacidadHalo: .22, periodo: 2800, duracion: 1050, anillos: 3, alcance: 17, opacidad: .54, trazo: 1.5 },
-  Medio: { prioridad: 2, radio: 7, halo: 3, opacidadHalo: .15, periodo: 4200, duracion: 1250, anillos: 2, alcance: 10, opacidad: .38, trazo: 1.15 },
-  Bajo: { prioridad: 1, radio: 4.5, halo: 2, opacidadHalo: .08, periodo: 6200, duracion: 1450, anillos: 1, alcance: 5, opacidad: .24, trazo: .9 },
-};
+const ANILLOS = Math.max(...Object.values(MARCADORES).map(p => p.anillos));
 type PuestoProyectado = { codigo: string; nombre: string; riesgo: NivelRiesgo; x: number; y: number };
-type GrupoPuestos = { principal: PuestoProyectado; puestos: PuestoProyectado[]; x: number; y: number; panelX: number; panelY: number };
-type PropiedadesMarcador = { codigo: string; nombre: string; riesgo: NivelRiesgo; radio: number; color: string; halo: number; opacidadHalo: number; trazo: number; fase: number; orden: number };
+type GrupoPuestos = { principal: PuestoProyectado; puestos: PuestoProyectado[]; conteos: Record<NivelRiesgo, number>; x: number; y: number; panelX: number; panelY: number };
+type PropiedadesMarcador = { codigo: string; nombre: string; riesgo: NivelRiesgo; radio: number; onda: string; radioEstatico: number; anillo: number; fase: number; orden: number };
 
 function distancia(a: { x: number; y: number }, b: { x: number; y: number }): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
@@ -70,11 +64,10 @@ export function aGeoJson(deps: DependenciaMapa[]): FeatureCollection<Point, Prop
         codigo: d.codigo,
         nombre: d.nombre,
         riesgo: estilo.nivelRiesgo,
-        color: COLOR_RIESGO[estilo.nivelRiesgo],
         radio: perfil.radio,
-        halo: perfil.halo,
-        opacidadHalo: perfil.opacidadHalo,
-        trazo: perfil.trazo,
+        onda: perfil.onda,
+        radioEstatico: perfil.radioEstatico,
+        anillo: perfil.anillo,
         orden: perfil.prioridad * ordenados.length + indice,
         fase: Array.from(d.codigo).reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) % 101, 0) / 101,
       },
@@ -93,15 +86,21 @@ export function aGeoJson(deps: DependenciaMapa[]): FeatureCollection<Point, Prop
     @for (grupo of grupos(); track grupo.principal.codigo) {
       <button type="button" class="grupo" [attr.id]="'grupo-puestos-' + grupo.principal.codigo"
         [style.left.px]="grupo.x" [style.top.px]="grupo.y"
-        [attr.aria-label]="grupo.puestos.length + ' puestos cercanos a ' + grupo.principal.nombre"
+        [attr.aria-label]="grupo.puestos.length + ' puestos cercanos a ' + grupo.principal.nombre + ' · Riesgo máximo ' + grupo.principal.riesgo"
+        [title]="grupo.puestos.length + ' puestos superpuestos · Riesgo máximo ' + grupo.principal.riesgo"
         [attr.aria-expanded]="selector()?.principal?.codigo === grupo.principal.codigo"
         (click)="abrirSelector(grupo)">+{{ grupo.puestos.length - 1 }}</button>
     }
     @if (selector(); as grupo) {
       <section class="selector-puestos" aria-label="Puestos superpuestos" [style.left.px]="grupo.panelX" [style.top.px]="grupo.panelY">
-        <header><strong>Puestos superpuestos</strong>
+        <header><strong>{{ grupo.puestos.length }} puestos superpuestos</strong>
           <button #cerrarGrupo type="button" class="btn btn--sm" aria-label="Cerrar selector de puestos" (click)="cerrarSelector()">×</button>
         </header>
+        <div class="grupo__resumen" aria-label="Distribución por riesgo">
+          @for (nivel of niveles; track nivel) {
+            <span><i [style.background]="degradado(nivel)" aria-hidden="true"></i>{{ nivel }} <strong>{{ grupo.conteos[nivel] }}</strong></span>
+          }
+        </div>
         <ul>
           @for (puesto of grupo.puestos; track puesto.codigo) {
             <li><button type="button" (click)="elegirPuesto(puesto.codigo)">
@@ -112,12 +111,23 @@ export function aGeoJson(deps: DependenciaMapa[]): FeatureCollection<Point, Prop
       </section>
     }
     @if (ficha(); as f) {
-      <aside class="ficha" role="tooltip" [style.left.px]="f.x" [style.top.px]="f.y" [class.ficha--izquierda]="f.izquierda">
-        <div class="ficha__meta"><ma-risk-badge [riesgo]="f.riesgo" /><span>Puesto {{ f.puesto.codigo }}</span></div>
-        <strong>{{ f.puesto.nombre }}</strong>
-        @if (f.puesto.ciudad) { <p>{{ f.puesto.ciudad }}</p> }
-        @if (f.puesto.estado && f.puesto.estado !== f.puesto.ciudad) { <p>{{ f.puesto.estado }}</p> }
-        <ma-risk-summary [puesto]="f.puesto" />
+      <aside class="ficha" role="tooltip" animate.leave="ficha-salida" [style.left.px]="f.x" [style.top.px]="f.y"
+        [style.--ficha-riesgo]="marcadores[f.riesgo].onda" [class.ficha--izquierda]="f.izquierda">
+        <header class="ficha__cabecera">
+          <i class="ficha__nucleo" [style.background]="degradado(f.riesgo)" aria-hidden="true"></i>
+          <div><strong>{{ f.puesto.nombre }}</strong>
+            <p>Puesto {{ f.puesto.codigo }} @if (f.puesto.ciudad) { · {{ f.puesto.ciudad }} }</p>
+            @if (f.puesto.estado && f.puesto.estado !== f.puesto.ciudad) { <p>{{ f.puesto.estado }}</p> }
+          </div>
+        </header>
+        <div class="ficha__datos">
+          <div class="ficha__meta"><span>Riesgo</span><ma-risk-badge [riesgo]="f.riesgo" /></div>
+          @if (esIndicador(f.puesto.alertas.indicador_sintetico)) {
+            <div class="ficha__meta"><span>Indicador de riesgo</span><strong>{{ f.puesto.alertas.indicador_sintetico }}</strong></div>
+          }
+          <ma-risk-summary [puesto]="f.puesto" />
+        </div>
+        @if (fechaActualizacion(); as fecha) { <small class="ficha__fecha">Mapa actualizado · {{ fecha }}</small> }
       </aside>
     }
     @if (sinWebGL()) {
@@ -136,8 +146,8 @@ export function aGeoJson(deps: DependenciaMapa[]): FeatureCollection<Point, Prop
     :host { position: relative; display: block; width: 100%; height: 100%; }
     .mapa { position: absolute; inset: 0; }
     .grupo {
-      position: absolute; z-index: 3; transform: translate(-50%, -50%); border: 1px solid var(--border);
-      background: var(--surface); color: var(--text); border-radius: 999px; padding: 2px 5px;
+      position: absolute; z-index: 3; transform: translate(-50%, -50%); border: 1px solid #536477;
+      background: rgb(16 35 46 / .93); color: #f1f5f9; border-radius: 9px; padding: 2px 6px;
       min-width: 23px; min-height: 22px; font-size: var(--fs-xs); font-weight: 700; cursor: pointer;
       line-height: 1; box-shadow: 0 1px 4px rgb(0 0 0 / .25);
     }
@@ -149,6 +159,10 @@ export function aGeoJson(deps: DependenciaMapa[]): FeatureCollection<Point, Prop
       color: var(--text); font-size: var(--fs-sm);
     }
     .selector-puestos header { display: flex; justify-content: space-between; align-items: center; padding: 5px 8px 5px 12px; }
+    .grupo__resumen { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 0 12px 8px; color: var(--text-muted); font-size: var(--fs-xs); }
+    .grupo__resumen span { display: inline-flex; align-items: center; gap: 4px; }
+    .grupo__resumen i { width: 8px; height: 8px; border-radius: 50%; }
+    .grupo__resumen strong { color: var(--text); }
     .selector-puestos ul { list-style: none; margin: 0; padding: 0; overflow: auto; }
     .selector-puestos li button {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -159,16 +173,23 @@ export function aGeoJson(deps: DependenciaMapa[]): FeatureCollection<Point, Prop
     .selector-puestos small { color: var(--text-muted); }
     @media (pointer: coarse) { .selector-puestos li button { min-height: 44px; } }
     .ficha {
-      position: absolute; z-index: 3; width: min(250px, calc(100% - 24px)); pointer-events: none;
-      padding: 10px 12px; border: 1px solid var(--border); border-left: 3px solid var(--accent);
-      border-radius: var(--radius-md); background: var(--surface); color: var(--text); box-shadow: var(--shadow);
-      transform: translateX(12px); animation: ficha-aparece 150ms ease-out;
+      position: absolute; z-index: 3; width: min(274px, calc(100% - 32px)); pointer-events: none;
+      max-height: calc(100% - 16px); overflow: auto; padding: 14px;
+      border: 1px solid var(--border); border-top-color: color-mix(in srgb, var(--ficha-riesgo) 48%, var(--border));
+      border-radius: 12px; background: var(--surface); color: var(--text); box-shadow: var(--shadow);
+      transform: translateX(15px); animation: ficha-aparece 170ms ease-out;
     }
-    .ficha--izquierda { transform: translateX(calc(-100% - 12px)); }
+    .ficha--izquierda { transform: translateX(calc(-100% - 15px)); }
+    .ficha__cabecera { display: flex; gap: 10px; align-items: flex-start; font-size: var(--fs-sm); }
+    .ficha__nucleo { width: 18px; height: 18px; flex: 0 0 18px; margin-top: 2px; border-radius: 50%; box-shadow: 0 0 11px color-mix(in srgb, var(--ficha-riesgo) 50%, transparent); }
+    .ficha__datos { margin-top: 8px; padding: 7px 8px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; }
     .ficha__meta { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-bottom: 5px; color: var(--text-muted); font-size: var(--fs-xs); }
-    .ficha p { font-size: var(--fs-xs); color: var(--text-muted); margin: 0 0 5px; }
+    .ficha p, .ficha__fecha { font-size: var(--fs-xs); color: var(--text-muted); margin: 0; }
+    .ficha__fecha { display: block; margin-top: 6px; }
+    .ficha-salida { animation: ficha-sale 150ms ease-in; }
     @keyframes ficha-aparece { from { opacity: 0; } }
-    @media (prefers-reduced-motion: reduce) { .ficha { animation: none; } }
+    @keyframes ficha-sale { to { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .ficha, .ficha-salida { animation: none; } }
     .aviso { position: absolute; inset: auto 16px 16px 16px; z-index: 2; }
     .respaldo { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 2; }
   `,
@@ -178,6 +199,7 @@ export class MapView {
   readonly visibles = input.required<NivelRiesgo[]>();
   readonly seleccionado = input<string | null>(null);
   readonly tema = input<Tema>('dark');
+  readonly actualizado = input<Date | null>(null);
   readonly pausarOndas = input(false);
   readonly movimientoReducido = output<boolean>();
   readonly seleccionar = output<string>();
@@ -187,6 +209,12 @@ export class MapView {
   protected readonly basemapRespaldo = signal(false);
 
   private readonly api = inject(AlertasApiService);
+  private readonly zona = inject(NgZone);
+  protected readonly marcadores = MARCADORES;
+  protected readonly degradado = degradadoNucleo;
+  protected readonly niveles = NIVELES_MARCADOR;
+  protected readonly fechaActualizacion = computed(() => this.actualizado()?.toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }));
+  protected esIndicador(valor: number | null): boolean { return typeof valor === 'number' && Number.isFinite(valor); }
   private readonly contenedor = viewChild.required<ElementRef<HTMLDivElement>>('mapa');
   private readonly cerrarGrupo = viewChild<ElementRef<HTMLButtonElement>>('cerrarGrupo');
   private readonly datosMapa = computed(() => aGeoJson(this.dependencias()));
@@ -200,6 +228,8 @@ export class MapView {
   private temaAplicado: Tema | null = null;
   private animacion = 0;
   private anchoVisible = 0;
+  private amplitudOnda: number | ExpressionSpecification = 1;
+  private hayOndas = false;
   private observador?: ResizeObserver;
   private readonly ancla = signal<{ codigo: string; x: number; y: number; izquierda: boolean } | null>(null);
   private sobreCodigo: string | null = null;
@@ -422,13 +452,15 @@ export class MapView {
       });
     }
     map.addSource('alertas', { type: 'geojson', data: this.datosMapa() });
+    registrarTexturasRiesgo(map);
     map.addLayer({
-      id: 'halos-riesgo', type: 'circle', source: 'alertas',
-      paint: {
-        'circle-radius': ['+', ['get', 'radio'], ['get', 'halo']],
-        'circle-color': ['get', 'color'],
-        'circle-opacity': ['get', 'opacidadHalo'],
-        'circle-blur': .48,
+      id: 'halos-riesgo', type: 'symbol', source: 'alertas',
+      layout: {
+        'icon-image': ['concat', 'riesgo-halo-', ['get', 'riesgo']],
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true,
+        'icon-pitch-alignment': 'viewport',
+        'symbol-sort-key': ['get', 'orden'],
       },
     });
     for (let i = 0; i < ANILLOS; i++) {
@@ -438,10 +470,9 @@ export class MapView {
         source: 'alertas',
         paint: {
           'circle-radius': ['get', 'radio'],
-          'circle-color': ['get', 'color'],
           'circle-opacity': 0,
-          'circle-stroke-color': ['get', 'color'],
-          'circle-stroke-width': ['get', 'trazo'],
+          'circle-stroke-color': ['get', 'onda'],
+          'circle-stroke-width-transition': { duration: 0, delay: 0 },
           'circle-stroke-opacity': 0,
           'circle-stroke-opacity-transition': { duration: 0, delay: 0 },
           'circle-radius-transition': { duration: 0, delay: 0 },
@@ -449,16 +480,24 @@ export class MapView {
       });
     }
     map.addLayer({
-      id: 'alertas-circulo',
-      type: 'circle',
-      source: 'alertas',
-      layout: { 'circle-sort-key': ['get', 'orden'] },
+      id: 'anillo-estatico', type: 'circle', source: 'alertas',
+      layout: { visibility: 'none' },
       paint: {
-        'circle-radius': ['get', 'radio'],
-        'circle-color': ['get', 'color'],
-        'circle-stroke-color': oscuro ? '#0c1921' : '#293843',
-        'circle-stroke-opacity': oscuro ? .85 : .66,
-        'circle-stroke-width': .75,
+        'circle-radius': ['get', 'radioEstatico'],
+        'circle-opacity': 0,
+        'circle-stroke-color': ['get', 'onda'],
+        'circle-stroke-opacity': ['match', ['get', 'riesgo'], 'Alto', .42, 'Medio', .30, .22],
+        'circle-stroke-width': ['get', 'anillo'],
+      },
+    });
+    map.addLayer({
+      id: 'alertas-nucleo', type: 'symbol', source: 'alertas',
+      layout: {
+        'icon-image': ['concat', 'riesgo-nucleo-', ['get', 'riesgo']],
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true,
+        'icon-pitch-alignment': 'viewport',
+        'symbol-sort-key': ['get', 'orden'],
       },
     });
     map.addLayer({
@@ -478,32 +517,34 @@ export class MapView {
 
   private aplicarFiltros(visibles: NivelRiesgo[], sel: string | null): void {
     const map = this.map;
-    if (!map?.getLayer('alertas-circulo')) return;
+    if (!map?.getLayer('alertas-nucleo')) return;
     const porRiesgo: ExpressionSpecification = ['in', ['get', 'riesgo'], ['literal', visibles]];
-    map.setFilter('alertas-circulo', porRiesgo);
-    map.setFilter('halos-riesgo', porRiesgo);
+    map.setFilter('alertas-nucleo', porRiesgo);
     map.setFilter('seleccion', ['all', porRiesgo, ['==', ['get', 'codigo'], sel ?? '']]);
   }
 
   private actualizarDensidad(datos = this.datosMapa(), visibles = this.visibles()): void {
     const map = this.map;
-    if (!map?.getLayer('alertas-circulo') || !this.listo() || map.isMoving()) return;
+    if (!map?.getLayer('alertas-nucleo') || !this.listo() || map.isMoving()) return;
     const { clientWidth: ancho, clientHeight: alto } = map.getCanvas();
-    const escala = .75 + .25 * Math.min(1, Math.max(0, (map.getZoom() - 6) / 2));
+    const escala = ancho < 768 ? .8 : 1;
     const puntos: PuestoProyectado[] = [];
     const grupos: PuestoProyectado[][] = [];
-    const animados: PuestoProyectado[] = [];
-    const alcance = (p: PuestoProyectado) => {
+    const candidatos: PuestoProyectado[] = [];
+    const animados: { punto: PuestoProyectado; alcance: number }[] = [];
+    const reducidos: string[] = [];
+    const alcance = (p: PuestoProyectado, factor: number) => {
       const perfil = MARCADORES[p.riesgo];
-      return perfil.radio + perfil.alcance * escala + perfil.trazo / 2;
+      return perfil.radio + (perfil.radioOnda - perfil.radio) * factor + perfil.trazo / 2;
     };
     for (const f of [...datos.features].sort((a, b) => b.properties.orden - a.properties.orden)) {
       const { codigo, nombre, riesgo, radio } = f.properties;
       if (!visibles.includes(riesgo) || !ancho || !alto) continue;
       const { x, y } = map.project(f.geometry.coordinates as [number, number]);
       const p = { codigo, nombre, riesgo, x, y };
-      if (x + alcance(p) < 0 || y + alcance(p) < 0 || x - alcance(p) > ancho || y - alcance(p) > alto) continue;
-      if (!animados.some(a => distancia(a, p) < alcance(a) + alcance(p))) animados.push(p);
+      const margen = alcance(p, escala);
+      if (x + margen < 0 || y + margen < 0 || x - margen > ancho || y - margen > alto) continue;
+      candidatos.push(p);
       if (x + radio < 0 || y + radio < 0 || x - radio > ancho || y - radio > alto) continue;
       const cercanos = grupos.filter(g => g.some(a => distancia(a, p) <= radio + MARCADORES[a.riesgo].radio));
       const [primero, ...resto] = cercanos;
@@ -521,8 +562,10 @@ export class MapView {
       const principal = puestos[0];
       const margen = Math.min(150, ancho / 2);
       const lateral = principal.x + (principal.x < ancho / 2 ? 165 : -165);
+      const conteos = { Alto: 0, Medio: 0, Bajo: 0 };
+      for (const p of puestos) conteos[p.riesgo]++;
       return {
-        principal, puestos: puestos.sort((a, b) => puntos.indexOf(a) - puntos.indexOf(b)),
+        principal, conteos, puestos: puestos.sort((a, b) => puntos.indexOf(a) - puntos.indexOf(b)),
         x: Math.max(13, Math.min(ancho - 13, principal.x + (principal.x >= ancho - 96 ? -17 : 17))),
         y: Math.max(13, Math.min(alto - 13, principal.y - 11)),
         panelX: Math.max(margen, Math.min(ancho - margen, lateral)),
@@ -530,8 +573,36 @@ export class MapView {
       };
     }));
     if (this.grupoAbierto() && !this.selector()) this.cerrarSelector(false);
-    const activos = animados.map(p => p.codigo);
+    const halos = grupos.map(g => g[0]);
+    const atenuados = halos.filter((p, i) => halos.slice(0, i).some(a =>
+      distancia(a, p) < MARCADORES[a.riesgo].halo + MARCADORES[p.riesgo].halo,
+    )).map(p => p.codigo);
+    const codigosHalo = halos.map(p => p.codigo);
+    map.setFilter('halos-riesgo', ['in', ['get', 'codigo'], ['literal', codigosHalo]]);
+    map.setFilter('anillo-estatico', ['in', ['get', 'codigo'], ['literal', codigosHalo]]);
+    map.setPaintProperty('halos-riesgo', 'icon-opacity', ['case', ['in', ['get', 'codigo'], ['literal', atenuados]], .45, 1]);
+    const ocultos = new Set(grupos.flatMap(g => g.slice(1).map(p => p.codigo)));
+    for (const p of candidatos) {
+      if (ocultos.has(p.codigo)) continue;
+      const radio = alcance(p, escala);
+      const cruza = (r: number) => animados.some(a => distancia(a.punto, p) < a.alcance + r);
+      if (!cruza(radio)) {
+        animados.push({ punto: p, alcance: radio });
+      } else {
+        const reducido = alcance(p, escala * .75);
+        if (!cruza(reducido)) {
+          animados.push({ punto: p, alcance: reducido });
+          reducidos.push(p.codigo);
+        }
+      }
+    }
+    this.amplitudOnda = ['case', ['in', ['get', 'codigo'], ['literal', reducidos]], escala * .75, escala];
+    const activos = animados.map(a => a.punto.codigo);
     for (let i = 0; i < ANILLOS; i++) map.setFilter(`pulso-${i}`, ['in', ['get', 'codigo'], ['literal', activos]]);
+    if (this.hayOndas !== Boolean(activos.length)) {
+      this.hayOndas = Boolean(activos.length);
+      this.sincronizarOndas();
+    }
   }
 
   private sincronizarOndas(): void {
@@ -539,24 +610,25 @@ export class MapView {
     cancelAnimationFrame(this.animacion);
     const map = this.map;
     if (!map?.getLayer('pulso-0') || !this.listo() || !this.anchoVisible || document.hidden) return;
-    if (estaticas || map.isMoving()) {
+    map.setLayoutProperty('anillo-estatico', 'visibility', estaticas ? 'visible' : 'none');
+    if (estaticas || map.isMoving() || !this.hayOndas) {
       for (let i = 0; i < ANILLOS; i++) map.setPaintProperty(`pulso-${i}`, 'circle-stroke-opacity', 0);
       return;
     }
-    const escala = .75 + .25 * Math.min(1, Math.max(0, (map.getZoom() - 6) / 2));
     let ultimo = -Infinity;
     const paso = (ahora: number) => {
       if (!map.getLayer('pulso-0') || !this.listo()) return;
       if (ahora - ultimo >= 1000 / 30) {
         ultimo = ahora;
         for (let i = 0; i < ANILLOS; i++) {
-          const perfil = (onda: typeof MARCADORES.Alto): { radio: ExpressionSpecification | number; opacidad: ExpressionSpecification | number } => {
-            if (i >= onda.anillos) return { radio: 0, opacidad: 0 };
-            const tiempo: ExpressionSpecification = ['%', ['+', ahora % onda.periodo, ['*', ['get', 'fase'], onda.periodo]], onda.periodo];
-            const progreso: ExpressionSpecification = ['/', ['-', tiempo, i * 220], onda.duracion];
+          const perfil = (onda: typeof MARCADORES.Alto): Record<'radio' | 'opacidad' | 'trazo', ExpressionSpecification | number> => {
+            if (i >= onda.anillos) return { radio: 0, opacidad: 0, trazo: 0 };
+            const tiempo: ExpressionSpecification = ['%', ['+', ahora % onda.periodo + onda.periodo - i * onda.desfase, ['*', ['get', 'fase'], onda.periodo]], onda.periodo];
+            const progreso: ExpressionSpecification = ['/', tiempo, onda.duracion];
             return {
-              radio: ['*', onda.alcance * escala, ['-', 1, ['^', ['-', 1, ['min', 1, ['max', 0, progreso]]], 2]]],
+              radio: ['*', onda.radioOnda - onda.radio, this.amplitudOnda, ['-', 1, ['^', ['-', 1, ['min', 1, progreso]], 2]]],
               opacidad: ['interpolate', ['linear'], progreso, 0, 0, .12, onda.opacidad, .45, onda.opacidad * .6, 1, 0],
+              trazo: ['interpolate', ['linear'], progreso, 0, onda.trazo, 1, onda.trazo * .5],
             };
           };
           const alto = perfil(MARCADORES.Alto);
@@ -566,11 +638,12 @@ export class MapView {
           const opacidad: ExpressionSpecification = ['match', ['get', 'riesgo'], 'Alto', alto.opacidad, 'Medio', medio.opacidad, 'Bajo', bajo.opacidad, 0];
           map.setPaintProperty(`pulso-${i}`, 'circle-radius', ['+', ['get', 'radio'], radio]);
           map.setPaintProperty(`pulso-${i}`, 'circle-stroke-opacity', opacidad);
+          map.setPaintProperty(`pulso-${i}`, 'circle-stroke-width', ['match', ['get', 'riesgo'], 'Alto', alto.trazo, 'Medio', medio.trazo, 'Bajo', bajo.trazo, 0]);
         }
       }
       this.animacion = requestAnimationFrame(paso);
     };
-    this.animacion = requestAnimationFrame(paso);
+    this.zona.runOutsideAngular(() => { this.animacion = requestAnimationFrame(paso); });
   }
 
   private registrarEventos(): void {
@@ -602,29 +675,28 @@ export class MapView {
       this.sincronizarOndas();
       this.interaccion.emit(false);
     });
-    map.on('mousemove', 'alertas-circulo', (e) => {
-      map.getCanvas().style.cursor = 'pointer';
-      const f = e.features?.[0];
-      const codigo = f?.properties['codigo'] as string | undefined;
-      if (!f || !codigo || codigo === this.sobreCodigo || map.isMoving() || this.selector() || !matchMedia('(hover: hover)').matches) return;
+    map.on('mousemove', (e) => {
+      const punto = map.isMoving() ? undefined : this.proyectados.find(p => this.enNucleo(p, e.point));
+      map.getCanvas().style.cursor = punto ? 'pointer' : '';
+      const codigo = punto?.codigo ?? null;
+      if (codigo === this.sobreCodigo) return;
       this.ocultarFicha();
       this.sobreCodigo = codigo;
-      const coordenadas = (f.geometry as Point).coordinates as [number, number];
+      if (!punto || this.selector() || !matchMedia('(hover: hover)').matches) return;
       this.esperaFicha = setTimeout(() => {
-        const punto = map.project(coordenadas);
         const canvas = map.getCanvas();
-        if (canvas.clientHeight < 150) return;
+        if (canvas.clientHeight < 160) return;
         const izquierda = punto.x > canvas.clientWidth / 2;
-        const ancho = Math.min(250, canvas.clientWidth - 24);
+        const ancho = Math.min(274, canvas.clientWidth - 32);
         this.ancla.set({
-          codigo,
+          codigo: punto.codigo,
           x: izquierda ? Math.max(ancho + 20, punto.x) : Math.min(punto.x, canvas.clientWidth - ancho - 20),
-          y: Math.max(8, Math.min(punto.y - 38, canvas.clientHeight - 147)),
+          y: Math.max(8, Math.min(punto.y - 32, canvas.clientHeight - 180)),
           izquierda,
         });
       }, 200);
     });
-    map.on('mouseleave', 'alertas-circulo', () => {
+    map.on('mouseout', () => {
       map.getCanvas().style.cursor = '';
       this.sobreCodigo = null;
       this.ocultarFicha();
@@ -632,7 +704,7 @@ export class MapView {
     map.on('click', (e) => {
       if (map.isMoving()) return;
       this.ocultarFicha();
-      const impactos = this.proyectados.filter(p => distancia(p, e.point) <= MARCADORES[p.riesgo].radio + .75);
+      const impactos = this.proyectados.filter(p => this.enNucleo(p, e.point));
       if (impactos.length > 1) {
         const grupo = this.grupos().find(g => g.puestos.includes(impactos[0]));
         if (grupo) {
@@ -647,6 +719,10 @@ export class MapView {
       this.cerrarSelector(false);
       if (cercano) this.seleccionar.emit(cercano.codigo);
     });
+  }
+
+  private enNucleo(p: PuestoProyectado, objetivo: { x: number; y: number }): boolean {
+    return distancia(p, objetivo) <= MARCADORES[p.riesgo].radio + .75;
   }
 
   protected abrirSelector(grupo: GrupoPuestos): void {

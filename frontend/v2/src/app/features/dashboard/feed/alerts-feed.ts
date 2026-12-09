@@ -88,7 +88,9 @@ export class AlertsFeed {
 
   protected readonly pausada = signal(matchMedia('(prefers-reduced-motion: reduce)').matches);
   protected readonly listaAbierta = signal(false);
-  private readonly visibles = signal(this.tamanoTurno());
+  readonly compacto = input(false);
+  private readonly tamano = signal(this.tamanoTurno());
+  private readonly visibles = computed(() => this.compacto() ? 1 : this.tamano());
   protected readonly punteroDentro = signal(false);
   protected readonly focoDentro = signal(false);
   private readonly pagina = signal(0);
@@ -128,7 +130,7 @@ export class AlertsFeed {
   }
 
   protected actualizarTamano(): void {
-    this.visibles.set(this.tamanoTurno());
+    this.tamano.set(this.tamanoTurno());
   }
 
   protected cerrarLista(): void {

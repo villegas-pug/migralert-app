@@ -13,10 +13,7 @@ import { MapView } from './map/map-view';
 import { DetailPanel } from './panel/detail-panel';
 
 const REFRESCO_MS = 30_000; // igual que la V1
-const ALTURA_MIN = 30;
-const ALTURA_MAX = 58;
 const NIVELES: NivelRiesgo[] = ['Alto', 'Medio', 'Bajo'];
-type AlturaHoja = 'baja' | 'media' | 'alta';
 
 @Component({
   selector: 'ma-dashboard-page',
@@ -30,6 +27,7 @@ export class DashboardPage {
   private readonly api = inject(AlertasApiService);
   protected readonly theme = inject(ThemeService);
   private readonly mapa = viewChild(MapView);
+  private encuadreAnterior?: ReturnType<MapView['encuadreActual']>;
   private focoAnterior: HTMLElement | null = null;
   private regresoAAlertas = false;
   private salaEnPantallaCompleta = false;
@@ -44,12 +42,7 @@ export class DashboardPage {
   protected readonly actualizado = signal<Date | null>(null);
   protected readonly visibles = signal<NivelRiesgo[]>([...NIVELES]);
   protected readonly seleccionado = signal<string | null>(null);
-  protected readonly proporcionPanel = signal(42);
   protected readonly mapaEnUso = signal(false);
-  protected readonly alturaMin = ALTURA_MIN;
-  protected readonly alturaMax = ALTURA_MAX;
-  protected readonly expandido = signal(false);
-  protected readonly altura = signal<AlturaHoja>('media');
   protected readonly busqueda = signal('');
   protected readonly mock = environment.useMocks;
 
@@ -118,20 +111,20 @@ export class DashboardPage {
       this.focoAnterior = foco;
       this.regresoAAlertas = Boolean(foco.closest('ma-alerts-feed'));
     }
+    if (!this.seleccionado()) this.encuadreAnterior = this.mapa()?.encuadreActual();
     this.seleccionado.set(codigo);
-    this.altura.set('media');
     requestAnimationFrame(() => document.getElementById('panel-titulo')?.focus({ preventScroll: true }));
   }
 
   /** Lista RF-004: centra el mapa y abre el análisis. */
   protected desdeLista(codigo: string): void {
     this.seleccionar(codigo);
-    requestAnimationFrame(() => this.mapa()?.volarA(codigo));
+    this.centrarEnEscritorio(codigo, true);
   }
 
   protected desdeMapa(codigo: string): void {
     this.seleccionar(codigo);
-    requestAnimationFrame(() => this.mapa()?.volarA(codigo, false));
+    this.centrarEnEscritorio(codigo, false);
   }
 
   protected desdeBusqueda(codigo: string): void {
@@ -141,18 +134,19 @@ export class DashboardPage {
 
   protected cerrarPanel(): void {
     this.seleccionado.set(null);
-    this.expandido.set(false);
     const destino = this.focoAnterior;
     requestAnimationFrame(() => {
+      if (this.encuadreAnterior) this.mapa()?.restaurarEncuadre(this.encuadreAnterior);
+      this.encuadreAnterior = undefined;
       if (destino?.isConnected && destino !== document.body) destino.focus();
       else (document.getElementById(this.regresoAAlertas ? 'ver-alertas' : 'buscar-puesto') ?? document.getElementById('buscar-puesto'))?.focus();
     });
   }
 
-  protected alternarExpandido(): void {
-    this.expandido.update((e) => !e);
-    const codigo = this.seleccionado();
-    if (codigo) requestAnimationFrame(() => this.mapa()?.volarA(codigo, false));
+  private centrarEnEscritorio(codigo: string, acercar: boolean): void {
+    if (matchMedia('(min-width: 1280px)').matches) {
+      requestAnimationFrame(() => this.mapa()?.volarA(codigo, acercar));
+    }
   }
 
   protected alternarSala(): void {
@@ -175,34 +169,4 @@ export class DashboardPage {
     this.mapa()?.encuadrarPeru();
   }
 
-  protected ciclarAltura(): void {
-    const orden: AlturaHoja[] = ['baja', 'media', 'alta'];
-    this.altura.update((a) => orden[(orden.indexOf(a) + 1) % orden.length]);
-  }
-
-  protected iniciarArrastre(ev: PointerEvent): void {
-    ev.preventDefault();
-    const handle = ev.currentTarget as HTMLElement;
-    const espacio = handle.parentElement!.getBoundingClientRect();
-    handle.focus();
-    handle.setPointerCapture(ev.pointerId);
-    const mover = (e: PointerEvent) => {
-      this.expandido.set(false);
-      this.fijarAltura((espacio.bottom - e.clientY) * 100 / espacio.height);
-    };
-    const limpiar = () => handle.removeEventListener('pointermove', mover);
-    handle.addEventListener('pointermove', mover);
-    handle.addEventListener('lostpointercapture', limpiar, { once: true });
-  }
-
-  protected teclaSeparador(ev: KeyboardEvent): void {
-    if (ev.key !== 'ArrowUp' && ev.key !== 'ArrowDown') return;
-    ev.preventDefault();
-    this.expandido.set(false);
-    this.fijarAltura(this.proporcionPanel() + (ev.key === 'ArrowUp' ? 3 : -3));
-  }
-
-  private fijarAltura(valor: number): void {
-    this.proporcionPanel.set(Math.round(Math.min(ALTURA_MAX, Math.max(ALTURA_MIN, valor))));
-  }
 }

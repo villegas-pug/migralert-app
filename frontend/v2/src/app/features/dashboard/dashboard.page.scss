@@ -211,30 +211,26 @@
 }
 .vacio { position: absolute; z-index: 3; top: 15px; left: 12px; right: 56px; width: fit-content; }
 
-.separador {
-  display: grid;
-  place-items: center;
-  height: 10px;
-  flex-shrink: 0;
-  cursor: row-resize;
-  background: var(--surface-2);
-  border-block: 1px solid var(--border);
-  touch-action: none;
-  span { width: 36px; height: 2px; border-radius: 2px; background: var(--text-muted); }
-  &:hover span, &:focus-visible span { background: var(--accent); }
+.contexto-mapa { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
+.panel { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.geovisor--con-panel {
+  height: auto;
+  min-height: calc(100dvh - var(--header-h));
+  .area { display: grid; align-items: start; gap: 12px; }
+  .console { background: transparent; border: 0; }
+  .resumen { display: none; }
 }
-.panel {
-  display: flex;
-  flex-direction: column;
-  height: var(--alto-panel);
-  flex-shrink: 0;
-  min-height: 0;
-  overflow: hidden;
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-  &__asa { display: none; }
-  ma-detail-panel { flex: 1; min-height: 0; }
+@media (min-width: 1280px) {
+  .geovisor--con-panel {
+    .area { grid-template-columns: minmax(250px, 31fr) minmax(0, 69fr); }
+    .contexto-mapa { height: clamp(450px, 67dvh, 760px); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .area__mapa { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+    .resumen { display: flex; background: var(--surface); margin-bottom: 8px; border: 1px solid var(--border); border-radius: var(--radius-md); }
+  }
 }
-.geovisor--expandido .panel { height: min(66%, calc(100% - 148px)); }
+@media (max-width: 1279px) {
+  .geovisor--con-panel .contexto-mapa { display: none; }
+}
 
 @media (max-width: 950px) {
   .timestamp { display: none; }
@@ -253,27 +249,7 @@
   .leyenda__titulo { display: none; }
   .busqueda { flex: 1; min-width: 150px; }
   .busqueda__resultados { width: min(330px, calc(100vw - 42px)); left: 0; right: auto; }
-  .separador { display: none; }
-  .panel, .geovisor--expandido .panel {
-    border-top: 1px solid var(--border);
-    background: var(--surface);
-    &.panel--baja { height: min(25%, 136px); min-height: 100px; }
-    &.panel--media { height: min(73%, calc(100% - 175px)); min-height: 260px; }
-    &.panel--alta { height: min(84%, calc(100% - 154px)); min-height: 286px; }
-  }
-  .panel__asa {
-    display: grid;
-    flex-shrink: 0;
-    place-items: center;
-    height: 30px;
-    border: 0;
-    background: var(--surface);
-    cursor: pointer;
-    span { width: 36px; height: 4px; border-radius: 3px; background: var(--text-muted); }
-  }
-  .geovisor--con-panel { min-height: 790px; }
-  .geovisor--con-panel .area__tools { bottom: 6px; }
-  .geovisor--con-panel .map-info { display: none; }
+  .geovisor--con-panel .workspace:not(.workspace--sala) { display: none; }
 }
 
 @media (pointer: coarse) {

@@ -187,6 +187,18 @@ export class MapView {
     });
   }
 
+  encuadreActual() {
+    const mapa = this.map;
+    if (!mapa) return undefined;
+    return { center: mapa.getCenter(), zoom: mapa.getZoom(), bearing: mapa.getBearing(), pitch: mapa.getPitch() };
+  }
+
+  restaurarEncuadre(encuadre: NonNullable<ReturnType<MapView['encuadreActual']>>): void {
+    this.map?.stop();
+    this.map?.resize();
+    this.map?.jumpTo(encuadre);
+  }
+
   encuadrarPeru(): void {
     if (!this.map) return;
     this.ocultarFicha();
@@ -201,7 +213,7 @@ export class MapView {
 
   /** Recalcula el tamaño cuando cambia el ancho del panel. */
   redimensionar(): void {
-    this.map?.resize();
+    if (this.contenedor().nativeElement.clientWidth) this.map?.resize();
   }
 
   private async iniciar(): Promise<void> {

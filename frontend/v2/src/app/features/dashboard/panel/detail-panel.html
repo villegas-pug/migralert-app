@@ -1,50 +1,63 @@
 @let dep = dependencia();
 @let t = tabla();
 
+<ng-template #banda let-valores>
+  <div class="calendario">
+    @for (fecha of t.dias; track fecha; let i = $index) {
+      <div class="calendario__dia">
+        <time [attr.datetime]="fecha" [title]="fechaLarga(fecha)"><span>{{ diaSemana(fecha) }}</span>{{ fechaLarga(fecha).slice(0, 5) }}</time>
+        <span class="celda" [class.celda--anomalia]="valores[i] === 1" role="img"
+          [attr.aria-label]="fechaLarga(fecha) + (valores[i] === 1 ? ': Anomalía' : ': Sin anomalía marcada')">{{ valores[i] === 1 ? '●' : '○' }}</span>
+      </div>
+    }
+  </div>
+</ng-template>
+
+<div class="retorno">
+  <button type="button" class="btn btn--ghost btn--sm regresar" (click)="cerrar.emit()">
+    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver al mapa
+  </button>
+</div>
 <header class="cabecera">
-  <div class="cabecera__titulo">
-    <p class="cabecera__etiqueta"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Puesto de control · {{ dep.codigo }}</p>
-    <h2 id="panel-titulo" tabindex="-1">{{ dep.nombre }}</h2>
-<div class="cabecera__resumen"><p>{{ dep.ciudad }}</p><ma-risk-summary [puesto]="dep" /></div>
-  </div>
-  <div class="cabecera__acciones">
+  <button type="button" class="btn btn--ghost btn--sm regresar regresar--escritorio" (click)="cerrar.emit()">
+    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver al mapa
+  </button>
+  <div class="cabecera__detalle">
+    <div>
+      <p class="cabecera__etiqueta">Puesto {{ dep.codigo }} · {{ dep.ciudad }}</p>
+      <h2 id="panel-titulo" tabindex="-1">{{ dep.nombre }}</h2>
+    </div>
     <ma-risk-badge [riesgo]="riesgoPuesto()" />
-    <button type="button" class="btn btn--ghost btn--icon solo-escritorio" (click)="alternarExpandido.emit()"
-      [attr.aria-label]="expandido() ? 'Restaurar tamaño del panel' : 'Ampliar panel'" [attr.aria-pressed]="expandido()">
-      <i class="fa-solid" [class.fa-up-right-and-down-left-from-center]="!expandido()" [class.fa-down-left-and-up-right-to-center]="expandido()" aria-hidden="true"></i>
-    </button>
-    <button type="button" class="btn btn--ghost btn--icon" (click)="cerrar.emit()" aria-label="Cerrar panel de detalle">
-      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+  </div>
+  <div class="cabecera__resumen"><ma-risk-summary [puesto]="dep" /></div>
+  @if (!cargando() && t.mostrarBotonCorreo) {
+  <div class="pie">
+    <div aria-live="polite" class="pie__estado">
+      @if (estadoCorreo(); as e) {
+        <span class="estado estado--{{ e.tipo }}">{{ e.texto }}</span>
+      }
+    </div>
+    <button type="button" class="btn btn--primary" (click)="prepararCorreo()" [disabled]="enviando()">
+      @if (enviando()) {
+        <span class="spinner" aria-hidden="true"></span>
+      } @else {
+        <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+      }
+      Enviar alerta por correo
     </button>
   </div>
+}
+
+
 </header>
 
-<div class="cuerpo" #cuerpo [class.compacto]="compacto()" [attr.aria-busy]="cargando()">
+<div class="cuerpo" [attr.aria-busy]="cargando()">
   @if (error()) {
     <div class="alert alert--warning" role="alert">{{ error() }}</div>
   }
-
   @if (cargando()) {
     <div class="empty-state" role="status"><span class="spinner" aria-hidden="true"></span> Cargando series del puesto…</div>
   } @else {
-    @if (seleccion()) {
-      <div class="vistas" role="group" aria-label="Vista del análisis">
-        <button type="button" class="btn btn--sm" [attr.aria-pressed]="!vistaHistorica()" (click)="volverASeries()">Series</button>
-        <button type="button" class="btn btn--sm" [attr.aria-pressed]="vistaHistorica()" (click)="mostrarHistorico()">Histórico</button>
-      </div>
-    }
-    <div class="analisis" [class.analisis--doble]="seleccion()" [class.analisis--historico]="vistaHistorica()">
-    <section class="semana" aria-labelledby="series-titulo">
-    <div class="encabezado-series">
-      <h3 id="series-titulo" tabindex="-1">Series con anomalías</h3>
-      <p>{{ fechaLarga(periodo.desde) }} – {{ fechaLarga(periodo.hasta) }}</p>
-    </div>
-    <section class="resumen-series" aria-label="Series por nivel de riesgo">
-      <div><span class="dot dot--Alto"></span><span>Alto</span><strong>{{ t.conteo.alto }}</strong></div>
-      <div><span class="dot dot--Medio"></span><span>Medio</span><strong>{{ t.conteo.medio }}</strong></div>
-      <div><span class="dot dot--Bajo"></span><span>Bajo</span><strong>{{ t.conteo.bajo - t.conteo.bajoOcultas }}@if (t.conteo.bajoOcultas) { <small>{{ ' de ' + t.conteo.bajo }}</small> }</strong></div>
-    </section>
-
     <div class="barra">
       <div class="field">
         <label for="filtro-nacionalidad">Nacionalidad</label>
@@ -74,64 +87,66 @@
       </div>
     }
 
-    @if (t.seriesParaRenderizar.length === 0) {
-      <div class="empty-state" role="status"><i class="fa-solid fa-inbox" aria-hidden="true"></i>No hay series con anomalías para este filtro.</div>
-    } @else {
-      <div class="guia">
-        <span><span class="celda celda--anomalia" aria-hidden="true">●</span> Día con anomalía</span>
-        <span>Seleccione una serie para ver su histórico</span>
-      </div>
-      <div class="table-wrap matriz">
-        <table class="table tabla-series">
-          <caption class="sr-only">Series con anomalías en los últimos siete días por puesto</caption>
-          <thead>
-            <tr>
-              <th scope="col">Serie</th>
-              @for (d of t.dias; track d) {
-                <th scope="col" class="dia" [attr.aria-label]="fechaLarga(d)"><time [attr.datetime]="d" [title]="fechaLarga(d)">{{ d.slice(8) }}</time></th>
-              }
-              <th scope="col" class="num">Riesgo <small>Registros</small></th>
-            </tr>
-          </thead>
-          @for (grupo of grupos(); track grupo.riesgo) {
-          <tbody>
-            <tr class="grupo"><th colspan="9" scope="rowgroup"><span class="dot dot--{{ grupo.riesgo }}"></span> Riesgo {{ grupo.riesgo.toLowerCase() }}</th></tr>
-            @for (f of grupo.filas; track f.serie.clave) {
-              <tr [class.elegida]="seleccion()?.serie?.clave === f.serie.clave" (click)="seleccionar(f)">
-                <th scope="row">
-                  <button type="button" class="serie" [id]="'serie-' + f.serie.clave" [attr.aria-pressed]="seleccion()?.serie?.clave === f.serie.clave"
-                    [attr.aria-label]="'Ver histórico: ' + f.serie.nacionalidadNombre + ', ' + nombreFlujo(f.serie.tipoFlujo) + ', ' + nombreEtareo(f.serie.etareo) + ', ' + nombreSexo(f.serie.sexo)">
-                    <strong>{{ f.serie.nacionalidadNombre }}</strong>
-                    <span>{{ nombreFlujo(f.serie.tipoFlujo) }} · {{ nombreEtareo(f.serie.etareo) }} · {{ nombreSexo(f.serie.sexo) }}</span>
-                  </button>
-                </th>
-                @for (v of f.valoresDias; track $index) {
-                  <td class="dia">
-                    <span class="celda" [class.celda--anomalia]="v === 1" [attr.aria-label]="v === 1 ? 'Anomalía' : 'Sin anomalía'" role="img">{{ v === 1 ? '●' : '' }}</span>
-                  </td>
-                }
-                <td class="num">
-                  <ma-risk-badge [riesgo]="f.riesgo" />
-                  <small class="registros">
-                    @switch (registros()[f.serie.clave]) {
-                      @case (undefined) { <span class="spinner" role="img" aria-label="Cargando registros"></span> }
-                      @case (null) { <span title="No se pudo obtener">—</span> }
-                      @default { {{ registros()[f.serie.clave] }} }
-                    }
-                  </small>
-                </td>
-              </tr>
-            }
-          </tbody>
-          }
-        </table>
+
+    @if (seleccion()) {
+      <div class="vistas" role="group" aria-label="Vista del análisis">
+        <button type="button" class="btn btn--sm" [attr.aria-pressed]="vistaHistorica()" (click)="mostrarHistorico()">Histórico</button>
+        <button type="button" class="btn btn--sm" [attr.aria-pressed]="!vistaHistorica()" (click)="volverASeries()">Series</button>
       </div>
     }
-    </section>
-    @if (seleccion(); as s) {
+    <div class="analisis" [class.analisis--doble]="seleccion()" [class.analisis--historico]="vistaHistorica()">
+      <section class="semana" aria-labelledby="series-titulo">
+        <div class="encabezado-series">
+          <h3 id="series-titulo" tabindex="-1">Series · últimos 7 días</h3>
+          <p>{{ fechaLarga(periodo.desde) }} – {{ fechaLarga(periodo.hasta) }}</p>
+        </div>
+        <p class="guia"><span><span class="celda celda--anomalia" aria-hidden="true">●</span> Anomalía</span>
+          <span><span class="celda" aria-hidden="true">○</span> Sin anomalía marcada</span></p>
+        @if (!t.seriesParaRenderizar.length) {
+          <p class="empty-state" role="status">No hay series con anomalías para este filtro.</p>
+        } @else {
+          <div class="tarjetas">
+            @for (f of seriesPagina(); track f.serie.clave) {
+              @let activa = seleccion()?.serie?.clave === f.serie.clave;
+              <button type="button" class="serie" [class.elegida]="activa" [id]="'serie-' + f.serie.clave"
+                [attr.aria-pressed]="activa" (click)="seleccionar(f)">
+                <span class="serie__nombre"><strong>{{ f.serie.nacionalidadNombre }}</strong>
+                  @if (activa) { <strong class="serie__activa">En análisis</strong> }
+                  <ma-risk-badge [riesgo]="f.riesgo" />
+                </span>
+                <span class="serie__atributos">{{ nombreFlujo(f.serie.tipoFlujo) }} · {{ nombreEtareo(f.serie.etareo) }} · {{ nombreSexo(f.serie.sexo) }}
+                  <span>
+                    @switch (registros()[f.serie.clave]) {
+                      @case (undefined) { <small>Cargando registros</small> }
+                      @case (null) { <small>Registros no disponibles</small> }
+                      @default { <strong>{{ registros()[f.serie.clave] }}</strong> registros en 7 días }
+                    }
+                  </span>
+                </span>
+                <ng-container [ngTemplateOutlet]="banda" [ngTemplateOutletContext]="{ $implicit: f.valoresDias }" />
+              </button>
+            }
+          </div>
+          @if (totalPaginas() > 1) {
+            <nav class="paginas" aria-label="Páginas de series">
+              <button type="button" class="btn btn--sm" [disabled]="pagina() === 0" (click)="cambiarPagina(-1)">Anterior</button>
+              <span aria-live="polite">Página {{ pagina() + 1 }} de {{ totalPaginas() }}</span>
+              <button type="button" class="btn btn--sm" [disabled]="pagina() + 1 === totalPaginas()" (click)="cambiarPagina(1)">Siguiente</button>
+            </nav>
+          }
+        }
+      </section>
+      @if (seleccion(); as s) {
     <section class="historico" aria-labelledby="grafico-titulo">
       <h3 id="grafico-titulo" tabindex="-1">Histórico de 30 días</h3>
       <p class="historico__serie">{{ s.serie.nacionalidadNombre }} · {{ nombreFlujo(s.serie.tipoFlujo) }} · {{ nombreEtareo(s.serie.etareo) }} · {{ nombreSexo(s.serie.sexo) }}</p>
+      <div class="banda-semana">
+        <div class="banda-semana__titulo">
+          <span>Últimos 7 días de esta serie</span>
+          <span class="banda-semana__leyenda"><span class="celda celda--anomalia" aria-hidden="true">●</span> Anomalía</span>
+        </div>
+        <ng-container [ngTemplateOutlet]="banda" [ngTemplateOutletContext]="{ $implicit: s.valoresDias }" />
+      </div>
       @if (cargandoGrafico()) {
         <div class="empty-state" role="status"><span class="spinner" aria-hidden="true"></span> Cargando histórico…</div>
       } @else if (errorGrafico()) {
@@ -151,7 +166,7 @@
               <thead><tr><th scope="col">Fecha</th><th scope="col" class="num">Registros</th><th scope="col">Estado</th></tr></thead>
               <tbody>
                 @for (punto of p; track punto.fecha) {
-                  <tr><th scope="row">{{ fechaLarga(punto.fecha) }}</th><td class="num">{{ punto.registros }}</td><td>{{ punto.anomalia ? 'Anomalía' : 'Sin anomalía' }}</td></tr>
+                  <tr><th scope="row">{{ fechaLarga(punto.fecha) }}</th><td class="num">{{ punto.registros ?? 'Sin dato' }}</td><td>{{ punto.anomalia ? 'Anomalía' : (punto.registros === null ? 'Sin dato' : 'Sin anomalía detectada') }}</td></tr>
                 }
               </tbody>
             </table>
@@ -159,28 +174,10 @@
         </details>
       }
     </section>
-    }
+      }
     </div>
   }
 </div>
-
-@if (!cargando() && t.mostrarBotonCorreo) {
-  <footer class="pie" [class.compacto]="compacto()">
-    <div aria-live="polite" class="pie__estado">
-      @if (estadoCorreo(); as e) {
-        <span class="estado estado--{{ e.tipo }}">{{ e.texto }}</span>
-      }
-    </div>
-    <button type="button" class="btn btn--primary" (click)="prepararCorreo()" [disabled]="enviando()">
-      @if (enviando()) {
-        <span class="spinner" aria-hidden="true"></span>
-      } @else {
-        <i class="fa-solid fa-envelope" aria-hidden="true"></i>
-      }
-      Enviar alerta por correo
-    </button>
-  </footer>
-}
 
 <ma-dialog #confirmar titulo="Enviar alerta por correo" tituloId="dlg-correo-titulo">
   @if (payloadPendiente(); as p) {

@@ -65,3 +65,10 @@
   .feed__controles .btn { min-height: 44px; min-width: 34px; }
   .feed__todas { padding-inline: 6px; }
 }
+
+:host { container-type: inline-size; }
+@container (max-width: 540px) {
+  .feed { flex-wrap: wrap; }
+  .feed__label { width: 100%; }
+
+}

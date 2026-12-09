@@ -1,5 +1,5 @@
-<div class="geovisor" [class.geovisor--con-panel]="depSeleccionada()" [class.geovisor--expandido]="expandido()" [style.--alto-panel.%]="proporcionPanel()">
-  <header class="workspace">
+<div class="geovisor" [class.geovisor--con-panel]="depSeleccionada()">
+  <header class="workspace" [class.workspace--sala]="theme.modoSala()">
     <div>
       <div class="workspace__section"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Monitoreo nacional</div>
       <h1>Geovisor de anomalías</h1>
@@ -79,6 +79,7 @@
     }
 
     <div class="area">
+      <div class="contexto-mapa">
       <div class="area__mapa">
         <ma-map-view [dependencias]="dependencias()" [visibles]="visibles()" [seleccionado]="seleccionado()"
           [tema]="theme.tema()" (seleccionar)="desdeMapa($event)" (interaccion)="mapaEnUso.set($event)" />
@@ -98,19 +99,12 @@
           </details>
         </div>
       </div>
-      <ma-alerts-feed [dependencias]="dependencias()" [visiblesRiesgo]="visibles()" [seleccionado]="seleccionado()"
+      <ma-alerts-feed [compacto]="!!depSeleccionada()" [dependencias]="dependencias()" [visiblesRiesgo]="visibles()" [seleccionado]="seleccionado()"
         [cargando]="cargando()" [error]="error()" [mapaEnUso]="mapaEnUso()" (elegir)="desdeLista($event)" />
+      </div>
       @if (depSeleccionada(); as dep) {
-        <div class="separador" role="separator" tabindex="0" aria-orientation="horizontal"
-          aria-label="Redimensionar panel de detalle (flechas arriba y abajo)" aria-controls="panel-detalle"
-          [attr.aria-valuenow]="proporcionPanel()" [attr.aria-valuemin]="alturaMin" [attr.aria-valuemax]="alturaMax"
-          (pointerdown)="iniciarArrastre($event)" (keydown)="teclaSeparador($event)">
-          <span aria-hidden="true"></span>
-        </div>
-        <aside id="panel-detalle" class="panel panel--{{ altura() }}" aria-labelledby="panel-titulo">
-          <button type="button" class="panel__asa" (click)="ciclarAltura()" [attr.aria-label]="'Cambiar altura del panel (actual: ' + altura() + ')'"><span aria-hidden="true"></span></button>
-          <ma-detail-panel [dependencia]="dep" [tema]="theme.tema()" [expandido]="expandido()" [compacto]="altura() === 'baja'"
-            (cerrar)="cerrarPanel()" (alternarExpandido)="alternarExpandido()" />
+        <aside id="panel-detalle" class="panel" aria-labelledby="panel-titulo">
+          <ma-detail-panel [dependencia]="dep" [tema]="theme.tema()" (cerrar)="cerrarPanel()" />
         </aside>
       }
     </div>

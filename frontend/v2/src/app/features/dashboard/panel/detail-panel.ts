@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { Observable, catchError, forkJoin, map, of, switchMap, tap } from 'rxjs';
+import { Observable, Subscription, catchError, forkJoin, map, of, switchMap, tap } from 'rxjs';
 import { AlertasApiService } from '../../../core/api/alertas-api.service';
 import { nombreEtareo, nombreFlujo, nombrePais, nombreSexo } from '../../../core/domain/catalogos';
 import { construirPayloadCorreo } from '../../../core/domain/email-payload';
-import { RELOJ, fechaLarga, isoLocal, ultimosDias, ventana } from '../../../core/domain/fechas';
+import { RELOJ, fechaLarga, isoLocal, parseIsoLocal, ultimosDias, ventana } from '../../../core/domain/fechas';
 import { SerieConRiesgo, calcularTablaSeries, estiloMarcador } from '../../../core/domain/risk';
 import { DependenciaMapa, DetalleAlerta, EnviarCorreoPayload } from '../../../core/models/api.models';
 import { Tema } from '../../../core/ui/theme.service';
@@ -18,7 +19,7 @@ type EstadoCorreo = { tipo: 'info' | 'success' | 'error'; texto: string } | null
 
 @Component({
   selector: 'ma-detail-panel',
-  imports: [RiskBadge, SeriesChart, Dialog, RiskSummary],
+  imports: [NgTemplateOutlet, RiskBadge, SeriesChart, Dialog, RiskSummary],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './detail-panel.html',
   styleUrl: './detail-panel.scss',
@@ -26,15 +27,12 @@ type EstadoCorreo = { tipo: 'info' | 'success' | 'error'; texto: string } | null
 export class DetailPanel {
   readonly dependencia = input.required<DependenciaMapa>();
   readonly tema = input<Tema>('dark');
-  readonly expandido = input(false);
-  readonly compacto = input(false);
   readonly cerrar = output<void>();
-  readonly alternarExpandido = output<void>();
 
   private readonly api = inject(AlertasApiService);
   private readonly hoy = inject(RELOJ)();
   private readonly confirmar = viewChild.required<Dialog>('confirmar');
-  private readonly cuerpo = viewChild.required<ElementRef<HTMLElement>>('cuerpo');
+  private consultaHistorico?: Subscription;
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly nombreFlujo = nombreFlujo;
@@ -49,7 +47,9 @@ export class DetailPanel {
   private readonly detalle = signal<DetalleAlerta[]>([]);
   protected readonly nacionalidad = signal('');
   protected readonly registros = signal<Record<string, number | null>>({});
-  protected readonly vistaHistorica = signal(false);
+  protected readonly vistaHistorica = signal(true);
+  protected readonly pagina = signal(0);
+  private readonly tamanoPagina = 4;
   protected readonly seleccion = signal<SerieConRiesgo | null>(null);
   protected readonly puntos = signal<PuntoSerie[] | null>(null);
   protected readonly cargandoGrafico = signal(false);
@@ -62,9 +62,15 @@ export class DetailPanel {
   private readonly codigoPuesto = computed(() => this.dependencia().sIdDependencia);
   protected readonly riesgoPuesto = computed(() => estiloMarcador(this.dependencia())?.nivelRiesgo ?? 'Bajo');
   protected readonly tabla = computed(() => calcularTablaSeries(this.detalle(), this.nacionalidad(), this.hoy));
-  protected readonly grupos = computed(() => (['Alto', 'Medio', 'Bajo'] as const)
-    .map((riesgo) => ({ riesgo, filas: this.tabla().seriesParaRenderizar.filter((serie) => serie.riesgo === riesgo) }))
-    .filter((grupo) => grupo.filas.length));
+  protected readonly totalPaginas = computed(() => Math.max(1, Math.ceil(this.tabla().seriesParaRenderizar.length / this.tamanoPagina)));
+  protected readonly seriesPagina = computed(() => {
+    const inicio = this.pagina() * this.tamanoPagina;
+    return this.tabla().seriesParaRenderizar.slice(inicio, inicio + this.tamanoPagina);
+  });
+  private readonly formatoDia = new Intl.DateTimeFormat('es-PE', { weekday: 'short' });
+  protected diaSemana(fecha: string): string {
+    return this.formatoDia.format(parseIsoLocal(fecha)).replace('.', '');
+  }
   /** Nacionalidades presentes en el detalle (la V1 lista los códigos tal cual). */
   protected readonly nacionalidades = computed(() =>
     [...new Set(this.detalle().map((d) => d.sIdPaisNacionalidad).filter(Boolean))]
@@ -91,6 +97,7 @@ export class DetailPanel {
         tap((detalle) => {
           this.detalle.set(detalle);
           this.cargando.set(false);
+          this.sincronizarSeleccion();
         }),
         // "Registros" de cada fila visible: suma de /api/registros-serie/ en los 7 días (como la V1)
         switchMap(() => this.cargarRegistros()),
@@ -100,13 +107,14 @@ export class DetailPanel {
   }
 
   private reiniciar(): void {
-    this.cuerpo().nativeElement.scrollTop = 0;
+    this.consultaHistorico?.unsubscribe();
+    this.pagina.set(0);
     this.cargando.set(true);
     this.error.set('');
     this.detalle.set([]);
     this.nacionalidad.set('');
     this.registros.set({});
-    this.vistaHistorica.set(false);
+    this.vistaHistorica.set(true);
     this.seleccion.set(null);
     this.puntos.set(null);
     this.estadoCorreo.set(null);
@@ -131,29 +139,50 @@ export class DetailPanel {
   }
 
   protected cambiarNacionalidad(codigo: string): void {
-    // Igual que la V1: se repinta la tabla y se oculta el gráfico
     this.nacionalidad.set(codigo);
-    this.vistaHistorica.set(false);
-    this.seleccion.set(null);
-    this.puntos.set(null);
+    this.pagina.set(0);
+    this.sincronizarSeleccion();
     this.cargarRegistros().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
   }
 
+  private sincronizarSeleccion(): void {
+    const visibles = this.tabla().seriesParaRenderizar;
+    const actual = this.seleccion()?.serie.clave;
+    const indice = visibles.findIndex((fila) => fila.serie.clave === actual);
+    if (indice >= 0) {
+      this.pagina.set(Math.floor(indice / this.tamanoPagina));
+      return;
+    }
+    if (visibles[0]) this.seleccionar(visibles[0], false);
+    else {
+      this.consultaHistorico?.unsubscribe();
+      this.seleccion.set(null);
+      this.puntos.set(null);
+    }
+  }
+
+  protected cambiarPagina(paso: number): void {
+    this.pagina.update((pagina) => Math.min(this.totalPaginas() - 1, Math.max(0, pagina + paso)));
+  }
+
   /** Clic en una fila: gráfico de 30 días (datos-mapa de 30 días + registros-serie). */
-  protected seleccionar(fila: SerieConRiesgo): void {
-    this.vistaHistorica.set(true);
-    requestAnimationFrame(() => document.getElementById('grafico-titulo')?.focus({ preventScroll: true }));
+  protected seleccionar(fila: SerieConRiesgo, navegar = true): void {
+    if (navegar) {
+      this.vistaHistorica.set(true);
+      if (matchMedia('(max-width: 1279px)').matches) {
+        requestAnimationFrame(() => document.getElementById('grafico-titulo')?.focus({ preventScroll: true }));
+      }
+    }
     if (this.seleccion()?.serie.clave === fila.serie.clave) return;
     this.seleccion.set(fila);
     this.puntos.set(null);
     this.cargandoGrafico.set(true);
     this.errorGrafico.set('');
     const dep = this.dependencia().sIdDependencia;
-    const historico = this.cuerpo().nativeElement.querySelector('.historico');
-    historico?.scrollTo(0, 0);
+    this.consultaHistorico?.unsubscribe();
     const vigente = () => this.seleccion() === fila && this.codigoPuesto() === dep;
     const v30 = ventana(this.hoy, 30);
-    forkJoin({
+    this.consultaHistorico = forkJoin({
       mapa: this.api.datosMapa({ dependencia: dep, fecha_desde: v30.desde, fecha_hasta: v30.hasta }),
       serie: this.api.registrosSerie({ dependencia: dep, serie: fila.serie.clave, fecha_desde: v30.desde, fecha_hasta: v30.hasta }),
     }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
@@ -168,7 +197,7 @@ export class DetailPanel {
             const fila30 = porFecha.get(f);
             return {
               fecha: f,
-              registros: regPorFecha.get(f) ?? fila30?.registros ?? 0,
+              registros: regPorFecha.get(f) ?? fila30?.registros ?? null,
               anomalia: (fila30?.outliers_arima ?? 0) > 0,
               desviaciones: fila30?.desviaciones ?? null,
             };

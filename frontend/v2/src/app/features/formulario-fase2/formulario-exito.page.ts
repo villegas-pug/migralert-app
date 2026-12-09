@@ -56,6 +56,10 @@ interface Estado {
       font-size: 1.4rem; color: var(--risk-low-text); background: var(--risk-low-soft); border-radius: var(--radius-md);
     }
     h1 { font-size: var(--fs-xl); }
+    /* Check de confirmación: aparece con un pequeño rebote, una sola vez */
+    .exito__icono i { animation: exito-check 420ms var(--ease-out) both; }
+    @keyframes exito-check { from { opacity: 0; scale: .5; } 60% { scale: 1.12; } }
+    @media (prefers-reduced-motion: reduce) { .exito__icono i { animation: none; } }
     .resumen { margin: var(--space-3) 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-3); text-align: left; }
     dt { font-size: var(--fs-xs); color: var(--text-muted); text-transform: uppercase; }
     dd { margin: 2px 0 0; font-weight: 600; }

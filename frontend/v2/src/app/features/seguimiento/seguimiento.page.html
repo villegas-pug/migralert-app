@@ -80,7 +80,7 @@
     <div class="alert alert--error" role="alert">{{ error() }}</div>
   }
 
-  <section class="card" aria-labelledby="tabla-titulo" [attr.aria-busy]="cargando()">
+  <section class="card" [class.card--cargando]="cargando()" aria-labelledby="tabla-titulo" [attr.aria-busy]="cargando()">
     <div class="card__header">
       <h2 id="tabla-titulo">Series notificadas</h2>
       @if (cargando()) {
@@ -109,7 +109,7 @@
             </thead>
             <tbody>
               @for (s of d.pagina.items; track s.id) {
-                <tr>
+                <tr [style.--i]="$index">
                   <td data-label="Fecha de envío">{{ fechaLarga(s.fecha_envio_dia) }} <small class="tenue">{{ hora(s.fecha_envio_correo) }}</small></td>
                   <td data-label="Dependencia"><strong>{{ s.nombre_dependencia }}</strong> <small class="tenue">{{ s.s_id_dependencia }}</small></td>
                   <td data-label="Serie"><code>{{ s.tipo_flujo }}{{ s.s_id_dependencia }}{{ s.nacionalidad }}{{ s.etareo }}{{ s.sexo }}</code></td>
@@ -144,6 +144,13 @@
           <ma-paginator [pagina]="d.pagina.page" [paginas]="d.pagina.num_pages" (ir)="irPagina($event)" />
         </div>
       }
+    } @else if (cargando()) {
+      <div class="card__body" role="status">
+        <span class="sr-only">Cargando series notificadas…</span>
+        <div class="esq-filas" aria-hidden="true">
+          @for (n of [1, 2, 3, 4, 5]; track n) { <span class="esqueleto esq-fila"></span> }
+        </div>
+      </div>
     }
   </section>
 </div>

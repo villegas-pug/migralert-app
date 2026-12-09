@@ -4,7 +4,7 @@
 <ng-template #banda let-valores>
   <div class="calendario">
     @for (fecha of t.dias; track fecha; let i = $index) {
-      <div class="calendario__dia">
+      <div class="calendario__dia" [style.--d]="i">
         <time [attr.datetime]="fecha" [title]="fechaLarga(fecha)"><span>{{ diaSemana(fecha) }}</span>{{ fechaLarga(fecha).slice(0, 5) }}</time>
         @if (valores) {
         <span class="celda" [class.celda--anomalia]="valores[i] === 1" role="img"
@@ -58,7 +58,14 @@
     <div class="alert alert--warning" role="alert">{{ error() }}</div>
   }
   @if (cargando()) {
-    <div class="empty-state" role="status"><span class="spinner" aria-hidden="true"></span> Cargando series del puesto…</div>
+    <!-- Esqueleto con la forma del contenido final: evita el salto de altura cuando llegan las series -->
+    <div class="cargando-panel" role="status">
+      <span class="sr-only">Cargando series del puesto…</span>
+      <div class="cargando-panel__forma" aria-hidden="true">
+        <span class="esqueleto esq-titulo"></span>
+        @for (n of [1, 2, 3, 4]; track n) { <span class="esqueleto esq-tarjeta"></span> }
+      </div>
+    </div>
   } @else {
     @if (seleccion()) {
       <div class="vistas" role="group" aria-label="Vista del análisis">
@@ -87,29 +94,32 @@
           </button>
         </div>
 
-        @if (verCalculo()) {
-          <div id="ayuda-calculo" class="alert alert--info ayuda">
-            <div>
-              Una serie combina flujo, nacionalidad, grupo etario y sexo.
-              <ul>
-                <li><strong>Frecuencia</strong>: 0–2 días con anomalía → PF 1; 3–4 → PF 2; 5–7 → PF 3.</li>
-                <li><strong>Persistencia</strong>: 0–1 días seguidos → PP 1; 2–3 → PP 2; 4–7 → PP 3.</li>
-                <li><strong>PR = PF × PP</strong>: 6 o 9, alto; 3 o 4, medio; los demás valores, bajo.</li>
-              </ul>
-              Se muestran hasta 5 series de riesgo bajo.
+        <!-- Siempre en el DOM para poder plegarse con transición; inert lo oculta a teclado y lectores de pantalla -->
+        <div id="ayuda-calculo" class="plegable" [class.plegable--abierto]="verCalculo()" [attr.inert]="verCalculo() ? null : ''">
+          <div class="plegable__interior">
+            <div class="alert alert--info ayuda">
+              <div>
+                Una serie combina flujo, nacionalidad, grupo etario y sexo.
+                <ul>
+                  <li><strong>Frecuencia</strong>: 0–2 días con anomalía → PF 1; 3–4 → PF 2; 5–7 → PF 3.</li>
+                  <li><strong>Persistencia</strong>: 0–1 días seguidos → PP 1; 2–3 → PP 2; 4–7 → PP 3.</li>
+                  <li><strong>PR = PF × PP</strong>: 6 o 9, alto; 3 o 4, medio; los demás valores, bajo.</li>
+                </ul>
+                Se muestran hasta 5 series de riesgo bajo.
+              </div>
             </div>
           </div>
-        }
+        </div>
         <p class="guia"><span><span class="celda celda--anomalia" aria-hidden="true">●</span> Anomalía</span>
           <span><span class="celda" aria-hidden="true">○</span> Sin anomalía marcada</span></p>
         @if (!t.seriesParaRenderizar.length) {
           <p class="empty-state" role="status">No hay series con anomalías para este filtro.</p>
         } @else {
           <div class="fechas-compartidas" aria-hidden="true"><ng-container [ngTemplateOutlet]="banda" /></div>
-          <div class="tarjetas">
+          <div class="tarjetas" [style.--dir]="direccionPagina()">
             @for (f of seriesPagina(); track f.serie.clave) {
               @let activa = seleccion()?.serie?.clave === f.serie.clave;
-              <button type="button" class="serie" [class.elegida]="activa" [id]="'serie-' + f.serie.clave"
+              <button type="button" class="serie" [class.elegida]="activa" [id]="'serie-' + f.serie.clave" [style.--i]="$index"
                 [attr.aria-pressed]="activa" (click)="seleccionar(f)">
                 <span class="serie__nombre"><strong>{{ f.serie.nacionalidadNombre }}</strong>
                   @if (activa) { <strong class="serie__activa">En análisis</strong> }
@@ -120,7 +130,7 @@
                     @switch (registros()[f.serie.clave]) {
                       @case (undefined) { <small>Cargando registros</small> }
                       @case (null) { <small>Registros no disponibles</small> }
-                      @default { <strong>{{ registros()[f.serie.clave] }}</strong> registros en 7 días }
+                      @default { <strong><ma-numero [valor]="registros()[f.serie.clave] ?? 0" [desdeCero]="true" /></strong> registros en 7 días }
                     }
                   </span>
                 </span>
@@ -138,7 +148,7 @@
         }
       </section>
       @if (seleccion(); as s) {
-    <section class="historico" aria-labelledby="grafico-titulo">
+    <section class="historico" aria-labelledby="grafico-titulo" [attr.aria-busy]="cargandoGrafico()">
       <h3 id="grafico-titulo" tabindex="-1">Histórico de 30 días</h3>
       <p class="historico__serie">{{ s.serie.nacionalidadNombre }} · {{ nombreFlujo(s.serie.tipoFlujo) }} · {{ nombreEtareo(s.serie.etareo) }} · {{ nombreSexo(s.serie.sexo) }}</p>
       <div class="banda-semana">
@@ -148,9 +158,7 @@
         </div>
         <ng-container [ngTemplateOutlet]="banda" [ngTemplateOutletContext]="{ $implicit: s.valoresDias }" />
       </div>
-      @if (cargandoGrafico()) {
-        <div class="empty-state" role="status"><span class="spinner" aria-hidden="true"></span> Cargando histórico…</div>
-      } @else if (errorGrafico()) {
+      @if (errorGrafico()) {
         <div class="alert alert--error" role="alert">{{ errorGrafico() }}</div>
       } @else if (puntos(); as p) {
         <dl class="info-serie">
@@ -159,6 +167,19 @@
           <div><dt>Días con anomalía (7 d)</dt><dd>{{ s.frecuencia }} · racha {{ s.persistencia }} · PR {{ s.pr }}</dd></div>
         </dl>
         <ma-series-chart [puntos]="p" [flujo]="nombreFlujo(s.serie.tipoFlujo)" [tema]="tema()" />
+      } @else {
+        <!-- Primera carga: bloque con la altura final del gráfico -->
+        <div class="esq-grafico" role="status">
+          <span class="sr-only">Cargando histórico…</span>
+          <span class="esqueleto" aria-hidden="true"></span>
+        </div>
+      }
+      <!-- Cambio de serie: el gráfico se mantiene montado (la línea se transforma) y un velo indica la carga -->
+      @if (cargandoGrafico() && puntos()) {
+        <div class="velo" role="status">
+          <span class="spinner" aria-hidden="true"></span>
+          <span class="sr-only">Cargando histórico…</span>
+        </div>
       }
     </section>
       }

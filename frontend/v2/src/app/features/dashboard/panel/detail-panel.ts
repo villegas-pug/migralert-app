@@ -10,6 +10,7 @@ import { SerieConRiesgo, calcularTablaSeries, estiloMarcador } from '../../../co
 import { DependenciaMapa, DetalleAlerta, EnviarCorreoPayload } from '../../../core/models/api.models';
 import { Tema } from '../../../core/ui/theme.service';
 import { environment } from '../../../../environments/environment';
+import { AnimatedNumber } from '../../../shared/ui/animated-number';
 import { Dialog } from '../../../shared/ui/dialog';
 import { RiskBadge } from '../../../shared/ui/risk-badge';
 import { PuntoSerie, SeriesChart } from './series-chart';
@@ -19,7 +20,7 @@ type EstadoCorreo = { tipo: 'info' | 'success' | 'error'; texto: string } | null
 
 @Component({
   selector: 'ma-detail-panel',
-  imports: [NgTemplateOutlet, RiskBadge, SeriesChart, Dialog, RiskSummary],
+  imports: [NgTemplateOutlet, RiskBadge, SeriesChart, Dialog, RiskSummary, AnimatedNumber],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './detail-panel.html',
   styleUrl: './detail-panel.scss',
@@ -49,6 +50,8 @@ export class DetailPanel {
   protected readonly registros = signal<Record<string, number | null>>({});
   protected readonly vistaHistorica = signal(true);
   protected readonly pagina = signal(0);
+  /** Sentido del último cambio de página (1 = siguiente, -1 = anterior): orienta la animación de las tarjetas. */
+  protected readonly direccionPagina = signal(1);
   private readonly tamanoPagina = signal(4);
   protected readonly seleccion = signal<SerieConRiesgo | null>(null);
   protected readonly puntos = signal<PuntoSerie[] | null>(null);
@@ -178,6 +181,7 @@ export class DetailPanel {
   }
 
   protected cambiarPagina(paso: number): void {
+    this.direccionPagina.set(paso < 0 ? -1 : 1);
     this.pagina.update((pagina) => Math.min(this.totalPaginas() - 1, Math.max(0, pagina + paso)));
   }
 
@@ -191,7 +195,7 @@ export class DetailPanel {
     }
     if (this.seleccion()?.serie.clave === fila.serie.clave) return;
     this.seleccion.set(fila);
-    this.puntos.set(null);
+    // Los puntos anteriores se conservan mientras carga la nueva serie: el gráfico sigue montado y la línea se transforma
     this.cargandoGrafico.set(true);
     this.errorGrafico.set('');
     const dep = this.dependencia().sIdDependencia;
@@ -223,6 +227,8 @@ export class DetailPanel {
       },
       error: () => {
         if (!vigente()) return;
+        // Sin datos válidos para esta serie: no se deja el gráfico de la anterior
+        this.puntos.set(null);
         this.errorGrafico.set('No se pudo cargar el histórico de la serie.');
         this.cargandoGrafico.set(false);
       },

@@ -54,6 +54,11 @@
 }
 .sandbox { color: var(--accent); }
 .sandbox i, .timestamp i { margin-right: 3px; }
+/* Destello breve del color de acento cuando llegan datos nuevos (el elemento se recrea en cada refresco) */
+.timestamp { animation: destello 1100ms var(--ease-out); }
+@keyframes destello {
+  from { color: var(--accent); }
+}
 
 .leyenda {
   display: flex;
@@ -200,11 +205,11 @@
 .vacio { position: absolute; z-index: 3; top: 15px; left: 12px; right: 56px; width: fit-content; }
 
 .contexto-mapa { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
-.panel {
-  min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface);
-  animation: panel-entra var(--dur-slow) var(--ease-out);
+.panel { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+/* La entrada del panel la anima la transición de vista (styles.scss); esto es solo el respaldo sin soporte */
+@supports not (view-transition-name: none) {
+  .panel { animation: panel-entra var(--dur-slow) var(--ease-out); }
 }
-/* Entradas: el panel de detalle llega de lado en escritorio y desde abajo cuando se apila */
 @keyframes panel-entra {
   from { opacity: 0; translate: 16px 0; }
 }
@@ -212,13 +217,15 @@
   from { opacity: 0; translate: 0 var(--shift-sm); }
 }
 @media (max-width: 1279px) {
-  .panel { animation-name: panel-entra-vertical; }
+  @supports not (view-transition-name: none) {
+    .panel { animation-name: panel-entra-vertical; }
+  }
 }
 @keyframes panel-entra-vertical {
   from { opacity: 0; translate: 0 var(--shift-sm); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .panel, .busqueda__resultados, .map-info__panel { animation: none; }
+  .panel, .busqueda__resultados, .map-info__panel, .timestamp { animation: none; }
 }
 
 .geovisor--con-panel {

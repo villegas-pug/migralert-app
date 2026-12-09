@@ -28,13 +28,21 @@
   width: 100%; min-width: 0; display: block; color: var(--text); background: var(--surface-2);
   padding: 5px 8px 6px; border: 1px solid var(--border); border-inline-start: 3px solid var(--border);
   border-radius: var(--radius-sm); font: inherit; text-align: left; cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+  /* Entrada escalonada; --i (posición) y --dir (sentido de la paginación) llegan desde la plantilla */
+  animation: serie-entra var(--dur-base) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
   &:hover { border-color: var(--accent); }
   &.elegida { background: var(--accent-soft); border-color: var(--accent); }
+}
+@keyframes serie-entra {
+  from { opacity: 0; translate: calc(var(--dir, 1) * 10px) 0; }
 }
 .serie__nombre, .serie__atributos { display: flex; align-items: baseline; gap: 2px 5px; flex-wrap: wrap; }
 .serie__nombre { font-size: var(--fs-sm); }
 .serie__nombre ma-risk-badge { margin-left: auto; flex-shrink: 0; }
-.serie__activa { font-size: var(--fs-xs); color: var(--accent); }
+.serie__activa { font-size: var(--fs-xs); color: var(--accent); animation: aparece var(--dur-base) var(--ease-out); }
+@keyframes aparece { from { opacity: 0; } }
 .serie__atributos { color: var(--text-muted); font-size: var(--fs-xs); line-height: 1.25; }
 .serie__atributos > span { margin-left: auto; }
 .calendario { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin-top: 4px; }
@@ -46,6 +54,17 @@
 .calendario__dia time span { text-transform: capitalize; }
 .celda { display: inline-grid; place-items: center; width: 16px; height: 16px; font-size: .59rem; line-height: 1; border: 1px solid var(--day-empty-border); border-radius: 4px; color: var(--text-muted); }
 .celda--anomalia { color: var(--risk-high-text); background: var(--risk-high-soft); border-color: var(--risk-high); }
+/* Las celdas se encienden de izquierda a derecha tras la tarjeta que las contiene (--d = día, --i = tarjeta) */
+.calendario__dia .celda {
+  animation: celda-entra var(--dur-base) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 40ms + var(--d, 0) * 30ms);
+}
+.calendario__dia .celda--anomalia { animation-name: celda-anomalia; }
+@keyframes celda-entra { from { opacity: 0; scale: .7; } }
+@keyframes celda-anomalia {
+  from { opacity: 0; scale: .6; }
+  60% { scale: 1.18; }
+}
 .banda-semana { padding: 5px 7px; background: var(--surface-2); border-radius: var(--radius-sm); color: var(--text-muted); font-size: var(--fs-xs); }
 .paginas { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px; margin-top: 8px; font-size: var(--fs-xs); color: var(--text-muted); }
 .info-serie { display: flex; flex-wrap: wrap; gap: 6px 15px; margin: 8px 0; }
@@ -79,6 +98,42 @@
   .barra { align-items: end; gap: 4px; }
   .barra .field { flex-basis: 130px; max-width: none; }
   .barra > .btn { padding-inline: 4px; }
+}
+
+/* Carga: esqueletos con la forma del contenido final (el aviso real va en un .sr-only) */
+.cargando-panel { padding: 4px 2px; }
+.cargando-panel__forma { display: grid; gap: 6px; }
+.esq-titulo { height: 18px; width: 45%; }
+.esq-tarjeta { height: 72px; }
+.esq-grafico .esqueleto { height: clamp(240px, 34dvh, 340px); }
+@media (min-width: 1280px) and (min-height: 600px) {
+  .esq-grafico { flex: 1 1 0; min-height: 130px; }
+  .esq-grafico .esqueleto { height: 100%; }
+}
+.historico { position: relative; }
+/* Velo mientras carga otra serie: el gráfico anterior queda debajo, atenuado, hasta que la línea se transforme */
+.velo {
+  position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; pointer-events: none;
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  animation: aparece var(--dur-base) var(--ease-out);
+}
+
+/* «Cálculo del riesgo»: se despliega sin saltos (la fila del grid pasa de 0fr a 1fr) */
+.plegable {
+  display: grid; grid-template-rows: 0fr; visibility: hidden;
+  transition: grid-template-rows var(--dur-base) var(--ease-standard), visibility 0s linear var(--dur-base);
+}
+.plegable--abierto { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+.plegable__interior { min-height: 0; overflow: hidden; }
+
+/* Cambio entre vistas Series / Histórico (solo visible en pantallas estrechas) */
+.analisis--historico .historico { animation: vista-entra var(--dur-base) var(--ease-out); }
+.analisis:not(.analisis--historico) .semana { animation: vista-entra-izq var(--dur-base) var(--ease-out); }
+@keyframes vista-entra { from { opacity: 0; translate: 16px 0; } }
+@keyframes vista-entra-izq { from { opacity: 0; translate: -16px 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .serie, .calendario__dia .celda, .serie__activa, .velo, .historico, .semana { animation: none; }
 }
 
 .retorno { display: none; }

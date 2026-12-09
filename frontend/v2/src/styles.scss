@@ -641,8 +641,111 @@ dialog.modal {
   animation-timing-function: var(--ease-standard);
 }
 
+/* ---------- Geovisor: el mapa se hace a un lado y el panel de detalle entra ---------- */
+/* Los nombres solo existen mientras dura la transición (clase puesta por MotionService.transicion). */
+html.vt-detalle {
+  .contexto-mapa { view-transition-name: mapa-geovisor; }
+  #panel-detalle { view-transition-name: panel-detalle; }
+}
+::view-transition-group(mapa-geovisor),
+::view-transition-group(panel-detalle) {
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-old(mapa-geovisor),
+::view-transition-new(mapa-geovisor) {
+  height: 100%;
+  object-fit: cover;
+  object-position: left center;
+}
+::view-transition-new(panel-detalle):only-child {
+  animation: ma-vt-panel-entra var(--dur-slow) var(--ease-out) both;
+}
+::view-transition-old(panel-detalle):only-child {
+  animation: ma-vt-panel-sale var(--dur-base) var(--ease-in) both;
+}
+::view-transition-old(mapa-geovisor):only-child {
+  animation: ma-vt-fundido-sale var(--dur-base) var(--ease-in) both;
+}
+::view-transition-new(mapa-geovisor):only-child {
+  animation: ma-vt-fundido-entra var(--dur-slow) var(--ease-out) both;
+}
+@keyframes ma-vt-panel-entra {
+  from { opacity: 0; transform: translateX(24px); }
+}
+@keyframes ma-vt-panel-sale {
+  to { opacity: 0; transform: translateX(24px); }
+}
+@keyframes ma-vt-fundido-entra {
+  from { opacity: 0; }
+}
+@keyframes ma-vt-fundido-sale {
+  to { opacity: 0; }
+}
+@media (max-width: 1279px) {
+  /* Pantallas estrechas: el panel sube desde abajo en lugar de entrar de lado */
+  @keyframes ma-vt-panel-entra {
+    from { opacity: 0; transform: translateY(var(--shift-sm)); }
+  }
+  @keyframes ma-vt-panel-sale {
+    to { opacity: 0; transform: translateY(var(--shift-sm)); }
+  }
+}
+
+/* ---------- Esqueletos de carga ---------- */
+/* Bloque con la forma del contenido final; el texto real va en un .sr-only con role="status". */
+.esqueleto {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%);
+  background-size: 200% 100%;
+  animation: ma-esqueleto 1.4s linear infinite;
+}
+@keyframes ma-esqueleto {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+/* ---------- Mensajes de formularios: aparecen con un fundido breve (los avisos flotantes usan .ma-emerge) ---------- */
+.alert:not(.toast) {
+  animation: ma-aviso-entra var(--dur-base) var(--ease-out);
+}
+.field__error {
+  animation: ma-aparece var(--dur-base) var(--ease-out);
+}
+@keyframes ma-aviso-entra {
+  from { opacity: 0; translate: 0 -4px; }
+}
+@keyframes ma-aparece {
+  from { opacity: 0; }
+}
+
+.esq-filas {
+  display: grid;
+  gap: var(--space-2);
+}
+.esq-fila {
+  height: 40px;
+}
+
+/* ---------- Tablas: las filas aparecen escalonadas (máx. 8 pasos) y la tabla se atenúa al recargar ---------- */
+.table tbody tr {
+  animation: ma-fila-entra var(--dur-base) var(--ease-out) both;
+  animation-delay: calc(min(var(--i, 0), 8) * 25ms);
+}
+@keyframes ma-fila-entra {
+  from { opacity: 0; }
+}
+.table-wrap {
+  transition: opacity var(--transition);
+}
+.card--cargando .table-wrap {
+  opacity: 0.55;
+}
+
 /* ---------- Movimiento reducido ---------- */
 @media (prefers-reduced-motion: reduce) {
+  .esqueleto, .table tbody tr, .alert:not(.toast), .field__error { animation: none; }
   *,
   *::before,
   *::after {

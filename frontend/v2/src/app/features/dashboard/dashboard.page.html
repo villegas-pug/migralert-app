@@ -24,7 +24,7 @@
             <span class="leyenda__control">
               <span class="risk-symbol" aria-hidden="true"><span [style.--diametro.px]="marcadoresRiesgo[n].radio * 2"
                 [style.background]="degradadoRiesgo(n)"></span></span>{{ n }}
-              <strong>{{ actualizado() ? conteo()[n] : '—' }}</strong>
+              <strong><ma-numero [valor]="actualizado() ? conteo()[n] : '—'" /></strong>
             </span>
           </label>
         }
@@ -36,9 +36,12 @@
         @if (cargando()) {
           <span role="status"><span class="spinner" aria-hidden="true"></span> Cargando alertas…</span>
         } @else if (actualizado(); as a) {
-          <span class="timestamp" title="Última actualización de los datos">
-            <i class="fa-solid fa-clock" aria-hidden="true"></i> Actualizado {{ a.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }) }}
-          </span>
+          <!-- Se vuelve a crear en cada refresco para que el destello se repita -->
+          @for (marca of [a.getTime()]; track marca) {
+            <span class="timestamp" title="Última actualización de los datos">
+              <i class="fa-solid fa-clock" aria-hidden="true"></i> Actualizado {{ a.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }) }}
+            </span>
+          }
         }
       </div>
       <div class="busqueda" (keydown.escape)="busqueda.set('')">

@@ -141,7 +141,7 @@
     </details>
   }
 
-  <section class="card" aria-labelledby="tabla-titulo" [attr.aria-busy]="cargando()">
+  <section class="card" [class.card--cargando]="cargando()" aria-labelledby="tabla-titulo" [attr.aria-busy]="cargando()">
     <div class="card__header">
       <h2 id="tabla-titulo">Detalle de notificaciones</h2>
       @if (cargando()) {
@@ -171,7 +171,7 @@
             </thead>
             <tbody>
               @for (r of d.pagina.items; track r.id) {
-                <tr>
+                <tr [style.--i]="$index">
                   <td data-label="Estado">
                     @if (r.tiene_formulario) {
                       <span class="estado estado--ok"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Completado</span>
@@ -204,6 +204,13 @@
           <ma-paginator [pagina]="d.pagina.page" [paginas]="d.pagina.num_pages" (ir)="irPagina($event)" />
         </div>
       }
+    } @else if (cargando()) {
+      <div class="card__body" role="status">
+        <span class="sr-only">Cargando notificaciones…</span>
+        <div class="esq-filas" aria-hidden="true">
+          @for (n of [1, 2, 3, 4, 5]; track n) { <span class="esqueleto esq-fila"></span> }
+        </div>
+      </div>
     }
   </section>
 </div>

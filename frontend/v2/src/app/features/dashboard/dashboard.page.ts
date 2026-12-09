@@ -5,9 +5,10 @@ import { AlertasApiService } from '../../core/api/alertas-api.service';
 import { RELOJ, fechaLarga, ventana } from '../../core/domain/fechas';
 import { estiloMarcador } from '../../core/domain/risk';
 import { DependenciaMapa, NivelRiesgo } from '../../core/models/api.models';
-import { MotionService } from '../../core/ui/motion';
+import { MotionService, ResultadoTransicion } from '../../core/ui/motion';
 import { ThemeService } from '../../core/ui/theme.service';
 import { environment } from '../../../environments/environment';
+import { AnimatedNumber } from '../../shared/ui/animated-number';
 import { RiskBadge } from '../../shared/ui/risk-badge';
 import { AlertsFeed } from './feed/alerts-feed';
 import { MapView } from './map/map-view';
@@ -19,7 +20,7 @@ const NIVELES: NivelRiesgo[] = ['Alto', 'Medio', 'Bajo'];
 
 @Component({
   selector: 'ma-dashboard-page',
-  imports: [MapView, AlertsFeed, DetailPanel, RiskBadge],
+  imports: [MapView, AlertsFeed, DetailPanel, RiskBadge, AnimatedNumber],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './dashboard.page.html',
   styleUrl: './dashboard.page.scss',
@@ -39,7 +40,8 @@ export class DashboardPage {
   protected readonly marcadoresRiesgo = MARCADORES;
   protected readonly degradadoRiesgo = degradadoNucleo;
   protected readonly pausarOndas = signal(false);
-  protected readonly movimientoReducido = inject(MotionService).reducido;
+  private readonly motion = inject(MotionService);
+  protected readonly movimientoReducido = this.motion.reducido;
   protected readonly periodo = ventana(this.hoy, 7);
   protected readonly fechaLarga = fechaLarga;
   protected readonly dependencias = signal<DependenciaMapa[]>([]);
@@ -110,27 +112,36 @@ export class DashboardPage {
     this.visibles.update((v) => (activo ? NIVELES.filter((x) => x === n || v.includes(x)) : v.filter((x) => x !== n)));
   }
 
-  /** Clic en el mapa: abre el panel una sola vez (la V1 lo abría hasta 3 veces). */
-  protected seleccionar(codigo: string): void {
+  /**
+   * Clic en el mapa: abre el panel una sola vez (la V1 lo abría hasta 3 veces).
+   * Al abrirlo cambia el layout (el mapa cede ancho), así que ese paso se anima como transición de vista.
+   * Devuelve una promesa que resuelve cuando termina la animación, para encadenar el vuelo del mapa.
+   */
+  protected seleccionar(codigo: string): Promise<void> {
     const foco = document.activeElement;
     if (foco instanceof HTMLElement && !foco.closest('#panel-detalle')) {
       this.focoAnterior = foco;
       this.regresoAAlertas = Boolean(foco.closest('ma-alerts-feed'));
     }
-    if (!this.seleccionado()) this.encuadreAnterior = this.mapa()?.encuadreActual();
-    this.seleccionado.set(codigo);
-    requestAnimationFrame(() => document.getElementById('panel-titulo')?.focus({ preventScroll: true }));
+    const abriendo = !this.seleccionado();
+    if (abriendo) this.encuadreAnterior = this.mapa()?.encuadreActual();
+    const aplicar = () => this.seleccionado.set(codigo);
+    let resultado: ResultadoTransicion = { aplicado: Promise.resolve(), terminado: Promise.resolve() };
+    if (abriendo) resultado = this.motion.transicion(aplicar);
+    else aplicar();
+    const { aplicado, terminado } = resultado;
+    // El foco pasa al título del panel en cuanto existe en el DOM, sin esperar al final de la animación
+    void aplicado.then(() => document.getElementById('panel-titulo')?.focus({ preventScroll: true }));
+    return terminado;
   }
 
   /** Lista RF-004: centra el mapa y abre el análisis. */
   protected desdeLista(codigo: string): void {
-    this.seleccionar(codigo);
-    this.centrarEnEscritorio(codigo, true);
+    void this.seleccionar(codigo).then(() => this.centrarEnEscritorio(codigo, true));
   }
 
   protected desdeMapa(codigo: string): void {
-    this.seleccionar(codigo);
-    this.centrarEnEscritorio(codigo, false);
+    void this.seleccionar(codigo).then(() => this.centrarEnEscritorio(codigo, false));
   }
 
   protected desdeBusqueda(codigo: string): void {
@@ -139,13 +150,17 @@ export class DashboardPage {
   }
 
   protected cerrarPanel(): void {
-    this.seleccionado.set(null);
     const destino = this.focoAnterior;
-    requestAnimationFrame(() => {
-      if (this.encuadreAnterior) this.mapa()?.restaurarEncuadre(this.encuadreAnterior);
-      this.encuadreAnterior = undefined;
+    const { aplicado, terminado } = this.motion.transicion(() => this.seleccionado.set(null));
+    // El foco vuelve al disparador en cuanto el mapa reaparece; el encuadre se restaura al terminar la animación
+    void aplicado.then(() => {
       if (destino?.isConnected && destino !== document.body) destino.focus();
       else (document.getElementById(this.regresoAAlertas ? 'ver-alertas' : 'buscar-puesto') ?? document.getElementById('buscar-puesto'))?.focus();
+    });
+    void terminado.then(() => {
+      // Si el usuario eligió otro puesto mientras tanto, no se pisa su encuadre
+      if (this.encuadreAnterior && !this.seleccionado()) this.mapa()?.restaurarEncuadre(this.encuadreAnterior);
+      this.encuadreAnterior = undefined;
     });
   }
 

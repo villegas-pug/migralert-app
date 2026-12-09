@@ -278,6 +278,9 @@ export class SeriesChart {
             symbolSize: 9,
             itemStyle: { color: '#ef4444', borderColor: '#ffffff', borderWidth: 1 },
             z: 5,
+            // Primera carga: los puntos de anomalía aparecen cuando la línea ya pasó por ellos
+            animationDuration: MOVIMIENTO.lento,
+            animationDelay: (indice: number) => MOVIMIENTO.lento + indice * 14,
           },
         ],
       },

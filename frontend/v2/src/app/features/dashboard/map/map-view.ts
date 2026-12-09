@@ -19,7 +19,7 @@ import type { ExpressionSpecification, GeoJSONSource, Map as MlMap, StyleSpecifi
 import { AlertasApiService } from '../../../core/api/alertas-api.service';
 import { estiloMarcador } from '../../../core/domain/risk';
 import { DependenciaMapa, GeoJsonFeatureCollection, NivelRiesgo } from '../../../core/models/api.models';
-import { MotionService, MOVIMIENTO } from '../../../core/ui/motion';
+import { MotionService, MOVIMIENTO, suavizarSalida } from '../../../core/ui/motion';
 import { Tema } from '../../../core/ui/theme.service';
 import { RiskBadge } from '../../../shared/ui/risk-badge';
 import { RiskSummary } from '../risk-summary';
@@ -32,6 +32,7 @@ const ESTILOS: Record<Tema, string> = {
 const CENTRO_PERU: [number, number] = [-75, -9.5];
 const ZOOM_INICIAL = 5;
 const LIMITES_PERU: [[number, number], [number, number]] = [[-81.6, -18.5], [-68.5, 0]];
+const ECO_MS = 450;
 const ANILLOS = Math.max(...Object.values(MARCADORES).map(p => p.anillos));
 type PuestoProyectado = { codigo: string; nombre: string; riesgo: NivelRiesgo; x: number; y: number };
 type GrupoPuestos = { principal: PuestoProyectado; puestos: PuestoProyectado[]; conteos: Record<NivelRiesgo, number>; x: number; y: number; panelX: number; panelY: number };
@@ -250,6 +251,10 @@ export class MapView {
   private readonly actualizarVisibilidad = () => this.sincronizarOndas();
   /** Intensidad global de las ondas (0–1): permite aparecer y apagarse con suavidad. */
   private intensidad = 0;
+  private ecoAnimacion = 0;
+  private ecoInicio = 0;
+  private readonly ecoCodigos = new Set<string>();
+  private riesgoPrevio = new Map<string, NivelRiesgo>();
 
   constructor() {
     afterNextRender(() => void this.iniciar());
@@ -257,6 +262,7 @@ export class MapView {
     this.destroyRef.onDestroy(() => {
       document.removeEventListener('visibilitychange', this.actualizarVisibilidad);
       cancelAnimationFrame(this.animacion);
+      cancelAnimationFrame(this.ecoAnimacion);
       clearTimeout(this.esperaFicha);
       this.observador?.disconnect();
       this.map?.remove();
@@ -273,6 +279,10 @@ export class MapView {
       const visibles = this.visibles();
       if (!this.listo()) return;
       untracked(() => this.actualizarDensidad(datos, visibles));
+    });
+    effect(() => {
+      const datos = this.datosMapa();
+      untracked(() => this.detectarAscensos(datos));
     });
     effect(() => {
       const visibles = this.visibles();
@@ -303,7 +313,7 @@ export class MapView {
       // Destino ya visible y cercano: desplazamiento corto en lugar de un vuelo completo
       this.map.easeTo({
         center: d.coordenadas, zoom, essential: true,
-        duration: MOVIMIENTO.lento * 2, easing: (t) => 1 - Math.pow(1 - t, 3),
+        duration: MOVIMIENTO.lento * 2, easing: suavizarSalida,
       });
     } else {
       this.map.flyTo({ center: d.coordenadas, zoom, essential: true, maxDuration: 1400 });
@@ -317,9 +327,12 @@ export class MapView {
   }
 
   restaurarEncuadre(encuadre: NonNullable<ReturnType<MapView['encuadreActual']>>): void {
-    this.map?.stop();
-    this.map?.resize();
-    this.map?.jumpTo(encuadre);
+    const map = this.map;
+    if (!map) return;
+    map.stop();
+    map.resize();
+    if (this.reducirMovimiento()) map.jumpTo(encuadre);
+    else map.easeTo({ ...encuadre, essential: true, duration: MOVIMIENTO.lento * 2, easing: suavizarSalida });
   }
 
   encuadrarPeru(): void {
@@ -514,6 +527,18 @@ export class MapView {
         'circle-stroke-width': 1.5,
       },
     });
+    // Eco de un solo anillo (confirma un clic o avisa de un aumento de riesgo); sin filtro no dibuja nada
+    map.addLayer({
+      id: 'eco', type: 'circle', source: 'alertas',
+      filter: ['==', ['get', 'codigo'], ''],
+      paint: {
+        'circle-radius': ['get', 'radioEstatico'],
+        'circle-opacity': 0,
+        'circle-stroke-color': ['get', 'onda'],
+        'circle-stroke-width': 2,
+        'circle-stroke-opacity': 0,
+      },
+    });
     this.listo.set(true);
     this.aplicarFiltros(this.visibles(), this.seleccionado());
     this.actualizarDensidad();
@@ -608,6 +633,47 @@ export class MapView {
       this.hayOndas = Boolean(activos.length);
       this.sincronizarOndas();
     }
+  }
+
+  /** Anillo único de ~450 ms sobre los puestos indicados. Sin movimiento reducido ni pestaña oculta. */
+  private emitirEco(codigos: string[]): void {
+    const map = this.map;
+    if (!map?.getLayer('eco') || !codigos.length || this.reducirMovimiento() || document.hidden) return;
+    for (const codigo of codigos) this.ecoCodigos.add(codigo);
+    this.ecoInicio = performance.now();
+    map.setFilter('eco', ['in', ['get', 'codigo'], ['literal', [...this.ecoCodigos]]]);
+    cancelAnimationFrame(this.ecoAnimacion);
+    const paso = (ahora: number) => {
+      const actual = this.map;
+      if (!actual?.getLayer('eco')) return;
+      const progreso = Math.min(1, Math.max(0, (ahora - this.ecoInicio) / ECO_MS));
+      actual.setPaintProperty('eco', 'circle-radius', ['*', ['get', 'radioEstatico'], 0.6 + 0.9 * suavizarSalida(progreso)]);
+      actual.setPaintProperty('eco', 'circle-stroke-opacity', 0.9 * (1 - progreso));
+      actual.setPaintProperty('eco', 'circle-stroke-width', 2 - progreso);
+      if (progreso < 1) {
+        this.ecoAnimacion = requestAnimationFrame(paso);
+      } else {
+        this.ecoCodigos.clear();
+        actual.setFilter('eco', ['==', ['get', 'codigo'], '']);
+      }
+    };
+    this.zona.runOutsideAngular(() => { this.ecoAnimacion = requestAnimationFrame(paso); });
+  }
+
+  /** Tras cada refresco, emite un eco sobre los puestos que suben de nivel o aparecen con alerta. */
+  private detectarAscensos(datos: FeatureCollection<Point, PropiedadesMarcador>): void {
+    const actual = new Map(datos.features.map((f) => [f.properties.codigo, f.properties.riesgo] as const));
+    if (this.riesgoPrevio.size) {
+      const visibles = this.visibles();
+      const suben = [...actual]
+        .filter(([codigo, riesgo]) => {
+          const previo = this.riesgoPrevio.get(codigo);
+          return visibles.includes(riesgo) && MARCADORES[riesgo].prioridad > (previo ? MARCADORES[previo].prioridad : 0);
+        })
+        .map(([codigo]) => codigo);
+      this.emitirEco(suben);
+    }
+    this.riesgoPrevio = actual;
   }
 
   private apagarOndas(map: MlMap): void {
@@ -739,7 +805,10 @@ export class MapView {
         .filter(p => distancia(p, e.point) <= tolerancia)
         .sort((a, b) => distancia(a, e.point) - distancia(b, e.point))[0];
       this.cerrarSelector(false);
-      if (cercano) this.seleccionar.emit(cercano.codigo);
+      if (cercano) {
+        this.emitirEco([cercano.codigo]);
+        this.seleccionar.emit(cercano.codigo);
+      }
     });
   }
 
@@ -762,6 +831,7 @@ export class MapView {
   }
 
   protected elegirPuesto(codigo: string): void {
+    this.emitirEco([codigo]);
     this.cerrarSelector();
     this.seleccionar.emit(codigo);
   }

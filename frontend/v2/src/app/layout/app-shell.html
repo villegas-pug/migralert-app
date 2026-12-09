@@ -1,7 +1,18 @@
 <header class="header" [class.header--sala]="theme.modoSala()">
   <a class="brand" routerLink="/" aria-label="Migraciones Perú · MigrAlert, ir al geovisor">
     <img src="images/logow.png" alt="Migraciones Perú" class="brand__logo" width="300" height="89" />
-    <span class="brand__name">MigrAlert</span>
+    <span class="brand__producto">
+      <svg class="brand__icono" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true" focusable="false">
+        <rect width="64" height="64" rx="14" fill="#1a4594" />
+        <circle cx="32" cy="32" r="9" fill="#ef4444" />
+        <circle class="brand__anillo" cx="32" cy="32" r="16" fill="none" stroke="#1c9bc2" stroke-width="4" />
+        <circle class="brand__anillo brand__anillo--ext" cx="32" cy="32" r="24" fill="none" stroke="#a5c76b" stroke-width="3" opacity="0.8" />
+      </svg>
+      <span class="brand__texto">
+        <span class="brand__name">Migr<span class="brand__acento">Alert</span></span>
+        <span class="brand__lema">Monitoreo de anomalías migratorias</span>
+      </span>
+    </span>
   </a>
 
   <div class="header__actions">

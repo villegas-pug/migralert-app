@@ -35,13 +35,60 @@
     width: auto;
     object-fit: contain;
   }
-  &__name {
+  &__producto {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     border-left: 1px solid #405463;
     padding-left: 10px;
+  }
+  &__icono {
+    display: block;
+    flex-shrink: 0;
+  }
+  &__texto {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+  &__name {
     font-weight: 700;
     font-size: 1.22rem;
     letter-spacing: -0.04em;
   }
+  &__acento {
+    color: #71decf;
+  }
+  &__lema {
+    display: none;
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    color: #b2d5da;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 1280px) {
+  .brand__lema { display: block; }
+}
+
+/* Pulso de los anillos al pasar el cursor o enfocar con teclado */
+@media (prefers-reduced-motion: no-preference) {
+  .brand__anillo {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .brand:hover .brand__anillo,
+  .brand:focus-visible .brand__anillo {
+    animation: ma-marca-pulso calc(var(--dur-slow) * 2) var(--ease-out) 1;
+  }
+  .brand:hover .brand__anillo--ext,
+  .brand:focus-visible .brand__anillo--ext {
+    animation-delay: var(--dur-fast);
+  }
+}
+@keyframes ma-marca-pulso {
+  50% { transform: scale(1.14); }
 }
 
 .header__actions {
@@ -206,7 +253,9 @@
 @media (max-width: 599px) {
   .brand__logo { height: 34px; }
   .brand { gap: 6px; }
-  .brand__name { font-size: .95rem; padding-left: 6px; }
+  .brand__producto { gap: 6px; padding-left: 6px; }
+  .brand__icono { width: 24px; height: 24px; }
+  .brand__name { font-size: .95rem; }
   .header { gap: 4px; padding-inline: 8px; }
   .user-menu__name {
     display: none;
@@ -214,4 +263,8 @@
   .header__actions { gap: 4px; }
   .user-menu__btn { min-width: 44px; justify-content: center; padding-inline: 8px; }
   .user-menu__btn .fa-chevron-down { display: none; }
+}
+
+@media (max-width: 379px) {
+  .brand__texto { display: none; }
 }

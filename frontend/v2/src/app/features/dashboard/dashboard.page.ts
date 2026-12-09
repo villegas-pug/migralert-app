@@ -9,7 +9,7 @@ import { ThemeService } from '../../core/ui/theme.service';
 import { environment } from '../../../environments/environment';
 import { RiskBadge } from '../../shared/ui/risk-badge';
 import { AlertsFeed } from './feed/alerts-feed';
-import { MapView } from './map/map-view';
+import { MapView, SIMBOLOS_RIESGO } from './map/map-view';
 import { DetailPanel } from './panel/detail-panel';
 
 const REFRESCO_MS = 30_000; // igual que la V1
@@ -34,6 +34,9 @@ export class DashboardPage {
   private readonly hoy = inject(RELOJ)();
 
   protected readonly niveles = NIVELES;
+  protected readonly simbolosRiesgo = SIMBOLOS_RIESGO;
+  protected readonly pausarOndas = signal(false);
+  protected readonly movimientoReducido = signal(matchMedia('(prefers-reduced-motion: reduce)').matches);
   protected readonly periodo = ventana(this.hoy, 7);
   protected readonly fechaLarga = fechaLarga;
   protected readonly dependencias = signal<DependenciaMapa[]>([]);

@@ -1,12 +1,12 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, computed, effect, inject, input, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { LineChart, ScatterChart } from 'echarts/charts';
-import { DataZoomComponent, GridComponent, LegendComponent, MarkAreaComponent, TooltipComponent } from 'echarts/components';
+import { DataZoomComponent, GridComponent, LegendComponent, MarkAreaComponent, MarkLineComponent, TooltipComponent } from 'echarts/components';
 import * as echarts from 'echarts/core';
 import { CanvasRenderer } from 'echarts/renderers';
 import { fechaCorta, parseIsoLocal } from '../../../core/domain/fechas';
 import { Tema } from '../../../core/ui/theme.service';
 
-echarts.use([LineChart, ScatterChart, GridComponent, TooltipComponent, LegendComponent, DataZoomComponent, MarkAreaComponent, CanvasRenderer]);
+echarts.use([LineChart, ScatterChart, GridComponent, TooltipComponent, LegendComponent, DataZoomComponent, MarkAreaComponent, MarkLineComponent, CanvasRenderer]);
 
 export interface PuntoSerie {
   fecha: string; // YYYY-MM-DD
@@ -22,30 +22,63 @@ export interface PuntoSerie {
   template: `
     <div #grafico class="grafico" role="img" [attr.aria-label]="descripcion()"></div>
     @if (detalleDia(); as dia) {
-      <div class="dia">
-        <div class="dia__valor" aria-live="polite">
+      <section class="dia" aria-label="Registro diario">
+        <div class="dia__nav">
+          <button type="button" class="btn btn--sm" aria-label="Día anterior" [disabled]="indiceActivo() === 0" (click)="seleccionar(indiceActivo() - 1)">‹</button>
           <strong>{{ dia.fecha }}</strong>
-          <span class="dia__cifra">{{ dia.registros }}</span>
-          @if (dia.variacion) { <span class="dia__variacion">{{ dia.variacion }}</span> }
-          <span [class.anomalia]="dia.anomalia">{{ dia.estado }}</span>
+          <button type="button" class="btn btn--sm" aria-label="Día siguiente" [disabled]="indiceActivo() === puntos().length - 1" (click)="seleccionar(indiceActivo() + 1)">›</button>
+          <button #elegir type="button" class="btn btn--sm dia__elegir" aria-haspopup="dialog" (click)="fechas.showModal()">
+            <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Elegir fecha
+          </button>
         </div>
-        <label class="dia__selector">
-          Explorar fecha
-          <input type="range" min="0" [max]="puntos().length - 1" [value]="indiceActivo()"
-            [attr.aria-valuetext]="dia.fecha" (input)="fechaActiva.set(+$any($event.target).value)" />
-        </label>
-      </div>
+        <div class="dia__valor" aria-live="polite">
+          <span class="dia__cifra">{{ dia.registros }}</span>
+          <span [class.anomalia]="dia.anomalia">{{ dia.estado }}</span>
+          @if (dia.variacion) { <span class="dia__variacion">{{ dia.variacion }}</span> }
+          @if (fueraDelZoom()) { <span>Fecha fuera del tramo ampliado</span> }
+        </div>
+      </section>
+      <dialog #fechas class="fechas" aria-labelledby="fechas-historico" (close)="elegir.focus()">
+        <header>
+          <h4 id="fechas-historico">Elegir fecha · últimos 30 días</h4>
+          <button autofocus type="button" class="btn btn--sm" aria-label="Cerrar calendario" (click)="fechas.close()">×</button>
+        </header>
+        <p class="fechas__leyenda">● Anomalía · – Sin dato</p>
+        <div class="fechas__dias">
+          @for (punto of puntos(); track punto.fecha; let i = $index) {
+            <button type="button" class="btn btn--sm" [attr.aria-pressed]="i === indiceActivo()"
+              [attr.aria-label]="etiquetaFecha(i)" (click)="seleccionar(i); fechas.close()">
+              {{ fechaCorta(punto.fecha) }}
+              @if (punto.anomalia) { <span class="anomalia" aria-hidden="true">●</span> }
+              @else if (punto.registros === null) { <span aria-hidden="true">–</span> }
+            </button>
+          }
+        </div>
+      </dialog>
     }
   `,
   styles: `
-    :host { display: block; min-width: 0; }
+    :host { display: flex; flex-direction: column; min-width: 0; gap: 5px; }
     .grafico { width: 100%; height: clamp(240px, 34dvh, 340px); }
-    .dia { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); }
-    .dia__valor, .dia__selector { display: grid; flex: 1 1 140px; gap: 2px; min-width: 0; color: var(--text-muted); font-size: var(--fs-xs); }
+    .dia { display: grid; gap: 4px; padding: 6px 8px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    .dia__nav, .dia__valor { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; font-size: var(--fs-xs); }
+    .dia__nav .btn { padding-inline: 7px; }
+    .dia__elegir { margin-inline-start: auto; }
+    .dia__valor { color: var(--text-muted); }
     .dia__cifra { font-size: var(--fs-md); font-weight: 700; color: var(--text); }
     .dia__variacion { color: var(--accent); }
-    .dia .anomalia { color: var(--risk-high-text); font-weight: 650; }
-    input { width: 100%; accent-color: var(--accent); }
+    .anomalia { color: var(--risk-high-text); font-weight: 650; }
+    .fechas { width: min(440px, calc(100% - 24px)); max-height: calc(100dvh - 24px); color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 12px; box-shadow: var(--shadow); }
+    .fechas::backdrop { background: rgb(0 0 0 / .24); }
+    .fechas header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .fechas__leyenda { font-size: var(--fs-xs); color: var(--text-muted); }
+    .fechas__dias { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+    .fechas__dias .btn { padding-inline: 2px; }
+    .fechas__dias [aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); }
+    @media (min-width: 1280px) and (min-height: 600px) {
+      :host { flex: 1; min-height: 0; }
+      .grafico { flex: 1 1 0; height: auto; min-height: 130px; }
+    }
   `,
 })
 export class SeriesChart {
@@ -53,8 +86,19 @@ export class SeriesChart {
   readonly flujo = input.required<string>();
   readonly tema = input<Tema>('dark');
   private readonly el = viewChild.required<ElementRef<HTMLDivElement>>('grafico');
-  protected readonly fechaActiva = signal<number | null>(null);
-  protected readonly indiceActivo = computed(() => Math.min(this.puntos().length - 1, this.fechaActiva() ?? this.puntos().length - 1));
+  private readonly fechaActiva = signal<string | null>(null);
+  protected readonly fechaCorta = fechaCorta;
+  private readonly tramo = signal({ start: 0, end: 100 });
+  protected readonly indiceActivo = computed(() => {
+    const indice = this.puntos().findIndex(punto => punto.fecha === this.fechaActiva());
+    return indice >= 0 ? indice : this.puntos().length - 1;
+  });
+  protected readonly fueraDelZoom = computed(() => {
+    const { start, end } = this.tramo();
+    const ultimo = Math.max(0, this.puntos().length - 1);
+    const indice = this.indiceActivo();
+    return indice < Math.round(start * ultimo / 100) || indice > Math.round(end * ultimo / 100);
+  });
   protected readonly detalleDia = computed(() => this.resumenDia(this.indiceActivo()));
   private readonly fechaCompleta = new Intl.DateTimeFormat('es-PE', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
   private readonly fechaBreve = new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short' });
@@ -77,7 +121,11 @@ export class SeriesChart {
         if (!this.chart?.containPixel({ gridIndex: 0 }, [offsetX, offsetY])) return;
         const [coordenada] = this.chart.convertFromPixel({ gridIndex: 0 }, [offsetX, offsetY]);
         const indice = Math.round(coordenada);
-        if (indice >= 0 && indice < this.puntos().length) this.fechaActiva.set(indice);
+        this.seleccionar(indice);
+      });
+      this.chart.on('datazoom', () => {
+        const zoom = (this.chart?.getOption() as { dataZoom?: { start: number; end: number }[] })?.dataZoom?.[0];
+        if (zoom) this.tramo.set({ start: zoom.start, end: zoom.end });
       });
       const ro = new ResizeObserver(() => this.chart?.resize());
       ro.observe(this.el().nativeElement);
@@ -90,11 +138,34 @@ export class SeriesChart {
     effect(() => {
       this.puntos();
       this.fechaActiva.set(null);
+      this.tramo.set({ start: 0, end: 100 });
     });
     effect(() => {
       this.puntos();
       this.tema();
-      this.dibujar();
+      untracked(() => this.dibujar());
+    });
+    effect(() => {
+      this.dibujarFecha(this.fueraDelZoom() ? -1 : this.indiceActivo());
+    });
+  }
+
+  protected seleccionar(indice: number): void {
+    const punto = this.puntos()[indice];
+    if (punto) this.fechaActiva.set(punto.fecha);
+  }
+
+  protected etiquetaFecha(indice: number): string {
+    const dia = this.resumenDia(indice);
+    return dia ? `${dia.fecha} · ${dia.registros} · ${dia.estado}` : '';
+  }
+
+  private dibujarFecha(indice: number): void {
+    const punto = this.puntos()[indice];
+    this.chart?.setOption({
+      series: [{ id: 'registros', markLine: { silent: true, symbol: 'none', label: { show: false },
+        lineStyle: { color: this.tema() === 'dark' ? '#a5bac5' : '#4b6270', type: 'dashed' },
+        data: punto ? [{ xAxis: indice }] : [] } }],
     });
   }
 
@@ -135,7 +206,7 @@ export class SeriesChart {
         backgroundColor: 'transparent',
         textStyle: { color: texto, fontFamily: "'Inter Variable', Inter, system-ui, sans-serif" },
         animation: !matchMedia('(prefers-reduced-motion: reduce)').matches,
-        grid: { left: 52, right: 13, top: 43, bottom: 42 },
+        grid: { left: 47, right: 13, top: 39, bottom: 37 },
         legend: { top: 4, left: 'center', textStyle: { color: tenue, fontSize: 11 }, itemWidth: 12, itemHeight: 9 },
         tooltip: {
           trigger: 'axis',
@@ -178,6 +249,7 @@ export class SeriesChart {
         ],
         series: [
           {
+            id: 'registros',
             name: 'Registros',
             type: 'line',
             data: p.map((x) => x.registros),
@@ -205,5 +277,6 @@ export class SeriesChart {
       },
       { notMerge: true },
     );
+    this.dibujarFecha(this.fueraDelZoom() ? -1 : this.indiceActivo());
   }
 }

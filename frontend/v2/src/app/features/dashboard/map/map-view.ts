@@ -13,7 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import type { Feature, FeatureCollection, Point } from 'geojson';
-import type { ExpressionSpecification, FilterSpecification, GeoJSONSource, Map as MlMap, StyleSpecification } from 'maplibre-gl';
+import type { ExpressionSpecification, GeoJSONSource, Map as MlMap, StyleSpecification } from 'maplibre-gl';
 import { AlertasApiService } from '../../../core/api/alertas-api.service';
 import { estiloMarcador, radioPixeles } from '../../../core/domain/risk';
 import { DependenciaMapa, GeoJsonFeatureCollection, NivelRiesgo } from '../../../core/models/api.models';
@@ -23,6 +23,7 @@ import { RiskSummary } from '../risk-summary';
 
 /** Colores únicos del sistema de diseño (la clasificación sale de nivel_info, como en la V1). */
 export const COLOR_RIESGO: Record<NivelRiesgo, string> = { Alto: '#dc2626', Medio: '#f59e0b', Bajo: '#16a34a' };
+export const SIMBOLOS_RIESGO: Record<NivelRiesgo, string> = { Alto: '▲', Medio: '◆', Bajo: '●' };
 
 const ESTILOS: Record<Tema, string> = {
   dark: 'https://tiles.openfreemap.org/styles/dark',
@@ -31,8 +32,12 @@ const ESTILOS: Record<Tema, string> = {
 const CENTRO_PERU: [number, number] = [-75, -9.5];
 const ZOOM_INICIAL = 5;
 const LIMITES_PERU: [[number, number], [number, number]] = [[-81.6, -18.5], [-68.5, 0]];
-const PERIODO_PULSO_MS = 2400;
 const ANILLOS = 3;
+const ONDAS = {
+  Alto: { periodo: 2800, anillos: 3, alcance: 1.25, opacidad: .66 },
+  Medio: { periodo: 4000, anillos: 2, alcance: .86, opacidad: .49 },
+  Bajo: { periodo: 6000, anillos: 1, alcance: .55, opacidad: .34 },
+};
 
 /** Estilo local (sin red) usado si el basemap externo no responde. */
 function estiloRespaldo(tema: Tema): StyleSpecification {
@@ -60,6 +65,7 @@ export function aGeoJson(deps: DependenciaMapa[]): FeatureCollection<Point> {
         riesgo: estilo.nivelRiesgo,
         color: COLOR_RIESGO[estilo.nivelRiesgo],
         radio: radioPixeles(estilo.size) * 0.55,
+        fase: Array.from(d.codigo).reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) % 101, 0) / 101,
         total: d.alertas.total,
       },
     });
@@ -118,6 +124,8 @@ export class MapView {
   readonly visibles = input.required<NivelRiesgo[]>();
   readonly seleccionado = input<string | null>(null);
   readonly tema = input<Tema>('dark');
+  readonly pausarOndas = input(false);
+  readonly movimientoReducido = output<boolean>();
   readonly seleccionar = output<string>();
   readonly interaccion = output<boolean>();
 
@@ -131,6 +139,7 @@ export class MapView {
   private departamentos: GeoJsonFeatureCollection | null = null;
   private temaAplicado: Tema | null = null;
   private animacion = 0;
+  private anchoVisible = 0;
   private observador?: ResizeObserver;
   private readonly ancla = signal<{ codigo: string; x: number; y: number; izquierda: boolean } | null>(null);
   private sobreCodigo: string | null = null;
@@ -144,11 +153,21 @@ export class MapView {
   });
   private readonly destroyRef = inject(DestroyRef);
   private readonly listo = signal(false);
-  private readonly reducirMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private readonly preferenciaMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
+  private readonly reducirMovimiento = signal(this.preferenciaMovimiento.matches);
+  private readonly actualizarMovimiento = () => {
+    this.reducirMovimiento.set(this.preferenciaMovimiento.matches);
+    this.movimientoReducido.emit(this.reducirMovimiento());
+  };
+  private readonly actualizarVisibilidad = () => this.sincronizarOndas();
 
   constructor() {
     afterNextRender(() => void this.iniciar());
+    this.preferenciaMovimiento.addEventListener('change', this.actualizarMovimiento);
+    document.addEventListener('visibilitychange', this.actualizarVisibilidad);
     this.destroyRef.onDestroy(() => {
+      this.preferenciaMovimiento.removeEventListener('change', this.actualizarMovimiento);
+      document.removeEventListener('visibilitychange', this.actualizarVisibilidad);
       cancelAnimationFrame(this.animacion);
       clearTimeout(this.esperaFicha);
       this.observador?.disconnect();
@@ -171,6 +190,9 @@ export class MapView {
       const tema = this.tema();
       if (this.listo() && tema !== this.temaAplicado) void this.cargarEstilo(tema);
     });
+    effect(() => {
+      if (this.listo()) this.sincronizarOndas();
+    });
   }
 
   /** Centra el mapa en un puesto (lista rotativa RF-004). */
@@ -183,7 +205,7 @@ export class MapView {
       center: d.coordenadas,
       zoom: acercar ? Math.max(this.map.getZoom(), 8) : this.map.getZoom(),
       essential: true,
-      duration: this.reducirMovimiento ? 0 : 950,
+      duration: this.reducirMovimiento() ? 0 : 950,
     });
   }
 
@@ -257,7 +279,14 @@ export class MapView {
       // Cada carga de estilo (inicial o cambio de tema) vuelve a instalar las capas propias
       this.map.on('style.load', () => this.instalarCapas());
       this.registrarEventos();
-      this.observador = new ResizeObserver(() => this.redimensionar());
+      this.observador = new ResizeObserver(([entry]) => {
+        const ancho = entry.contentRect.width;
+        if (Boolean(ancho) !== Boolean(this.anchoVisible)) {
+          this.anchoVisible = ancho;
+          this.sincronizarOndas();
+        }
+        this.redimensionar();
+      });
       this.observador.observe(this.contenedor().nativeElement);
       this.encuadrarPeru();
     } catch (e) {
@@ -339,7 +368,9 @@ export class MapView {
           'circle-opacity': 0,
           'circle-stroke-color': ['get', 'color'],
           'circle-stroke-width': 1.3,
-          'circle-stroke-opacity': this.reducirMovimiento && i === 0 ? 0.45 : 0,
+          'circle-stroke-opacity': 0,
+          'circle-stroke-opacity-transition': { duration: 0, delay: 0 },
+          'circle-radius-transition': { duration: 0, delay: 0 },
           'circle-pitch-alignment': 'map',
         },
       });
@@ -367,13 +398,24 @@ export class MapView {
         'circle-stroke-width': 1.2,
       },
     });
-    if (this.reducirMovimiento) {
-      // Movimiento reducido: halo estático en lugar de los anillos animados
-      map.setPaintProperty('pulso-0', 'circle-radius', ['*', ['get', 'radio'], 1.8]);
+    for (const [nivel, glifo] of Object.entries(SIMBOLOS_RIESGO)) {
+      const lienzo = document.createElement('canvas');
+      lienzo.width = lienzo.height = 24;
+      const ctx = lienzo.getContext('2d')!;
+      ctx.font = 'bold 20px system-ui';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = nivel === 'Medio' ? '#172331' : '#ffffff';
+      ctx.fillText(glifo, 12, 12);
+      map.addImage('simbolo-' + nivel, ctx.getImageData(0, 0, 24, 24), { pixelRatio: 2 });
     }
+    map.addLayer({
+      id: 'simbolos-riesgo', type: 'symbol', source: 'alertas',
+      layout: { 'icon-image': ['concat', 'simbolo-', ['get', 'riesgo']], 'icon-allow-overlap': true, 'icon-ignore-placement': true },
+    });
     this.listo.set(true);
     this.aplicarFiltros(this.visibles(), this.seleccionado());
-    if (!this.reducirMovimiento) this.animar();
+    this.sincronizarOndas();
   }
 
   private aplicarFiltros(visibles: NivelRiesgo[], sel: string | null): void {
@@ -381,26 +423,48 @@ export class MapView {
     if (!map?.getLayer('alertas-circulo')) return;
     const porRiesgo: ExpressionSpecification = ['in', ['get', 'riesgo'], ['literal', visibles]];
     map.setFilter('alertas-circulo', porRiesgo);
-    // RF-003: anillos solo en riesgo Medio y Alto
-    const pulso: FilterSpecification = ['all', porRiesgo, ['in', ['get', 'riesgo'], ['literal', ['Medio', 'Alto']]]];
-    for (let i = 0; i < ANILLOS; i++) map.setFilter(`pulso-${i}`, pulso);
+    map.setFilter('simbolos-riesgo', porRiesgo);
+    for (let i = 0; i < ANILLOS; i++) map.setFilter(`pulso-${i}`, porRiesgo);
     map.setFilter('seleccion', ['all', porRiesgo, ['==', ['get', 'codigo'], sel ?? '']]);
   }
 
-  /** RF-003: 3 anillos desfasados que crecen de 1× a 2,5× y se desvanecen. */
-  private animar(): void {
+  private sincronizarOndas(): void {
+    const estaticas = this.pausarOndas() || this.reducirMovimiento();
+    cancelAnimationFrame(this.animacion);
+    const map = this.map;
+    if (!map?.getLayer('pulso-0') || !this.listo() || !this.anchoVisible || document.hidden) return;
+    if (estaticas) {
+      map.setPaintProperty('pulso-0', 'circle-radius', ['+', ['get', 'radio'], 4]);
+      map.setPaintProperty('pulso-0', 'circle-stroke-opacity', .55);
+      for (let i = 1; i < ANILLOS; i++) map.setPaintProperty(`pulso-${i}`, 'circle-stroke-opacity', 0);
+      return;
+    }
+    let ultimo = -Infinity;
     const paso = (ahora: number) => {
-      const map = this.map;
-      if (map?.getLayer('pulso-0') && this.listo()) {
+      if (!map.getLayer('pulso-0') || !this.listo()) return;
+      if (ahora - ultimo >= 33) {
+        ultimo = ahora;
         for (let i = 0; i < ANILLOS; i++) {
-          const p = ((ahora % PERIODO_PULSO_MS) / PERIODO_PULSO_MS + i / ANILLOS) % 1;
-          map.setPaintProperty(`pulso-${i}`, 'circle-radius', ['*', ['get', 'radio'], 1 + 1.5 * p]);
-          map.setPaintProperty(`pulso-${i}`, 'circle-stroke-opacity', 0.55 * (1 - p));
+          const perfil = (onda: typeof ONDAS.Alto): { radio: ExpressionSpecification | number; opacidad: ExpressionSpecification | number } => {
+            if (i >= onda.anillos) return { radio: 1, opacidad: 0 };
+            const tiempo: ExpressionSpecification = ['%', ['+', ahora % onda.periodo, ['*', ['get', 'fase'], onda.periodo]], onda.periodo];
+            const progreso: ExpressionSpecification = ['/', ['-', tiempo, i * 240], 1240];
+            return {
+              radio: ['+', 1, ['*', ['min', 1, ['max', 0, progreso]], onda.alcance]],
+              opacidad: ['interpolate', ['linear'], progreso, -.01, 0, .07, onda.opacidad, 1, 0],
+            };
+          };
+          const alto = perfil(ONDAS.Alto);
+          const medio = perfil(ONDAS.Medio);
+          const bajo = perfil(ONDAS.Bajo);
+          const radio: ExpressionSpecification = ['match', ['get', 'riesgo'], 'Alto', alto.radio, 'Medio', medio.radio, 'Bajo', bajo.radio, 1];
+          const opacidad: ExpressionSpecification = ['match', ['get', 'riesgo'], 'Alto', alto.opacidad, 'Medio', medio.opacidad, 'Bajo', bajo.opacidad, 0];
+          map.setPaintProperty(`pulso-${i}`, 'circle-radius', ['*', ['get', 'radio'], radio]);
+          map.setPaintProperty(`pulso-${i}`, 'circle-stroke-opacity', opacidad);
         }
       }
       this.animacion = requestAnimationFrame(paso);
     };
-    cancelAnimationFrame(this.animacion);
     this.animacion = requestAnimationFrame(paso);
   }
 

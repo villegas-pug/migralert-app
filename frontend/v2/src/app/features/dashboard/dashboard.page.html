@@ -1,23 +1,20 @@
 <div class="geovisor" [class.geovisor--con-panel]="depSeleccionada()">
-  <header class="workspace" [class.workspace--sala]="theme.modoSala()">
-    <div>
-      <div class="workspace__section"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Monitoreo nacional</div>
+  <div class="console">
+    <section class="resumen" aria-label="Controles del geovisor">
+    <div class="workspace__title">
       <h1>Geovisor de anomalías</h1>
+      <div class="workspace__section">Monitoreo nacional</div>
     </div>
     <div class="workspace__actions">
       <div class="workspace__period">
         <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
-        <span><small>Periodo de análisis</small><strong>{{ fechaLarga(periodo.desde) }} – {{ fechaLarga(periodo.hasta) }}</strong></span>
+        <strong [title]="'Periodo de análisis · ' + fechaLarga(periodo.desde) + ' – ' + fechaLarga(periodo.hasta)">{{ fechaLarga(periodo.desde).slice(0, 5) }} – {{ fechaLarga(periodo.hasta).slice(0, 5) }}</strong>
       </div>
-      <button type="button" class="btn btn--sm" (click)="alternarSala()" [attr.aria-pressed]="theme.modoSala()">
+      <button type="button" class="btn btn--sm" (click)="alternarSala()" [attr.aria-pressed]="theme.modoSala()" aria-label="Modo sala">
         <i class="fa-solid" [class.fa-tv]="!theme.modoSala()" [class.fa-right-from-bracket]="theme.modoSala()" aria-hidden="true"></i>
-        {{ theme.modoSala() ? 'Salir de modo sala' : 'Modo sala' }}
+        <span class="sala-texto">{{ theme.modoSala() ? 'Salir de modo sala' : 'Modo sala' }}</span>
       </button>
     </div>
-  </header>
-
-  <div class="console">
-    <section class="resumen" aria-label="Controles del mapa">
       <fieldset class="leyenda">
         <legend class="sr-only">Mostrar puestos por nivel de riesgo</legend>
         <span class="leyenda__titulo" aria-hidden="true">Riesgo</span>
@@ -25,7 +22,7 @@
           <label class="leyenda__item">
             <input class="sr-only" type="checkbox" [checked]="visibles().includes(n)" (change)="alternarNivel(n, $any($event.target).checked)" />
             <span class="leyenda__control">
-              <span class="dot dot--{{ n }}" aria-hidden="true"></span>{{ n }}
+              <span class="risk-symbol risk-symbol--{{ n }}" aria-hidden="true">{{ simbolosRiesgo[n] }}</span>{{ n }}
               <strong>{{ actualizado() ? conteo()[n] : '—' }}</strong>
             </span>
           </label>
@@ -82,7 +79,8 @@
       <div class="contexto-mapa">
       <div class="area__mapa">
         <ma-map-view [dependencias]="dependencias()" [visibles]="visibles()" [seleccionado]="seleccionado()"
-          [tema]="theme.tema()" (seleccionar)="desdeMapa($event)" (interaccion)="mapaEnUso.set($event)" />
+          [tema]="theme.tema()" [pausarOndas]="pausarOndas()" (movimientoReducido)="movimientoReducido.set($event)"
+          (seleccionar)="desdeMapa($event)" (interaccion)="mapaEnUso.set($event)" />
         @if (!cargando() && !error() && (!dependencias().length || !visibles().length)) {
           <div class="vacio chip" role="status">
             <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
@@ -93,9 +91,13 @@
           <button type="button" class="btn btn--sm" (click)="vistaNacional()">
             <i class="fa-solid fa-crosshairs" aria-hidden="true"></i> Vista nacional
           </button>
+          <button type="button" class="btn btn--sm" aria-label="Pausar ondas de riesgo" title="Pausar ondas de riesgo"
+            [attr.aria-pressed]="pausarOndas() || movimientoReducido()" [disabled]="movimientoReducido()" (click)="pausarOndas.set(!pausarOndas())">
+            <i class="fa-solid" [class.fa-play]="pausarOndas() || movimientoReducido()" [class.fa-pause]="!pausarOndas() && !movimientoReducido()" aria-hidden="true"></i>
+          </button>
           <details class="map-info">
             <summary title="Cómo leer el mapa" aria-label="Cómo leer el mapa"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></summary>
-            <p>El color muestra el riesgo. El tamaño combina nivel de riesgo y cantidad de anomalías. Los pulsos destacan los niveles medio y alto.</p>
+            <p>▲ Alto · ◆ Medio · ● Bajo. Las ondas son más intensas en riesgo alto. El tamaño combina el nivel de riesgo y la cantidad de anomalías.</p>
           </details>
         </div>
       </div>

@@ -49,7 +49,7 @@ export class DetailPanel {
   protected readonly registros = signal<Record<string, number | null>>({});
   protected readonly vistaHistorica = signal(true);
   protected readonly pagina = signal(0);
-  private readonly tamanoPagina = 4;
+  private readonly tamanoPagina = signal(4);
   protected readonly seleccion = signal<SerieConRiesgo | null>(null);
   protected readonly puntos = signal<PuntoSerie[] | null>(null);
   protected readonly cargandoGrafico = signal(false);
@@ -62,10 +62,10 @@ export class DetailPanel {
   private readonly codigoPuesto = computed(() => this.dependencia().sIdDependencia);
   protected readonly riesgoPuesto = computed(() => estiloMarcador(this.dependencia())?.nivelRiesgo ?? 'Bajo');
   protected readonly tabla = computed(() => calcularTablaSeries(this.detalle(), this.nacionalidad(), this.hoy));
-  protected readonly totalPaginas = computed(() => Math.max(1, Math.ceil(this.tabla().seriesParaRenderizar.length / this.tamanoPagina)));
+  protected readonly totalPaginas = computed(() => Math.max(1, Math.ceil(this.tabla().seriesParaRenderizar.length / this.tamanoPagina())));
   protected readonly seriesPagina = computed(() => {
-    const inicio = this.pagina() * this.tamanoPagina;
-    return this.tabla().seriesParaRenderizar.slice(inicio, inicio + this.tamanoPagina);
+    const inicio = this.pagina() * this.tamanoPagina();
+    return this.tabla().seriesParaRenderizar.slice(inicio, inicio + this.tamanoPagina());
   });
   private readonly formatoDia = new Intl.DateTimeFormat('es-PE', { weekday: 'short' });
   protected diaSemana(fecha: string): string {
@@ -79,6 +79,22 @@ export class DetailPanel {
   );
 
   constructor() {
+    const bajo = matchMedia('(min-width: 1280px) and (min-height: 600px) and (max-height: 679px)');
+    const medio = matchMedia('(min-width: 1280px) and (min-height: 680px) and (max-height: 759px)');
+    const ajustar = () => {
+      const tamano = bajo.matches ? 2 : medio.matches ? 3 : 4;
+      if (tamano === this.tamanoPagina()) return;
+      const serie = this.seleccion()?.serie.clave;
+      const indice = this.tabla().seriesParaRenderizar.findIndex(fila => fila.serie.clave === serie);
+      const posicion = indice >= 0 ? indice : this.pagina() * this.tamanoPagina();
+      this.tamanoPagina.set(tamano);
+      this.pagina.set(Math.min(this.totalPaginas() - 1, Math.floor(posicion / tamano)));
+    };
+    for (const media of [bajo, medio]) {
+      media.addEventListener('change', ajustar);
+      this.destroyRef.onDestroy(() => media.removeEventListener('change', ajustar));
+    }
+    ajustar();
     // Una sola petición por apertura del panel (la V1 la repetía hasta 3 veces: P3).
     // Se observa solo el código: el refresco de 30 s del mapa trae objetos nuevos del mismo puesto
     // y no debe reiniciar el panel (filtro, gráfico ni envío en curso).
@@ -150,7 +166,7 @@ export class DetailPanel {
     const actual = this.seleccion()?.serie.clave;
     const indice = visibles.findIndex((fila) => fila.serie.clave === actual);
     if (indice >= 0) {
-      this.pagina.set(Math.floor(indice / this.tamanoPagina));
+      this.pagina.set(Math.floor(indice / this.tamanoPagina()));
       return;
     }
     if (visibles[0]) this.seleccionar(visibles[0], false);

@@ -51,12 +51,26 @@
 .info-serie { display: flex; flex-wrap: wrap; gap: 6px 15px; margin: 8px 0; }
 .info-serie dt { font-size: var(--fs-xs); color: var(--text-muted); }
 .info-serie dd { margin: 0; font-size: var(--fs-sm); }
-.consulta summary { cursor: pointer; color: var(--accent); font-size: var(--fs-sm); }
-@media (min-width: 1280px) {
+.fechas-compartidas { display: none; }
+@media (min-width: 1280px) and (min-height: 600px) {
+  :host { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  .cabecera { padding: 6px 8px; gap: 4px 8px; }
+  .cabecera__detalle { flex-basis: 190px; }
+  .cabecera__detalle h2 { font-size: 1.12rem; line-height: 1.2; }
+  .cabecera__resumen { flex: 1 1 175px; }
+  .cuerpo { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; padding: 0; }
+  .analisis { flex: 1; min-height: 0; }
+  .analisis > section { min-height: 0; padding: 8px 10px; }
+  .semana { overflow: auto; }
+  .barra { margin-bottom: 4px; }
+  .historico__serie, .guia { margin-block: 3px 5px; }
+  .info-serie { margin: 0 0 4px; gap: 2px 12px; }
+  .banda-semana, .tarjetas time { display: none; }
+  .fechas-compartidas { display: block; padding: 0 9px 3px 11px; }
   .vistas { display: none; }
-  .analisis--doble { display: grid; grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); gap: 12px; }
-  .analisis.analisis--doble .semana, .analisis.analisis--doble .historico { display: block; }
-  .analisis--doble .historico { border-left: 1px solid var(--border); padding-left: 12px; }
+  .analisis--doble { display: grid; grid-template-columns: minmax(0, 32fr) minmax(0, 38fr); grid-template-rows: minmax(0, 1fr); }
+  .analisis.analisis--doble .semana { display: block; }
+  .analisis.analisis--doble .historico { display: flex; flex-direction: column; border-left: 1px solid var(--border); }
 }
 @media (max-width: 599px) {
   .cabecera, .cuerpo { padding: 8px; }
@@ -68,11 +82,10 @@
 }
 
 .retorno { display: none; }
-@media (max-width: 1279px) {
+@media (max-width: 1279px), (max-height: 599px) {
   .regresar--escritorio { display: none; }
   .retorno { display: block; position: sticky; top: var(--header-h); z-index: 6; padding-inline: 8px; background: var(--surface); border-bottom: 1px solid var(--border); }
   :host-context([data-sala='true']) .retorno { top: 0; }
 }
 
 .banda-semana__titulo { display: flex; justify-content: space-between; align-items: center; gap: 5px; }
-@media (min-width: 1280px) { .banda-semana__leyenda { display: none; } }

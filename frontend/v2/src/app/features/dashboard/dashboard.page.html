@@ -22,7 +22,8 @@
           <label class="leyenda__item">
             <input class="sr-only" type="checkbox" [checked]="visibles().includes(n)" (change)="alternarNivel(n, $any($event.target).checked)" />
             <span class="leyenda__control">
-              <span class="risk-symbol risk-symbol--{{ n }}" aria-hidden="true">{{ simbolosRiesgo[n] }}</span>{{ n }}
+              <span class="risk-symbol" aria-hidden="true"><span [style.--diametro.px]="marcadoresRiesgo[n].radio * 2"
+                [style.background-color]="coloresRiesgo[n]"></span></span>{{ n }}
               <strong>{{ actualizado() ? conteo()[n] : '—' }}</strong>
             </span>
           </label>
@@ -97,7 +98,7 @@
           </button>
           <details class="map-info">
             <summary title="Cómo leer el mapa" aria-label="Cómo leer el mapa"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></summary>
-            <p>▲ Alto · ◆ Medio · ● Bajo. Las ondas son más intensas en riesgo alto. El tamaño combina el nivel de riesgo y la cantidad de anomalías.</p>
+            <p>El tamaño del núcleo indica el riesgo. Las ondas más amplias corresponden a riesgo alto. Selecciona +N para ver los puestos superpuestos.</p>
           </details>
         </div>
       </div>

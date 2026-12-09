@@ -194,9 +194,12 @@
   .contexto-mapa { display: none; }
 }
 :host-context([data-sala='true']) .geovisor--con-panel { height: auto; min-height: 100dvh; }
-.risk-symbol--Alto { color: var(--risk-high-text); }
-.risk-symbol--Medio { color: var(--risk-mid-text); }
-.risk-symbol--Bajo { color: var(--risk-low-text); }
+.risk-symbol {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  > span { width: var(--diametro); height: var(--diametro); border-radius: 50%; }
+}
 
 @media (min-width: 1280px) and (min-height: 600px) {
   .geovisor--con-panel {

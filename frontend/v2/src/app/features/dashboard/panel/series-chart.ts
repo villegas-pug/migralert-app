@@ -4,6 +4,7 @@ import { DataZoomComponent, GridComponent, LegendComponent, MarkAreaComponent, M
 import * as echarts from 'echarts/core';
 import { CanvasRenderer } from 'echarts/renderers';
 import { fechaCorta, parseIsoLocal } from '../../../core/domain/fechas';
+import { MotionService, MOVIMIENTO } from '../../../core/ui/motion';
 import { Tema } from '../../../core/ui/theme.service';
 
 echarts.use([LineChart, ScatterChart, GridComponent, TooltipComponent, LegendComponent, DataZoomComponent, MarkAreaComponent, MarkLineComponent, CanvasRenderer]);
@@ -107,6 +108,7 @@ export class SeriesChart {
   private readonly porcentaje = new Intl.NumberFormat('es-PE', { style: 'percent', maximumFractionDigits: 1, signDisplay: 'exceptZero' });
   private chart: echarts.ECharts | null = null;
   private readonly destroyRef = inject(DestroyRef);
+  private readonly motion = inject(MotionService);
 
   protected readonly descripcion = () => {
     const p = this.puntos();
@@ -205,7 +207,11 @@ export class SeriesChart {
       {
         backgroundColor: 'transparent',
         textStyle: { color: texto, fontFamily: "'Inter Variable', Inter, system-ui, sans-serif" },
-        animation: !matchMedia('(prefers-reduced-motion: reduce)').matches,
+        animation: !this.motion.reducido(),
+        animationDuration: MOVIMIENTO.lento * 2,
+        animationDurationUpdate: MOVIMIENTO.lento,
+        animationEasing: 'cubicOut',
+        animationEasingUpdate: 'cubicOut',
         grid: { left: 47, right: 13, top: 39, bottom: 37 },
         legend: { top: 4, left: 'center', textStyle: { color: tenue, fontSize: 11 }, itemWidth: 12, itemHeight: 9 },
         tooltip: {
@@ -216,7 +222,7 @@ export class SeriesChart {
           borderColor: rejilla,
           textStyle: { color: texto },
           show: matchMedia('(hover: hover) and (pointer: fine)').matches,
-          transitionDuration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.14,
+          transitionDuration: this.motion.reducido() ? 0 : MOVIMIENTO.rapido / 1000,
           padding: [10, 13],
           borderRadius: 8,
           formatter: (params: unknown) => {

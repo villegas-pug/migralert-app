@@ -28,12 +28,12 @@ export const NIVELES_MARCADOR: NivelRiesgo[] = ['Alto', 'Medio', 'Bajo'];
 export const MARCADORES: Record<NivelRiesgo, RiskMarkerConfig> = {
   Alto: {
     prioridad: 3, radio: 10, centro: 3, anillo: 1.5, halo: 30, desenfoque: 12, opacidadHalo: .30,
-    radioOnda: 46, radioEstatico: 18, periodo: 2500, duracion: 2500, desfase: 1250, anillos: 2, opacidad: .85, trazo: 1.8,
+    radioOnda: 46, radioEstatico: 18, periodo: 3000, duracion: 3000, desfase: 1000, anillos: 3, opacidad: .85, trazo: 1.8,
     color: '#EF4444', luminoso: '#FF6B6B', luz: '#FFE4E6', profundo: '#B91C1C', onda: '#FF4D5E',
   },
   Medio: {
     prioridad: 2, radio: 7, centro: 2, anillo: 1, halo: 19, desenfoque: 8, opacidadHalo: .20,
-    radioOnda: 28, radioEstatico: 12, periodo: 4000, duracion: 2400, desfase: 0, anillos: 1, opacidad: .60, trazo: 1.2,
+    radioOnda: 28, radioEstatico: 12, periodo: 4000, duracion: 2800, desfase: 2000, anillos: 2, opacidad: .60, trazo: 1.2,
     color: '#F59E0B', luminoso: '#FBBF24', luz: '#FEF3C7', profundo: '#B45309', onda: '#FFB020',
   },
   Bajo: {

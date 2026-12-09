@@ -5,6 +5,7 @@ import { AlertasApiService } from '../../core/api/alertas-api.service';
 import { RELOJ, fechaLarga, ventana } from '../../core/domain/fechas';
 import { estiloMarcador } from '../../core/domain/risk';
 import { DependenciaMapa, NivelRiesgo } from '../../core/models/api.models';
+import { MotionService } from '../../core/ui/motion';
 import { ThemeService } from '../../core/ui/theme.service';
 import { environment } from '../../../environments/environment';
 import { RiskBadge } from '../../shared/ui/risk-badge';
@@ -38,7 +39,7 @@ export class DashboardPage {
   protected readonly marcadoresRiesgo = MARCADORES;
   protected readonly degradadoRiesgo = degradadoNucleo;
   protected readonly pausarOndas = signal(false);
-  protected readonly movimientoReducido = signal(matchMedia('(prefers-reduced-motion: reduce)').matches);
+  protected readonly movimientoReducido = inject(MotionService).reducido;
   protected readonly periodo = ventana(this.hoy, 7);
   protected readonly fechaLarga = fechaLarga;
   protected readonly dependencias = signal<DependenciaMapa[]>([]);

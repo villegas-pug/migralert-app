@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, signal, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, output } from '@angular/core';
 import { estiloMarcador } from '../../../core/domain/risk';
 import { DependenciaMapa, NivelRiesgo } from '../../../core/models/api.models';
+import { MotionService } from '../../../core/ui/motion';
 import { RiskBadge } from '../../../shared/ui/risk-badge';
 
 const PESO: Record<NivelRiesgo, number> = { Alto: 3, Medio: 2, Bajo: 1 };
@@ -33,9 +34,9 @@ const ROTACION_MS = 5000;
       } @else if (!items().length) {
         <p class="feed__estado" role="status">Sin alertas para los niveles seleccionados</p>
       } @else {
-        <ul class="feed__turno">
+        <ul class="feed__turno" [style.--dir]="direccion()">
           @for (it of ventana(); track it.puesto.codigo) {
-            <li>
+            <li [style.--i]="$index">
               <button type="button" class="feed__puesto" [attr.aria-current]="it.puesto.codigo === seleccionado() ? 'true' : null"
                 (click)="elegir.emit(it.puesto.codigo)">
                 <strong>{{ it.puesto.nombre }}</strong>
@@ -86,7 +87,10 @@ export class AlertsFeed {
   readonly error = input('');
   readonly mapaEnUso = input(false);
 
-  protected readonly pausada = signal(matchMedia('(prefers-reduced-motion: reduce)').matches);
+  private readonly motion = inject(MotionService);
+  protected readonly pausada = signal(this.motion.reducido());
+  /** Sentido del último cambio de página (1 = siguiente, -1 = anterior): orienta la animación de entrada. */
+  protected readonly direccion = signal(1);
   protected readonly listaAbierta = signal(false);
   readonly compacto = input(false);
   private readonly tamano = signal(this.tamanoTurno());
@@ -111,6 +115,11 @@ export class AlertsFeed {
   protected readonly ventana = computed(() => this.items().slice(this.inicio(), this.inicio() + this.visibles()));
 
   constructor() {
+    // Si el usuario activa «reducir movimiento» con la página abierta, la rotación se pausa.
+    // Al desactivarlo no se reanuda sola: se respeta la decisión manual de pausa.
+    effect(() => {
+      if (this.motion.reducido()) this.pausada.set(true);
+    });
     const id = setInterval(() => {
       if (!this.pausada() && !this.punteroDentro() && !this.focoDentro() && !this.listaAbierta() && !this.mapaEnUso() && this.paginas() > 1) {
         this.mover(1);
@@ -121,6 +130,7 @@ export class AlertsFeed {
 
   protected mover(paso: number): void {
     const total = this.paginas();
+    this.direccion.set(paso < 0 ? -1 : 1);
     this.pagina.update((pagina) => (pagina + paso + total) % total);
   }
 

@@ -80,7 +80,7 @@
       <div class="contexto-mapa">
       <div class="area__mapa">
         <ma-map-view [dependencias]="dependencias()" [visibles]="visibles()" [seleccionado]="seleccionado()"
-          [tema]="theme.tema()" [actualizado]="actualizado()" [pausarOndas]="pausarOndas()" (movimientoReducido)="movimientoReducido.set($event)"
+          [tema]="theme.tema()" [actualizado]="actualizado()" [pausarOndas]="pausarOndas()"
           (seleccionar)="desdeMapa($event)" (interaccion)="mapaEnUso.set($event)" />
         @if (!cargando() && !error() && (!dependencias().length || !visibles().length)) {
           <div class="vacio chip" role="status">

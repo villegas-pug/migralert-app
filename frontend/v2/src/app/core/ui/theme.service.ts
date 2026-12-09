@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, effect, inject, signal } from '@angular/core';
+import { MotionService } from './motion';
 
 export type Tema = 'dark' | 'light';
 const CLAVE = 'ma.tema';
@@ -11,6 +12,7 @@ const CLAVE = 'ma.tema';
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   private readonly doc = inject(DOCUMENT);
+  private readonly motion = inject(MotionService);
   private readonly preferencia = signal<Tema | null>(leer());
   private readonly porDefecto = signal<Tema>('dark');
   readonly modoSala = signal(false);
@@ -32,7 +34,17 @@ export class ThemeService {
 
   alternar(): void {
     const nuevo: Tema = this.tema() === 'dark' ? 'light' : 'dark';
-    this.preferencia.set(nuevo);
+    const aplicar = () => {
+      this.preferencia.set(nuevo);
+      // El efecto que escribe data-theme corre después; aquí se aplica ya para que la captura «nueva» sea correcta
+      this.doc.documentElement.dataset['theme'] = nuevo;
+    };
+    // Fundido entre temas con View Transitions; sin soporte o con movimiento reducido, cambio directo
+    if (typeof this.doc.startViewTransition === 'function' && !this.motion.reducido()) {
+      this.doc.startViewTransition(aplicar);
+    } else {
+      aplicar();
+    }
     try {
       localStorage.setItem(CLAVE, nuevo);
     } catch {

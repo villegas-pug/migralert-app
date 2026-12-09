@@ -53,6 +53,7 @@
 
 .on-header {
   color: #fff;
+  transition: background var(--transition);
   &:hover {
     background: rgb(255 255 255 / 0.12) !important;
   }
@@ -77,6 +78,7 @@
     text-decoration: none;
     font-size: var(--fs-sm);
     font-weight: 600;
+    transition: background var(--transition), color var(--transition);
     &:hover {
       background: rgb(255 255 255 / 0.12);
     }
@@ -140,6 +142,7 @@
       font-size: var(--fs-sm);
       text-align: left;
       cursor: pointer;
+      transition: background var(--transition);
       &:hover {
         background: var(--surface-2);
       }

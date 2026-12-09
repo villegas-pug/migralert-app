@@ -12,7 +12,7 @@ import { ToastService } from './core/ui/toast.service';
     <router-outlet />
     <div class="toasts" aria-live="polite" aria-atomic="false">
       @for (t of toasts.toasts(); track t.id) {
-        <div class="alert alert--{{ t.tipo }} toast" role="status">
+        <div class="alert alert--{{ t.tipo }} toast ma-emerge" animate.leave="ma-salida" role="status">
           <span>{{ t.texto }}</span>
           <button type="button" class="btn btn--ghost btn--sm" (click)="toasts.cerrar(t.id)" aria-label="Cerrar aviso">
             <i class="fa-solid fa-xmark" aria-hidden="true"></i>

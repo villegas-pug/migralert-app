@@ -20,7 +20,13 @@
     flex: 1;
     min-width: 0;
     gap: 6px;
-    li { flex: 1; min-width: 0; }
+    li {
+      flex: 1;
+      min-width: 0;
+      /* Entrada escalonada: cada tarjeta nueva llega desde el sentido de la navegación */
+      animation: feed-entra var(--dur-base) var(--ease-out) both;
+      animation-delay: calc(var(--i, 0) * 40ms);
+    }
   }
   &__puesto {
     display: grid;
@@ -36,6 +42,7 @@
     font-size: var(--fs-xs);
     text-align: left;
     cursor: pointer;
+    transition: background var(--transition), border-color var(--transition);
     > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     span { color: var(--text-muted); }
     &:hover, &[aria-current='true'] { background: var(--accent-soft); border-color: var(--accent); }
@@ -55,6 +62,8 @@
     background: var(--surface);
     box-shadow: var(--shadow);
     ul { padding: 5px; display: grid; gap: 4px; }
+    /* Al dejar de estar [hidden] el elemento vuelve a pintarse y la animación se reinicia */
+    &:not([hidden]) { animation: feed-lista-entra var(--dur-base) var(--ease-out); }
   }
   &__cabecera { position: sticky; top: 0; justify-content: space-between; padding-left: 10px; background: var(--surface); }
 }
@@ -64,6 +73,16 @@
   .feed__todas span, .feed__registros { display: none; }
   .feed__controles .btn { min-height: 44px; min-width: 34px; }
   .feed__todas { padding-inline: 6px; }
+}
+
+@keyframes feed-entra {
+  from { opacity: 0; translate: calc(var(--dir, 1) * 12px) 0; }
+}
+@keyframes feed-lista-entra {
+  from { opacity: 0; translate: 0 var(--shift-sm); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feed__turno li, .feed__lista { animation: none; }
 }
 
 :host { container-type: inline-size; }

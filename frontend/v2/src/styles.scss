@@ -38,7 +38,15 @@
   --header-h: 68px;
   --focus-ring: 0 0 0 3px color-mix(in srgb, var(--brand-teal) 70%, transparent);
   --font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  --transition: 160ms ease;
+  /* Movimiento: única fuente de duraciones y curvas (espejo TS en core/ui/motion.ts) */
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+  --dur-slow: 280ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --shift-sm: 6px;
+  --transition: var(--dur-base) var(--ease-standard);
 }
 
 /* ---------- Tema oscuro (por defecto en el geovisor) ---------- */
@@ -543,6 +551,25 @@ a {
   }
 }
 
+/* ---------- Movimiento: utilidades de entrada y salida ---------- */
+/* Usan las propiedades individuales translate/scale para no pisar los transform de posicionamiento. */
+.ma-emerge {
+  transition: opacity var(--dur-base) var(--ease-out), translate var(--dur-base) var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    translate: 0 var(--shift-sm);
+  }
+}
+.ma-salida {
+  animation: ma-salida var(--dur-fast) var(--ease-in) forwards;
+}
+@keyframes ma-salida {
+  to {
+    opacity: 0;
+    translate: 0 var(--shift-sm);
+  }
+}
+
 /* ---------- Diálogos nativos (<dialog>) ---------- */
 dialog.modal {
   border: 1px solid var(--border);
@@ -553,8 +580,33 @@ dialog.modal {
   width: min(520px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
   box-shadow: var(--shadow);
+  opacity: 0;
+  scale: 0.98;
+  transition:
+    opacity var(--dur-base) var(--ease-out),
+    scale var(--dur-base) var(--ease-out),
+    display var(--dur-base) allow-discrete,
+    overlay var(--dur-base) allow-discrete;
+  &[open] {
+    opacity: 1;
+    scale: 1;
+    @starting-style {
+      opacity: 0;
+      scale: 0.98;
+    }
+  }
   &::backdrop {
+    background: rgb(2 6 23 / 0);
+    transition:
+      background var(--dur-base) var(--ease-standard),
+      display var(--dur-base) allow-discrete,
+      overlay var(--dur-base) allow-discrete;
+  }
+  &[open]::backdrop {
     background: rgb(2 6 23 / 0.6);
+    @starting-style {
+      background: rgb(2 6 23 / 0);
+    }
   }
   .modal__header {
     display: flex;
@@ -582,6 +634,13 @@ dialog.modal {
   }
 }
 
+/* ---------- Cambio de tema: fundido suave (View Transitions) ---------- */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease-standard);
+}
+
 /* ---------- Movimiento reducido ---------- */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -591,6 +650,11 @@ dialog.modal {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
 

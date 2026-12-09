@@ -19,6 +19,7 @@ import type { ExpressionSpecification, GeoJSONSource, Map as MlMap, StyleSpecifi
 import { AlertasApiService } from '../../../core/api/alertas-api.service';
 import { estiloMarcador } from '../../../core/domain/risk';
 import { DependenciaMapa, GeoJsonFeatureCollection, NivelRiesgo } from '../../../core/models/api.models';
+import { MotionService, MOVIMIENTO } from '../../../core/ui/motion';
 import { Tema } from '../../../core/ui/theme.service';
 import { RiskBadge } from '../../../shared/ui/risk-badge';
 import { RiskSummary } from '../risk-summary';
@@ -92,7 +93,7 @@ export function aGeoJson(deps: DependenciaMapa[]): FeatureCollection<Point, Prop
         (click)="abrirSelector(grupo)">+{{ grupo.puestos.length - 1 }}</button>
     }
     @if (selector(); as grupo) {
-      <section class="selector-puestos" aria-label="Puestos superpuestos" [style.left.px]="grupo.panelX" [style.top.px]="grupo.panelY">
+      <section class="selector-puestos ma-emerge" animate.leave="ma-salida" aria-label="Puestos superpuestos" [style.left.px]="grupo.panelX" [style.top.px]="grupo.panelY">
         <header><strong>{{ grupo.puestos.length }} puestos superpuestos</strong>
           <button #cerrarGrupo type="button" class="btn btn--sm" aria-label="Cerrar selector de puestos" (click)="cerrarSelector()">×</button>
         </header>
@@ -150,7 +151,9 @@ export function aGeoJson(deps: DependenciaMapa[]): FeatureCollection<Point, Prop
       background: rgb(16 35 46 / .93); color: #f1f5f9; border-radius: 9px; padding: 2px 6px;
       min-width: 23px; min-height: 22px; font-size: var(--fs-xs); font-weight: 700; cursor: pointer;
       line-height: 1; box-shadow: 0 1px 4px rgb(0 0 0 / .25);
+      transition: background var(--transition), border-color var(--transition);
     }
+    .grupo:hover { background: rgb(16 35 46); border-color: var(--accent); }
     .grupo:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .selector-puestos {
       position: absolute; z-index: 4; transform: translateX(-50%);
@@ -168,6 +171,7 @@ export function aGeoJson(deps: DependenciaMapa[]): FeatureCollection<Point, Prop
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       width: 100%; padding: 8px 12px; text-align: left; font: inherit; color: inherit;
       background: transparent; border: 0; border-top: 1px solid var(--border); cursor: pointer;
+      transition: background var(--transition);
     }
     .selector-puestos li button:hover, .selector-puestos li button:focus-visible { background: var(--accent-soft); outline-offset: -2px; }
     .selector-puestos small { color: var(--text-muted); }
@@ -177,7 +181,7 @@ export function aGeoJson(deps: DependenciaMapa[]): FeatureCollection<Point, Prop
       max-height: calc(100% - 16px); overflow: auto; padding: 14px;
       border: 1px solid var(--border); border-top-color: color-mix(in srgb, var(--ficha-riesgo) 48%, var(--border));
       border-radius: 12px; background: var(--surface); color: var(--text); box-shadow: var(--shadow);
-      transform: translateX(15px); animation: ficha-aparece 170ms ease-out;
+      transform: translateX(15px); animation: ficha-aparece var(--dur-base) var(--ease-out);
     }
     .ficha--izquierda { transform: translateX(calc(-100% - 15px)); }
     .ficha__cabecera { display: flex; gap: 10px; align-items: flex-start; font-size: var(--fs-sm); }
@@ -186,9 +190,9 @@ export function aGeoJson(deps: DependenciaMapa[]): FeatureCollection<Point, Prop
     .ficha__meta { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-bottom: 5px; color: var(--text-muted); font-size: var(--fs-xs); }
     .ficha p, .ficha__fecha { font-size: var(--fs-xs); color: var(--text-muted); margin: 0; }
     .ficha__fecha { display: block; margin-top: 6px; }
-    .ficha-salida { animation: ficha-sale 150ms ease-in; }
-    @keyframes ficha-aparece { from { opacity: 0; } }
-    @keyframes ficha-sale { to { opacity: 0; } }
+    .ficha-salida { animation: ficha-sale var(--dur-fast) var(--ease-in) forwards; }
+    @keyframes ficha-aparece { from { opacity: 0; translate: 0 4px; scale: .98; } }
+    @keyframes ficha-sale { to { opacity: 0; translate: 0 4px; scale: .98; } }
     @media (prefers-reduced-motion: reduce) { .ficha, .ficha-salida { animation: none; } }
     .aviso { position: absolute; inset: auto 16px 16px 16px; z-index: 2; }
     .respaldo { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 2; }
@@ -201,7 +205,6 @@ export class MapView {
   readonly tema = input<Tema>('dark');
   readonly actualizado = input<Date | null>(null);
   readonly pausarOndas = input(false);
-  readonly movimientoReducido = output<boolean>();
   readonly seleccionar = output<string>();
   readonly interaccion = output<boolean>();
 
@@ -243,20 +246,15 @@ export class MapView {
   });
   private readonly destroyRef = inject(DestroyRef);
   private readonly listo = signal(false);
-  private readonly preferenciaMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
-  private readonly reducirMovimiento = signal(this.preferenciaMovimiento.matches);
-  private readonly actualizarMovimiento = () => {
-    this.reducirMovimiento.set(this.preferenciaMovimiento.matches);
-    this.movimientoReducido.emit(this.reducirMovimiento());
-  };
+  private readonly reducirMovimiento = inject(MotionService).reducido;
   private readonly actualizarVisibilidad = () => this.sincronizarOndas();
+  /** Intensidad global de las ondas (0–1): permite aparecer y apagarse con suavidad. */
+  private intensidad = 0;
 
   constructor() {
     afterNextRender(() => void this.iniciar());
-    this.preferenciaMovimiento.addEventListener('change', this.actualizarMovimiento);
     document.addEventListener('visibilitychange', this.actualizarVisibilidad);
     this.destroyRef.onDestroy(() => {
-      this.preferenciaMovimiento.removeEventListener('change', this.actualizarMovimiento);
       document.removeEventListener('visibilitychange', this.actualizarVisibilidad);
       cancelAnimationFrame(this.animacion);
       clearTimeout(this.esperaFicha);
@@ -297,12 +295,19 @@ export class MapView {
     if (!d?.coordenadas || !this.map) return;
     this.ocultarFicha();
     this.map.resize();
-    this.map.flyTo({
-      center: d.coordenadas,
-      zoom: acercar ? Math.max(this.map.getZoom(), 8) : this.map.getZoom(),
-      essential: true,
-      duration: this.reducirMovimiento() ? 0 : 950,
-    });
+    const zoomActual = this.map.getZoom();
+    const zoom = acercar ? Math.max(zoomActual, 8) : zoomActual;
+    if (this.reducirMovimiento()) {
+      this.map.jumpTo({ center: d.coordenadas, zoom });
+    } else if (zoomActual >= 8 && this.map.getBounds().contains(d.coordenadas)) {
+      // Destino ya visible y cercano: desplazamiento corto en lugar de un vuelo completo
+      this.map.easeTo({
+        center: d.coordenadas, zoom, essential: true,
+        duration: MOVIMIENTO.lento * 2, easing: (t) => 1 - Math.pow(1 - t, 3),
+      });
+    } else {
+      this.map.flyTo({ center: d.coordenadas, zoom, essential: true, maxDuration: 1400 });
+    }
   }
 
   encuadreActual() {
@@ -605,29 +610,46 @@ export class MapView {
     }
   }
 
+  private apagarOndas(map: MlMap): void {
+    this.intensidad = 0;
+    for (let i = 0; i < ANILLOS; i++) map.setPaintProperty(`pulso-${i}`, 'circle-stroke-opacity', 0);
+  }
+
   private sincronizarOndas(): void {
-    const estaticas = this.pausarOndas() || this.reducirMovimiento();
+    const reducido = this.reducirMovimiento();
+    const estaticas = this.pausarOndas() || reducido;
     cancelAnimationFrame(this.animacion);
     const map = this.map;
     if (!map?.getLayer('pulso-0') || !this.listo() || !this.anchoVisible || document.hidden) return;
     map.setLayoutProperty('anillo-estatico', 'visibility', estaticas ? 'visible' : 'none');
-    if (estaticas || map.isMoving() || !this.hayOndas) {
-      for (let i = 0; i < ANILLOS; i++) map.setPaintProperty(`pulso-${i}`, 'circle-stroke-opacity', 0);
+    const activas = !estaticas && !map.isMoving() && this.hayOndas;
+    // Sin movimiento reducido las ondas aparecen y se apagan con un fundido; con él, cambio inmediato
+    if (!activas && (reducido || this.intensidad === 0)) {
+      this.apagarOndas(map);
       return;
     }
     let ultimo = -Infinity;
     const paso = (ahora: number) => {
       if (!map.getLayer('pulso-0') || !this.listo()) return;
-      if (ahora - ultimo >= 1000 / 30) {
+      const transcurrido = ahora - ultimo;
+      if (transcurrido >= 1000 / 30) {
+        const delta = Number.isFinite(transcurrido) ? transcurrido : 0;
         ultimo = ahora;
+        this.intensidad = activas
+          ? Math.min(1, this.intensidad + delta / MOVIMIENTO.lento)
+          : Math.max(0, this.intensidad - delta / MOVIMIENTO.base);
+        if (!activas && this.intensidad === 0) {
+          this.apagarOndas(map);
+          return;
+        }
         for (let i = 0; i < ANILLOS; i++) {
           const perfil = (onda: typeof MARCADORES.Alto): Record<'radio' | 'opacidad' | 'trazo', ExpressionSpecification | number> => {
             if (i >= onda.anillos) return { radio: 0, opacidad: 0, trazo: 0 };
             const tiempo: ExpressionSpecification = ['%', ['+', ahora % onda.periodo + onda.periodo - i * onda.desfase, ['*', ['get', 'fase'], onda.periodo]], onda.periodo];
             const progreso: ExpressionSpecification = ['/', tiempo, onda.duracion];
             return {
-              radio: ['*', onda.radioOnda - onda.radio, this.amplitudOnda, ['-', 1, ['^', ['-', 1, ['min', 1, progreso]], 2]]],
-              opacidad: ['interpolate', ['linear'], progreso, 0, 0, .12, onda.opacidad, .45, onda.opacidad * .6, 1, 0],
+              radio: ['*', onda.radioOnda - onda.radio, this.amplitudOnda, ['-', 1, ['^', ['-', 1, ['min', 1, progreso]], 3]]],
+              opacidad: ['interpolate', ['linear'], progreso, 0, 0, .1, onda.opacidad, .55, onda.opacidad * .55, 1, 0],
               trazo: ['interpolate', ['linear'], progreso, 0, onda.trazo, 1, onda.trazo * .5],
             };
           };
@@ -637,7 +659,7 @@ export class MapView {
           const radio: ExpressionSpecification = ['match', ['get', 'riesgo'], 'Alto', alto.radio, 'Medio', medio.radio, 'Bajo', bajo.radio, 0];
           const opacidad: ExpressionSpecification = ['match', ['get', 'riesgo'], 'Alto', alto.opacidad, 'Medio', medio.opacidad, 'Bajo', bajo.opacidad, 0];
           map.setPaintProperty(`pulso-${i}`, 'circle-radius', ['+', ['get', 'radio'], radio]);
-          map.setPaintProperty(`pulso-${i}`, 'circle-stroke-opacity', opacidad);
+          map.setPaintProperty(`pulso-${i}`, 'circle-stroke-opacity', ['*', this.intensidad, opacidad]);
           map.setPaintProperty(`pulso-${i}`, 'circle-stroke-width', ['match', ['get', 'riesgo'], 'Alto', alto.trazo, 'Medio', medio.trazo, 'Bajo', bajo.trazo, 0]);
         }
       }

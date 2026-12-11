@@ -33,24 +33,24 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
-    gap: 4px;
+    gap: 8px;
     width: 100%;
     height: 100%;
     min-height: 44px;
-    padding: 4px 8px;
+    padding: 10px;
     border: 1px solid var(--border);
     border-inline-start: 3px solid var(--color-riesgo);
     border-radius: var(--radius-sm);
     color: var(--text);
-    background: color-mix(in srgb, var(--surface-2) 94%, var(--color-riesgo) 6%);
+    background: var(--surface);
     font: inherit;
     font-size: var(--fs-xs);
     text-align: left;
     cursor: pointer;
     transition: border-color var(--transition);
-    &[data-riesgo='Alto'] { --color-riesgo: var(--risk-high); }
-    &[data-riesgo='Medio'] { --color-riesgo: var(--risk-mid); }
-    &[data-riesgo='Bajo'] { --color-riesgo: var(--risk-low); }
+    &[data-riesgo='Alto'] { --color-riesgo: var(--risk-high); --texto-riesgo: var(--risk-high-text); }
+    &[data-riesgo='Medio'] { --color-riesgo: var(--risk-mid); --texto-riesgo: var(--risk-mid-text); }
+    &[data-riesgo='Bajo'] { --color-riesgo: var(--risk-low); --texto-riesgo: var(--risk-low-text); }
     &:hover { border-color: var(--accent); border-inline-start-color: var(--color-riesgo); }
     &:focus-visible, &[aria-current='true'] {
       outline: 2px solid var(--accent);
@@ -61,33 +61,61 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    ma-risk-badge { flex-shrink: 0; }
+    .feed__riesgo { flex-shrink: 0; }
   }
-  &__nombre-puesto { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  &__puesto-titulo { display: grid; flex: 1; min-width: 0; color: var(--text-muted); }
+  &__nombre-puesto { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+  &__riesgo { font-size: var(--fs-xs); }
   &__secundario, &__nacionalidad, &__tipo-flujo, &__cantidad-cero { color: var(--text-muted); }
+  &__nacionalidad {
+    display: grid;
+    gap: 4px;
+    gap: 8px;
+  }
+  &__nacionalidad-titulo { display: flex; justify-content: space-between; align-items: center; gap: 5px; }
   &__nacionalidad strong { color: var(--text); }
+  &__registros {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 8px;
+    padding: 7px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-3);
+    font-weight: 600;
+    strong { margin-left: auto; color: var(--texto-riesgo); font-size: var(--fs-lg); font-variant-numeric: tabular-nums; }
+  }
+  &__registro-icono { padding: 8px; color: var(--texto-riesgo); background: color-mix(in srgb, var(--color-riesgo) 18%, transparent); border-radius: var(--radius-sm); }
+  &__registro-texto { display: grid; font-weight: 400; color: var(--text-muted); }
+  &__registro-texto span { color: var(--text); }
   &__flujos {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 4px;
   }
   &__flujo {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    padding: 3px 6px;
-    border: 1px solid var(--border);
+    padding: 8px;
     border-radius: var(--radius-sm);
-    background: var(--surface);
+    background: var(--surface-2);
     strong {
       margin-block-start: auto;
-      font-size: var(--fs-sm);
+      font-size: var(--fs-lg);
       font-variant-numeric: tabular-nums;
       overflow-wrap: anywhere;
     }
   }
-  &__total { background: var(--surface-3); font-weight: 700; }
   &__tipo-flujo { overflow-wrap: anywhere; }
+  &__flujo:first-child i { color: #20a6d9; }
+  &__flujo:last-child i { color: #ae8df2; }
+  &__distribucion { display: grid; gap: 3px; }
+  &__porcentajes { display: flex; justify-content: space-between; color: var(--text); }
+  &__barra { display: flex; overflow: hidden; height: 5px; background: var(--border); border-radius: 5px; }
+  &__barra span:first-child { background: #20a6d9; }
+  &__barra span:last-child { background: #ae8df2; }
+  &__leyenda { text-align: center; color: var(--text-muted); }
   &__controles { gap: 2px; flex-shrink: 0; }
   &__controles .btn--icon { width: 28px; padding: 0; }
   &__todas strong { color: var(--accent); }
@@ -132,9 +160,4 @@
   .feed__label { grid-row: 1; }
   .feed__turno, .feed__estado { grid-row: 2; }
   .feed__controles { grid-row: 3; justify-content: flex-end; flex-wrap: wrap; }
-}
-
-@container feed-card (width < 250px) {
-  .feed__flujos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .feed__total { grid-column: 1 / -1; }
 }

@@ -6,7 +6,7 @@ import { NivelRiesgo } from '../../../core/models/api.models';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class]': "'risk-badge--' + riesgo()" },
   template: `
-    <strong aria-hidden="true">{{ posicion() }}.º</strong>
+    <strong aria-hidden="true">#{{ posicion() }}</strong>
     <small class="sr-only">Posición {{ posicion() }} de {{ total() }}</small>
   `,
   styles: `

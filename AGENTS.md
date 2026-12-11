@@ -69,7 +69,8 @@ Los originales conservan el nombre y formato que entrega Meet.
 - Las funciones `*_saftm_n3`, `*_saftm_n4` y `*_saftm_n3_n4` siguen en el servicio, pero el mapa ya no las usa. `enviar_correo_alertas` aún consulta `saftm_tabla_n4`.
 - Nivel/riesgo: `outliers_arima` (o `outlier`, o `desviaciones >= 3` → 1) marca cada día anómalo. Por serie (`sTipo+sIdDependencia+sIdPaisNacionalidad+etareo+sSexo`) se calcula PF × PP → `calcular_semaforizacion_modelo_02` (1–2 Bajo, 3–4 Medio, mayores Alto). La dependencia toma el riesgo máximo de sus series. Modelo 01 queda como fallback. No existe columna `nivel` en estas tablas.
 - `GET /api/alertas/` es legacy (tabla `alertas`, con fallback a datos simulados). Si `alertas_db` falla, el mapa principal queda vacío.
-- Otras APIs: `/api/registros-serie/` (30 días), `/api/geojson/departamentos/` (sirve `backend/templates/webalertas/Departamentos.geojson`), `/api/enviar-correo/`, `/api/cambiar-contraseña/`.
+- Otras APIs: `/api/registros-serie/` (90 días por defecto y tope de 90, `DIAS_HISTORICO_MAX`), `/api/geojson/departamentos/` (sirve `backend/templates/webalertas/Departamentos.geojson`), `/api/enviar-correo/`, `/api/cambiar-contraseña/`.
+- El mapa solo pinta dependencias cuyo `Tipo` en `dependencias.csv` sea `PCM`, `PCF`, `CEBAF` o `PVM` (`es_punto_control_movimiento` en `core/dependencias_geo.py`, aplicado en `obtener_datos_mapa`); JZ y AAC se omiten. Cada punto expone `tipo`.
 - Coordenadas (`core/dependencias_geo.py`), por prioridad: `backend/dependencias.csv` (UTF-8 con fallback windows-1252; algunas filas con mojibake) → `backend/static/templates/webalertas/Sim_PtosControl.geojson` → `pg_dependencias_inei` + centroide del departamento. Se cachean en memoria: reinicia el servidor si cambian.
 - `core/tablas_referencia.py` (`TABLA_PAISES`, `TABLA_DEPENDENCIAS`) replica las tablas del script R; el formulario Fase 2 y los correos dependen de ella.
 

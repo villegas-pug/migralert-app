@@ -1113,7 +1113,9 @@ def obtener_alertas_desde_saftm_series_full_n4(fecha_desde=None, fecha_hasta=Non
                 query += " ORDER BY \"outlier\" DESC, \"dFechaControl\" DESC"
             elif 'desviaciones' in columnas:
                 query += " ORDER BY \"desviaciones\" DESC, \"dFechaControl\" DESC"
-            query += " LIMIT 10000"
+            # Con dependencia el volumen ya está acotado; sin ella se limita (mapa general)
+            if not dependencia:
+                query += " LIMIT 10000"
             
             logger.info(f"Ejecutando query: {query[:200]}... con params: {params}")
             cursor.execute(query, params)

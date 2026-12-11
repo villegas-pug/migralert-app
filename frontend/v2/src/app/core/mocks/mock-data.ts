@@ -21,7 +21,7 @@ import {
   UsuarioSesion,
 } from '../models/proposed.models';
 import { calcularPF, calcularPP, calcularPersistencia, riesgoDesdePR } from '../domain/risk';
-import { isoLocal, parseIsoLocal, ultimosDias } from '../domain/fechas';
+import { DIAS_HISTORICO, isoLocal, parseIsoLocal, ultimosDias } from '../domain/fechas';
 import puestosJson from './fixtures/puestos.json';
 
 interface PuestoFixture {
@@ -49,7 +49,11 @@ interface SerieMock {
 }
 
 const PUESTOS: PuestoFixture[] = puestosJson as PuestoFixture[];
-const HISTORIA_DIAS = 60;
+/** Réplica de TIPOS_PUNTO_CONTROL del backend: el mapa solo muestra puntos de entrada y salida del país. */
+const TIPOS_PUNTO_CONTROL = new Set(['PCM', 'PCF', 'CEBAF', 'PVM']);
+const PUESTOS_PUNTO_CONTROL = PUESTOS.filter((p) => TIPOS_PUNTO_CONTROL.has(p.tipo));
+/** Histórico de la serie (DIAS_HISTORICO) + ventana de riesgo de 7 días. */
+const HISTORIA_DIAS = DIAS_HISTORICO + 10;
 const PAISES = ['VEN', 'COL', 'CHL', 'BOL', 'ECU', 'ARN', 'USA', 'BRA', 'ESP', 'CHN', 'MEX', 'FRA', 'RFA', 'ITA', 'CAN', 'RDO', 'CUB', 'HAI', 'JAP', 'CSU'];
 const ETAREOS = ['AD', 'ME', 'AM'];
 const SEXOS = ['F', 'M'];
@@ -135,8 +139,8 @@ export class MockDatabase {
   private generarSeries(): void {
     const dias = ultimosDias(this.hoy, HISTORIA_DIAS).map(isoLocal);
     const ult7 = dias.slice(-7);
-    // ~40 puestos con alertas (la respuesta real de referencia tenía 39)
-    const candidatos = [...PUESTOS].sort(() => this.rnd() - 0.5).slice(0, 40);
+    // ~40 puestos con alertas (la respuesta real de referencia tenía 39), solo PCM/PCF/CEBAF/PVM
+    const candidatos = [...PUESTOS_PUNTO_CONTROL].sort(() => this.rnd() - 0.5).slice(0, 40);
     // Garantiza el aeropuerto Jorge Chávez (27) y algunos puntos citados en [R1]
     for (const cod of ['27', '70', '37']) {
       const p = PUESTOS.find((x) => x.sIdDependencia === cod);
@@ -316,7 +320,8 @@ export class MockDatabase {
     const dependencias: DependenciaMapa[] = [];
     for (const [dep, series] of porDep) {
       const p = this.puesto(dep);
-      if (!p) continue; // el backend descarta puntos sin coordenadas en el CSV
+      // el backend descarta puntos sin coordenadas en el CSV y los que no son punto de control
+      if (!p || !TIPOS_PUNTO_CONTROL.has(p.tipo)) continue;
       const detalle: DetalleAlerta[] = [];
       for (const s of series) {
         for (const f of [...s.anomalias.keys()].sort()) if (enRango(f)) detalle.push(this.filaDetalle(s, f));
@@ -387,16 +392,20 @@ export class MockDatabase {
     };
   }
 
-  /** GET /api/registros-serie/ (por defecto hoy-29..hoy, orden descendente). */
+  /** GET /api/registros-serie/ (por defecto hoy-89..hoy, tope de 90 días, orden descendente). */
   registrosSerie(params: URLSearchParams): RegistrosSerieResponse | null {
     const dependencia = params.get('dependencia');
     const serie = params.get('serie');
     if (!dependencia || !serie) return null;
     const hoyIso = isoLocal(this.hoy);
     const def = new Date(this.hoy);
-    def.setDate(def.getDate() - 29);
-    const desde = params.get('fecha_desde') || isoLocal(def);
+    def.setDate(def.getDate() - (DIAS_HISTORICO - 1));
     const hasta = params.get('fecha_hasta') || hoyIso;
+    // Tope de rango como el backend: nunca más de DIAS_HISTORICO días
+    const minimo = parseIsoLocal(hasta);
+    minimo.setDate(minimo.getDate() - (DIAS_HISTORICO - 1));
+    const pedido = params.get('fecha_desde') || isoLocal(def);
+    const desde = pedido < isoLocal(minimo) ? isoLocal(minimo) : pedido;
     const s = this.series.find((x) => x.clave === serie && x.dep === dependencia);
     const registros: RegistrosSerieResponse['registros'] = [];
     if (s) {

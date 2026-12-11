@@ -149,7 +149,7 @@
       </section>
       @if (seleccion(); as s) {
     <section class="historico" aria-labelledby="grafico-titulo" [attr.aria-busy]="cargandoGrafico()">
-      <h3 id="grafico-titulo" tabindex="-1">Histórico de 30 días</h3>
+      <h3 id="grafico-titulo" tabindex="-1">Histórico de {{ diasHistorico }} días</h3>
       <p class="historico__serie">{{ s.serie.nacionalidadNombre }} · {{ nombreFlujo(s.serie.tipoFlujo) }} · {{ nombreEtareo(s.serie.etareo) }} · {{ nombreSexo(s.serie.sexo) }}</p>
       <div class="banda-semana">
         <div class="banda-semana__titulo">

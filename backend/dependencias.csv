@@ -8,7 +8,7 @@ Distrito: Juliaca",PCM,Jefatura Zonal Puno,"14",3,PUESTO DE CONTROL MIGRATORIO,"
 06,JZ PIURA,Esquina Av. Sullana s/n con IntegraciÃ³n â€“ Piura,JZ,Jefatura Zonal Piura,"11",2,JEFATURA DE MIGRACIONES,"190101",PER,-80.6326923,-5.2016853
 08,TALARA,"Av. Mariscal Castilla y Faustino Sanchez CarriÃ³n Lt. 04 -
 A. Provincia: Talara. Distrito: Talara
-,PCM,Jefatura Zonal Piura,11",3,PUESTO DE CONTROL MIGRATORIO,"0",PER,-81.269509247,-4.5800897059
+",PCM,Jefatura Zonal Piura,"11",3,PUESTO DE CONTROL MIGRATORIO,"0",PER,-81.269509247,-4.5800897059
 09,PAITA,Terminal Portuario Euroandinos - Calle El Ferrocarril S/NÂº. Paita,PCM,Jefatura Zonal Piura,"11",3,PUESTO DE CONTROL MIGRATORIO,"0",PER,-81.1104519,-5.0844648
 10,PCF LA TINA,Ca. Puente Internacional 015 Suyo. Ayabaca,PCF,Jefatura Zonal Piura,"11",4,PUESTO DE CONTROL FRONTERIZO,"0",PER,-80.0027805562,-4.5125427096
 103,PVM YURIMAGUAS,"Jr. Alfonso Ugarte NÂ° 1114 - Provincia: Alto Amazonas. 
@@ -45,7 +45,7 @@ Cajamarca. Provincia: San Ignacio. Distrito. Namballe",PCF,Jefatura Zonal Cajama
 27,A.I.J.CH.,"Av. Elmer Faucett s/n, Callao 07031",PCM,Jefatura Zonal Callao,"2",5,OFICINA DESCONCENTRADA,"240101",PER,-77.1079711457,-12.0226615921
 30,PCM AREQUIPA AIARB,"PCM AEROPUERTO INTERNACIONAL TENIENTE FAP ALFREDO RODRÃGUEZ BALLÃ“N - Av. Aeropuerto S/N Provincia: Arequipa. Distrito: Cerro 
 Colorado
-,PCM,Jefatura Zonal Arequipa,1",3,PUESTO DE CONTROL MIGRATORIO,"0",PER,-71.5644176231,-16.3477594453
+",PCM,Jefatura Zonal Arequipa,"1",3,PUESTO DE CONTROL MIGRATORIO,"0",PER,-71.5644176231,-16.3477594453
 31,PCM MATARANI,Puerto TISUR,PCM,Jefatura Zonal Arequipa,"1",3,PUESTO DE CONTROL MIGRATORIO,"0",PER,-72.1082897,-17.0025872
 32,PVM CARPITAS,Sector Quebrada Carpitas Km 1160 Distrito Canoas de Punta Sal- Prov. Contralmirante Villar,PVM,Jefatura Zonal Tumbes,"18",5,OFICINA DESCONCENTRADA,"0",PER,-80.9631980781,-4.0269219601
 33,PCM AICFREO PISCO,"Av. FermÃ­n TangÃ¼is # 999 - Pisco. (Calle Ica cdra 6 s/n - San AndrÃ©s, Pisco)",PCM,Jefatura Zonal Ica,"2",3,PUESTO DE CONTROL MIGRATORIO,"100501",PER,-76.2186069406,-13.7363381907
@@ -87,7 +87,7 @@ Santa. Distrito. Chimbot",PCM,Jefatura Zonal Chimbote,"5",3,PUESTO DE CONTROL MI
 80,PCF TUMBES-CEBAFEV1PER,"Ecuador: Centro Binacional de AtenciÃ³n Fronteriza-CantÃ³n Huaquillas
 PerÃº: Centro Binacional de AtenciÃ³n Fronteriza Km 1293 Eje Vial NÂ°01 CaserÃ­o de Pocitos. Provincia de Zarumilla, Departamento de Tumbes",CEBAF,Jefatura Zonal Tumbes,"18",4,PUESTO DE CONTROL FRONTERIZO,"230302",PER,-80.2161632036,-3.4974353746
 81,PCF TUMBES-CEBAFEV1ECU,"Ecuador: Centro Binacional de AtenciÃ³n Fronteriza-CantÃ³n Huaquillas
-PerÃº: Centro Binacional de AtenciÃ³n Fronteriza Km 1293 Eje Vial NÂ°01 CaserÃ­o de Pocitos. Provincia de Zarumilla, Departamento de Tumbes",CEVAF,Jefatura Zonal Tumbes,"18",4,PUESTO DE CONTROL FRONTERIZO,"230302",PER,-80.2164614408,-3.4978094665
+PerÃº: Centro Binacional de AtenciÃ³n Fronteriza Km 1293 Eje Vial NÂ°01 CaserÃ­o de Pocitos. Provincia de Zarumilla, Departamento de Tumbes",CEBAF,Jefatura Zonal Tumbes,"18",4,PUESTO DE CONTROL FRONTERIZO,"230302",PER,-80.2164614408,-3.4978094665
 82,LA MOLINA,"Av. Ricardo ElÃ­as Aparicio NÂ° 740, Urb. Las Lagunas de La Molina, Municipalidad de la Molina",AAC,Jefatura Zonal Lima,"10",5,OFICINA DESCONCENTRADA,"140110",PER,-76.9171298916,-12.0783681466
 83,JZ TARAPOTO,"Jr. RamÃ­rez Hurtado NÂ° 433, Tarapoto â€“ San MartÃ­n",JZ,Jefatura Zonal Tarapoto,"16",2,JEFATURA DE MIGRACIONES,"210901",PER,-76.3581183475,-6.48547209
 84,MAC VENTANILLA,"Municipalidad de Ventanilla Av. La Playa s/n, Alt. Urb. Zona Comercial, Ventanilla",AAC,Jefatura Zonal Callao,"2",5,OFICINA DESCONCENTRADA,"240106",PER,-77.1282807,-11.876221

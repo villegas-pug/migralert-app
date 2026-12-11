@@ -16,7 +16,7 @@ Base de conocimiento viva y consolidada del proyecto. Es la fuente central de co
 - **Planificación vs. implementación:** `RF`, `RNF`, `PR`, `D` y `AC` son planificación pendiente de implementar (`Aprobado` = acordado, no implementado). `Contexto` y `RN` recogen lo declarado por los participantes sobre el sistema actual y deben verificarse contra el código antes de apoyarse en ellos. Un ítem se considerará implementado solo con evidencia en el código, y se anotará en la sección 9.
 - No registrar credenciales ni datos personales en este documento.
 
-Abreviaturas de fuente en las tablas: **[R1]** = `2026-12-04-mejoras_ui_migralert`; **[U1]** = decisiones del usuario (Rooy Guevara) al aprobar el plan de auditoría UI/UX el 2026-12-07 (no es una reunión; detalle en `docs/ui-ux/`).
+Abreviaturas de fuente en las tablas: **[R1]** = `2026-12-04-mejoras_ui_migralert`; **[U1]** = decisiones del usuario (Rooy Guevara) al aprobar el plan de auditoría UI/UX el 2026-12-07 (no es una reunión; detalle en `docs/ui-ux/`)); **[U2]** = requisito 2 "Depurar los puntos de control mostrados en el mapa" y **[U3]** = requisito 3 "Ampliar el periodo de consulta del histórico de alertas", aportados por el usuario el 2026-12-11 (no son reuniones).
 
 ## 1. Contexto, objetivos y alcance
 
@@ -44,6 +44,8 @@ Contexto técnico del código: ver `AGENTS.md`.
 | RF-002 | Al seleccionar un punto de control, el detalle y las estadísticas deben ganar relevancia y ser legibles: revisar el tamaño del panel (hoy mayor que el mapa) y que los gráficos y tablas se entiendan. | Aprobado | [R1] |
 | RF-003 | Alertas animadas en el mapa estilo sismo: 3–4 círculos concéntricos que crecen y se apagan; las alertas son seleccionables. (En la transcripción nace como idea de Fernando; el resumen de Meet la da por definida; el usuario la confirmó como aprobada.) | Aprobado | [R1] |
 | RF-004 | Lista/pop-up flotante de alertas en una esquina del mapa, rotativa (ej. 30 alertas con 15 visibles), con textos tipo "Alerta en Loreto: flujo +30 %". Cada alerta se retira sola cuando pasa; al hacer clic lleva al punto y abre su análisis. Debe poder usarse como visor sin clics (directivos, sala operativa). (Misma nota de origen que RF-003.) | Aprobado | [R1] |
+| RF-005 | El mapa muestra solo los puntos de control de entrada y salida del país: tipos PCM, PCF, CEBAF y PVM (decisión del usuario de incluir PVM, que no figuraba en el requisito). Se excluyen JZ y AAC (sedes de trámites). Implementado en `obtener_datos_mapa` con `Tipo` de `backend/dependencias.csv` y replicado en los mocks de la V2. | Aprobado | [U2] |
+| RF-006 | El histórico de cada punto de control se amplía de 30 a 90 días, ventana fija (decisión del usuario: sin selector 60/90; se mantienen las llamadas a `datos-mapa` y `registros-serie`). `/api/registros-serie/` usa 90 días por defecto y limita el rango a 90; la V2 consulta 90 días en el gráfico histórico. | Aprobado | [U3] |
 | RNF-001 | Mejorar la interfaz sin modificar el flujo de negocio. | Aprobado | [R1] |
 
 ## 3. Reglas de negocio
@@ -121,6 +123,8 @@ Contexto técnico del código: ver `AGENTS.md`.
 |-------|--------|-----------------|--------|
 | 2026-12-07 | Alta inicial del consolidado a partir de la primera reunión. RF-003 y RF-004 quedan como Aprobado por indicación del usuario (el resumen de Meet los da por definidos; la transcripción los presenta como idea de Fernando). | Todos | [R1] |
 | 2026-12-07 | Auditoría UI/UX y nueva arquitectura aprobadas por el usuario: monorepo y V2 Angular con datos ficticios. Se registran las discrepancias con el código detectadas en la auditoría. RF-001 a RF-004 tienen implementación de prototipo en `frontend/v2` (datos ficticios, sin integrar con Django); la V1 sigue sin ellos. | D-004 a D-007, PD-008 a PD-012, RF-001 a RF-004 | [U1] |
+| 2026-12-11 | RF-005 implementado: el mapa filtra por `Tipo` ∈ {PCM, PCF, CEBAF, PVM}. Se corrigieron en `backend/dependencias.csv` la errata CEVAF→CEBAF (fila 81) y las comillas rotas de las filas 08 (TALARA) y 30 (PCM Arequipa AIARB), que antes no aparecían en el mapa por perder coordenadas. | RF-005 | [U2] |
+| 2026-12-11 | RF-006 implementado: histórico de 90 días (`DIAS_HISTORICO` en la V2; `DIAS_HISTORICO_MAX` en `views.py`). El `LIMIT 10000` de `obtener_alertas_desde_saftm_series_full_n4` solo se aplica sin filtro de dependencia. Pendiente comprobar que `saftm_series_full_n4` conserva ≥ 90 días. | RF-006 | [U3] |
 
 ## 10. Reuniones procesadas y fuentes
 

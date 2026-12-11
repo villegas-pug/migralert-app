@@ -5,7 +5,7 @@ import { Observable, Subscription, catchError, forkJoin, map, of, switchMap, tap
 import { AlertasApiService } from '../../../core/api/alertas-api.service';
 import { nombreEtareo, nombreFlujo, nombrePais, nombreSexo } from '../../../core/domain/catalogos';
 import { construirPayloadCorreo } from '../../../core/domain/email-payload';
-import { RELOJ, fechaLarga, isoLocal, parseIsoLocal, ultimosDias, ventana } from '../../../core/domain/fechas';
+import { DIAS_HISTORICO, RELOJ, fechaLarga, isoLocal, parseIsoLocal, ultimosDias, ventana } from '../../../core/domain/fechas';
 import { SerieConRiesgo, calcularTablaSeries, estiloMarcador } from '../../../core/domain/risk';
 import { DependenciaMapa, DetalleAlerta, EnviarCorreoPayload } from '../../../core/models/api.models';
 import { Tema } from '../../../core/ui/theme.service';
@@ -41,6 +41,7 @@ export class DetailPanel {
   protected readonly nombreSexo = nombreSexo;
   protected readonly fechaLarga = fechaLarga;
   protected readonly mock = environment.useMocks;
+  protected readonly diasHistorico = DIAS_HISTORICO;
 
   protected readonly periodo = ventana(this.hoy, 7);
   protected readonly cargando = signal(true);
@@ -185,7 +186,7 @@ export class DetailPanel {
     this.pagina.update((pagina) => Math.min(this.totalPaginas() - 1, Math.max(0, pagina + paso)));
   }
 
-  /** Clic en una fila: gráfico de 30 días (datos-mapa de 30 días + registros-serie). */
+  /** Clic en una fila: gráfico de 90 días (datos-mapa + registros-serie sobre la misma ventana). */
   protected seleccionar(fila: SerieConRiesgo, navegar = true): void {
     if (navegar) {
       this.vistaHistorica.set(true);
@@ -201,10 +202,10 @@ export class DetailPanel {
     const dep = this.dependencia().sIdDependencia;
     this.consultaHistorico?.unsubscribe();
     const vigente = () => this.seleccion() === fila && this.codigoPuesto() === dep;
-    const v30 = ventana(this.hoy, 30);
+    const historico = ventana(this.hoy, DIAS_HISTORICO);
     this.consultaHistorico = forkJoin({
-      mapa: this.api.datosMapa({ dependencia: dep, fecha_desde: v30.desde, fecha_hasta: v30.hasta }),
-      serie: this.api.registrosSerie({ dependencia: dep, serie: fila.serie.clave, fecha_desde: v30.desde, fecha_hasta: v30.hasta }),
+      mapa: this.api.datosMapa({ dependencia: dep, fecha_desde: historico.desde, fecha_hasta: historico.hasta }),
+      serie: this.api.registrosSerie({ dependencia: dep, serie: fila.serie.clave, fecha_desde: historico.desde, fecha_hasta: historico.hasta }),
     }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: ({ mapa, serie }) => {
         if (!vigente()) return;
@@ -212,14 +213,14 @@ export class DetailPanel {
         const porFecha = new Map(detalle.filter((d) => d.serie === fila.serie.clave).map((d) => [d.dFechaControl.slice(0, 10), d]));
         const regPorFecha = new Map(serie.registros.map((r) => [r.dFechaControl.slice(0, 10), r.registros]));
         this.puntos.set(
-          ultimosDias(this.hoy, 30).map((d) => {
+          ultimosDias(this.hoy, DIAS_HISTORICO).map((d) => {
             const f = isoLocal(d);
-            const fila30 = porFecha.get(f);
+            const filaDia = porFecha.get(f);
             return {
               fecha: f,
-              registros: regPorFecha.get(f) ?? fila30?.registros ?? null,
-              anomalia: (fila30?.outliers_arima ?? 0) > 0,
-              desviaciones: fila30?.desviaciones ?? null,
+              registros: regPorFecha.get(f) ?? filaDia?.registros ?? null,
+              anomalia: (filaDia?.outliers_arima ?? 0) > 0,
+              desviaciones: filaDia?.desviaciones ?? null,
             };
           }),
         );

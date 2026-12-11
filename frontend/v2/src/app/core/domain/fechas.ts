@@ -43,6 +43,9 @@ export function ultimosDias(hoy: Date, n: number): Date[] {
   return dias;
 }
 
+/** Días del histórico de una serie (requisito 3; el backend limita `registros-serie` al mismo valor). */
+export const DIAS_HISTORICO = 90;
+
 /** Ventana [desde, hasta] de `n` días terminando ayer, en YYYY-MM-DD. */
 export function ventana(hoy: Date, n: number): { desde: string; hasta: string } {
   const dias = ultimosDias(hoy, n);

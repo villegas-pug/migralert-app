@@ -41,7 +41,7 @@ export interface PuntoSerie {
       </section>
       <dialog #fechas class="fechas" aria-labelledby="fechas-historico" (close)="elegir.focus()">
         <header>
-          <h4 id="fechas-historico">Elegir fecha · últimos 30 días</h4>
+          <h4 id="fechas-historico">Elegir fecha · últimos {{ puntos().length }} días</h4>
           <button autofocus type="button" class="btn btn--sm" aria-label="Cerrar calendario" (click)="fechas.close()">×</button>
         </header>
         <p class="fechas__leyenda">● Anomalía · – Sin dato</p>
@@ -69,11 +69,11 @@ export interface PuntoSerie {
     .dia__cifra { font-size: var(--fs-md); font-weight: 700; color: var(--text); }
     .dia__variacion { color: var(--accent); }
     .anomalia { color: var(--risk-high-text); font-weight: 650; }
-    .fechas { width: min(440px, calc(100% - 24px)); max-height: calc(100dvh - 24px); color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 12px; box-shadow: var(--shadow); }
+    .fechas { width: min(520px, calc(100% - 24px)); max-height: calc(100dvh - 24px); color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 12px; box-shadow: var(--shadow); }
     .fechas::backdrop { background: rgb(0 0 0 / .24); }
     .fechas header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .fechas__leyenda { font-size: var(--fs-xs); color: var(--text-muted); }
-    .fechas__dias { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+    .fechas__dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
     .fechas__dias .btn { padding-inline: 2px; }
     .fechas__dias [aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); }
     @media (min-width: 1280px) and (min-height: 600px) {

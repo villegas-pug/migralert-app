@@ -272,7 +272,7 @@ def obtener_datos_mapa(request):
         logger.info(f"Departamentos con alertas: {list(alertas_por_departamento.keys())[:20]}")
         
         # Cargar todas las dependencias del CSV para validación
-        from core.dependencias_geo import obtener_todas_dependencias_csv
+        from core.dependencias_geo import obtener_todas_dependencias_csv, es_punto_control_movimiento
         dependencias_csv = obtener_todas_dependencias_csv()
         logger.info(f"Dependencias disponibles en CSV: {len(dependencias_csv)} registros")
         
@@ -325,6 +325,11 @@ def obtener_datos_mapa(request):
                         logger.warning(f"Dependencia {sIdDependencia_real} (depto: {depto}) no encontrada en CSV después de intentar: {codigos_a_buscar[:3]}, se omite del mapa")
                         continue
                     
+                    # Excluir dependencias que no registran movimientos (JZ, AAC, etc.)
+                    if not es_punto_control_movimiento(info_csv):
+                        logger.debug(f"Dependencia {sIdDependencia_real} omitida del mapa: tipo '{info_csv.get('Tipo')}' no es punto de control")
+                        continue
+
                     # Usar el código encontrado en el CSV
                     sIdDependencia_real = sIdDependencia_final
                     
@@ -386,6 +391,7 @@ def obtener_datos_mapa(request):
                         'id': f'ALERTA_{sIdDependencia_real}',
                         'nombre': nombre_dependencia.strip(),  # Nombre oficial del CSV, sin espacios
                         'codigo': sIdDependencia_real,
+                        'tipo': tipo_establecimiento,
                         'sIdDependencia': sIdDependencia_real,  # Campo requerido - del CSV
                         'ciudad': ciudad.strip() if ciudad else '',
                         'estado': estado_final.strip() if estado_final else '',
@@ -2143,10 +2149,14 @@ def cambiar_contraseña(request):
 
 # ==================== API REGISTROS SERIE ====================
 
+DIAS_HISTORICO_MAX = 90  # Ventana máxima y por defecto del histórico de una serie
+
+
 def obtener_registros_serie(request):
     """
     API endpoint para obtener TODOS los registros de una serie específica
     para los últimos 30 días, sin filtrar por outliers.
+    Por defecto devuelve 90 días (histórico del punto de control) y limita el rango a 90 días.
     Esto es necesario para el gráfico de "Cantidad de Registros"
     """
     try:
@@ -2172,12 +2182,17 @@ def obtener_registros_serie(request):
                 fecha_hasta = hoy
         
         if not fecha_desde:
-            fecha_desde = fecha_hasta - timedelta(days=29)  # 30 días incluyendo hoy
+            fecha_desde = fecha_hasta - timedelta(days=DIAS_HISTORICO_MAX - 1)  # 90 días incluyendo hoy
         else:
             try:
                 fecha_desde = datetime.strptime(fecha_desde, '%Y-%m-%d').date()
             except:
-                fecha_desde = fecha_hasta - timedelta(days=29)
+                fecha_desde = fecha_hasta - timedelta(days=DIAS_HISTORICO_MAX - 1)
+        
+        # Tope de rango: evita escaneos sin límite sobre saftm_series_full_n4
+        if (fecha_hasta - fecha_desde).days > DIAS_HISTORICO_MAX - 1:
+            fecha_desde = fecha_hasta - timedelta(days=DIAS_HISTORICO_MAX - 1)
+            logger.info(f"Rango de registros-serie limitado a {DIAS_HISTORICO_MAX} días: desde {fecha_desde}")
         
         # Obtener conexión a la base de datos
         connection = connections['alertas_db']

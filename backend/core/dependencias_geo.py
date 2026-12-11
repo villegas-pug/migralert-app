@@ -300,6 +300,15 @@ def _load_dependencias_csv():
     return dependencias
 
 
+# Categorías orientadas al control de entradas y salidas del país (requisito 2 del mapa)
+TIPOS_PUNTO_CONTROL = frozenset({'PCM', 'PCF', 'CEBAF', 'PVM'})
+
+
+def es_punto_control_movimiento(info_csv):
+    """True si la dependencia del CSV es PCM, PCF, CEBAF o PVM (excluye JZ y AAC)."""
+    return (info_csv.get('Tipo') or '').strip().upper() in TIPOS_PUNTO_CONTROL
+
+
 def obtener_todas_dependencias_csv():
     """
     Obtiene todas las dependencias del CSV como diccionario

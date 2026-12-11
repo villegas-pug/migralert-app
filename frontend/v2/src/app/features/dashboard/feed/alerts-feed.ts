@@ -5,6 +5,7 @@ import { DependenciaMapa, NivelRiesgo } from '../../../core/models/api.models';
 import { MotionService } from '../../../core/ui/motion';
 import { RiskBadge } from '../../../shared/ui/risk-badge';
 import { resumirNacionalidad } from './alert-nationality';
+import { AlertRank } from './alert-rank';
 
 const PESO: Record<NivelRiesgo, number> = { Alto: 3, Medio: 2, Bajo: 1 };
 
@@ -13,7 +14,7 @@ const ROTACION_MS = 4500;
 
 @Component({
   selector: 'ma-alerts-feed',
-  imports: [NgTemplateOutlet, RiskBadge],
+  imports: [AlertRank, NgTemplateOutlet, RiskBadge],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(mouseenter)': 'punteroDentro.set(true)',
@@ -80,6 +81,7 @@ const ROTACION_MS = 4500;
     </section>
     <ng-template #encabezado let-it>
       <span class="feed__encabezado-puesto">
+        <ma-alert-rank [posicion]="it.posicion" [total]="items().length" [riesgo]="it.riesgo" />
         <strong class="feed__nombre-puesto">{{ it.puesto.nombre }}</strong>
         <ma-risk-badge [riesgo]="it.riesgo" />
       </span>
@@ -144,8 +146,9 @@ export class AlertsFeed {
       })
       .sort((a, b) => PESO[b.riesgo] - PESO[a.riesgo] || b.puesto.alertas.total - a.puesto.alertas.total)
       .slice(0, MAXIMO)
-      .map((item) => ({
+      .map((item, index) => ({
         ...item,
+        posicion: index + 1,
         nacionalidad: resumirNacionalidad(item.puesto.alertas.detalle ?? [], hoy),
       }));
   });

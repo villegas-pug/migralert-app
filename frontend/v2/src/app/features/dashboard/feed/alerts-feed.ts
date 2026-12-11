@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, output } from '@angular/core';
 import { estiloMarcador } from '../../../core/domain/risk';
+import { nombrePais } from '../../../core/domain/catalogos';
 import { DependenciaMapa, NivelRiesgo } from '../../../core/models/api.models';
 import { MotionService } from '../../../core/ui/motion';
 import { resumirNacionalidad } from './alert-nationality';
@@ -83,32 +84,36 @@ const ROTACION_MS = 4500;
     <ng-template #encabezado let-it>
       <span class="feed__encabezado-puesto">
         <ma-alert-rank [posicion]="it.posicion" [total]="items().length" [riesgo]="it.riesgo" />
-        <span class="feed__puesto-titulo"><strong class="feed__nombre-puesto">{{ it.puesto.nombre }}</strong><span>Puesto de control</span></span>
-        <span class="feed__riesgo risk-badge risk-badge--{{ it.riesgo }}"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Riesgo {{ it.riesgo.toLowerCase() }}</span>
+        <span class="feed__puesto-titulo"><strong class="feed__nombre-puesto">{{ it.puesto.nombre }}</strong></span>
+        <span class="feed__riesgo risk-badge risk-badge--{{ it.riesgo }}"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{ it.riesgo }}</span>
       </span>
     </ng-template>
     <ng-template #resumen let-it>
-      <span class="feed__registros"><i class="fa-solid fa-chart-line feed__registro-icono" aria-hidden="true"></i><span class="feed__registro-texto">Registros anómalos <span>Detectados en el puesto</span></span><strong>{{ formatoCantidad.format(it.puesto.alertas.total) }}</strong></span>
+      <span class="feed__resumen-principal">
+        @if (it.nacionalidad; as nacionalidad) {
+          <span class="feed__nacionalidad-titulo">
+            <span>Nacionalidad de mayor riesgo · </span>
+            <strong>{{ nombrePais(nacionalidad.codigo) }}@if (nombrePais(nacionalidad.codigo) !== nacionalidad.codigo) { <span class="feed__codigo"> · {{ nacionalidad.codigo }}</span> }</strong>
+          </span>
+        }
+        <span class="feed__registros"><span>Anomalías<span class="sr-only"> del puesto</span></span><strong>{{ formatoCantidad.format(it.puesto.alertas.total) }}</strong></span>
+      </span>
       @if (it.nacionalidad; as nacionalidad) {
         <span class="feed__nacionalidad">
-          <span class="feed__nacionalidad-titulo"><span><i class="fa-solid fa-globe" aria-hidden="true"></i> Nacionalidad de mayor riesgo</span><strong>{{ nacionalidad.codigo }}</strong></span>
-          <span class="feed__flujos">
-          <span class="feed__flujo">
+          <span class="feed__flujo feed__flujo--entrada">
             <span class="feed__tipo-flujo"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Entradas</span>
             <strong [class.feed__cantidad-cero]="nacionalidad.entradas === 0">{{ formatoCantidad.format(nacionalidad.entradas) }}</strong>
             <span class="sr-only">pasajeros</span>
           </span>
-          <span class="feed__flujo">
+          <span class="feed__flujo feed__flujo--salida">
             <span class="feed__tipo-flujo"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Salidas</span>
             <strong [class.feed__cantidad-cero]="nacionalidad.salidas === 0">{{ formatoCantidad.format(nacionalidad.salidas) }}</strong>
             <span class="sr-only">pasajeros</span>
           </span>
-          </span>
           @let total = nacionalidad.entradas + nacionalidad.salidas;
           @let porcentajeEntrada = total ? nacionalidad.entradas / total * 100 : 0;
           @let porcentajeSalida = total ? nacionalidad.salidas / total * 100 : 0;
-          <span class="feed__distribucion" [attr.aria-label]="'Distribución de movimientos. Entradas ' + formatoPorcentaje.format(porcentajeEntrada) + ' por ciento. Salidas ' + formatoPorcentaje.format(porcentajeSalida) + ' por ciento'">
-            <span class="feed__porcentajes" aria-hidden="true"><span>{{ formatoPorcentaje.format(porcentajeEntrada) }}%</span><span class="feed__leyenda">Distribución de movimientos</span><span>{{ formatoPorcentaje.format(porcentajeSalida) }}%</span></span>
+          <span class="feed__distribucion" role="img" [attr.aria-label]="'Distribución de movimientos. Entradas ' + formatoPorcentaje.format(porcentajeEntrada) + ' por ciento. Salidas ' + formatoPorcentaje.format(porcentajeSalida) + ' por ciento'">
             <span class="feed__barra" aria-hidden="true"><span [style.width.%]="porcentajeEntrada"></span><span [style.width.%]="porcentajeSalida"></span></span>
           </span>
         </span>
@@ -126,6 +131,7 @@ export class AlertsFeed {
   readonly cargando = input(false);
   readonly error = input('');
   readonly mapaEnUso = input(false);
+  protected readonly nombrePais = nombrePais;
   protected readonly formatoCantidad = new Intl.NumberFormat('es-PE');
   protected readonly formatoPorcentaje = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 

@@ -39,7 +39,7 @@ const ROTACION_MS = 4500;
         <ul class="feed__turno" [style.--dir]="direccion()">
           @for (it of ventana(); track it.puesto.codigo) {
             <li [style.--i]="$index">
-              <button type="button" class="feed__puesto" [attr.aria-current]="it.puesto.codigo === seleccionado() ? 'true' : null"
+              <button type="button" class="feed__puesto" [attr.data-riesgo]="it.riesgo" [attr.aria-current]="it.puesto.codigo === seleccionado() ? 'true' : null"
                 (click)="elegir.emit(it.puesto.codigo)">
                 <ng-container *ngTemplateOutlet="encabezado; context: { $implicit: it }" />
                 <ng-container *ngTemplateOutlet="resumen; context: { $implicit: it }" />
@@ -69,7 +69,7 @@ const ROTACION_MS = 4500;
         </div>
         <ul>
           @for (it of items(); track it.puesto.codigo) {
-            <li><button type="button" class="feed__puesto" (click)="elegirDesdeLista(it.puesto.codigo)">
+            <li><button type="button" class="feed__puesto" [attr.data-riesgo]="it.riesgo" (click)="elegirDesdeLista(it.puesto.codigo)">
               <ng-container *ngTemplateOutlet="encabezado; context: { $implicit: it }" />
               <span class="feed__secundario">{{ it.puesto.ciudad }}</span>
               <ng-container *ngTemplateOutlet="resumen; context: { $implicit: it }" />
@@ -81,14 +81,12 @@ const ROTACION_MS = 4500;
     <ng-template #encabezado let-it>
       <span class="feed__encabezado-puesto">
         <strong class="feed__nombre-puesto">{{ it.puesto.nombre }}</strong>
-        @if (it.nacionalidad; as nacionalidad) {
-          <strong class="feed__nacionalidad">{{ nacionalidad.codigo }}</strong>
-        }
         <ma-risk-badge [riesgo]="it.riesgo" />
       </span>
     </ng-template>
     <ng-template #resumen let-it>
       @if (it.nacionalidad; as nacionalidad) {
+        <span class="feed__nacionalidad">Nacionalidad de mayor riesgo · <strong>{{ nacionalidad.codigo }}</strong></span>
         <span class="feed__flujos">
           <span class="feed__flujo">
             <span class="feed__tipo-flujo"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Entradas</span>
@@ -98,6 +96,11 @@ const ROTACION_MS = 4500;
           <span class="feed__flujo">
             <span class="feed__tipo-flujo"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Salidas</span>
             <strong [class.feed__cantidad-cero]="nacionalidad.salidas === 0">{{ formatoCantidad.format(nacionalidad.salidas) }}</strong>
+            <span class="sr-only">pasajeros</span>
+          </span>
+          <span class="feed__flujo feed__total">
+            <span>Total</span>
+            <strong>{{ formatoCantidad.format(nacionalidad.entradas + nacionalidad.salidas) }}</strong>
             <span class="sr-only">pasajeros</span>
           </span>
         </span>

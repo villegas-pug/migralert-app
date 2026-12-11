@@ -50,12 +50,14 @@ const ROTACION_MS = 4500;
         </ul>
         <div class="feed__controles">
           @if (paginas() > 1) {
+            <button type="button" class="btn btn--ghost btn--icon btn--sm" (click)="irAlExtremo(false)" aria-label="Primera página de alertas" title="Primera página"><i class="fa-solid fa-angles-left" aria-hidden="true"></i></button>
             <button type="button" class="btn btn--ghost btn--icon btn--sm" (click)="mover(-1)" aria-label="Alertas anteriores"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
             <button type="button" class="btn btn--ghost btn--icon btn--sm" (click)="pausada.set(!pausada())"
               [attr.aria-pressed]="pausada()" [attr.aria-label]="pausada() ? 'Reanudar rotación de alertas' : 'Pausar rotación de alertas'">
               <i class="fa-solid" [class.fa-pause]="!pausada()" [class.fa-play]="pausada()" aria-hidden="true"></i>
             </button>
             <button type="button" class="btn btn--ghost btn--icon btn--sm" (click)="mover(1)" aria-label="Alertas siguientes"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" class="btn btn--ghost btn--icon btn--sm" (click)="irAlExtremo(true)" aria-label="Última página de alertas" title="Última página"><i class="fa-solid fa-angles-right" aria-hidden="true"></i></button>
           }
           <button type="button" class="btn btn--sm feed__todas" id="ver-alertas" (click)="listaAbierta.set(!listaAbierta())"
             [attr.aria-expanded]="listaAbierta()" aria-controls="feed-lista" aria-label="Ver alertas">
@@ -175,6 +177,11 @@ export class AlertsFeed {
     const total = this.paginas();
     this.direccion.set(paso < 0 ? -1 : 1);
     this.pagina.update((pagina) => (pagina + paso + total) % total);
+  }
+
+  protected irAlExtremo(ultimo: boolean): void {
+    this.direccion.set(ultimo ? 1 : -1);
+    this.pagina.set(ultimo ? this.paginas() - 1 : 0);
   }
 
   private tamanoTurno(): number {

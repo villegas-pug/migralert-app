@@ -112,7 +112,7 @@
   .feed { flex-wrap: wrap; gap: 4px; padding: 4px 6px; }
   .feed__label { width: 100%; }
   .feed__todas span { display: none; }
-  .feed__controles .btn { min-height: 44px; min-width: 34px; }
+  .feed__controles .btn { min-height: 44px; min-width: 44px; }
   .feed__todas { padding-inline: 6px; }
 }
 
@@ -128,9 +128,10 @@
 
 :host { container-type: inline-size; }
 @container (max-width: 540px) {
-  .feed { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
-  .feed__controles { grid-column: 2; grid-row: 1; }
-  .feed__turno, .feed__estado { grid-column: 1 / -1; grid-row: 2; }
+  .feed { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .feed__label { grid-row: 1; }
+  .feed__turno, .feed__estado { grid-row: 2; }
+  .feed__controles { grid-row: 3; justify-content: flex-end; flex-wrap: wrap; }
 }
 
 @container feed-card (width < 250px) {

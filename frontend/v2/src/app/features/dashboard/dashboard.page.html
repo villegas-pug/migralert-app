@@ -119,7 +119,7 @@
           </details>
         </div>
       </div>
-      <ma-alerts-feed [compacto]="!!depSeleccionada()" [dependencias]="dependencias()" [visiblesRiesgo]="visibles()" [seleccionado]="seleccionado()"
+      <ma-alerts-feed [compacto]="!!depSeleccionada()" [dependencias]="dependencias()" [hoy]="hoy" [visiblesRiesgo]="visibles()" [seleccionado]="seleccionado()"
         [cargando]="cargando()" [error]="error()" [mapaEnUso]="mapaEnUso()" (elegir)="desdeLista($event)" />
       </div>
       @if (depSeleccionada(); as dep) {

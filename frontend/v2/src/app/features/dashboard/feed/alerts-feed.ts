@@ -1,17 +1,19 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, output } from '@angular/core';
 import { estiloMarcador } from '../../../core/domain/risk';
 import { DependenciaMapa, NivelRiesgo } from '../../../core/models/api.models';
 import { MotionService } from '../../../core/ui/motion';
 import { RiskBadge } from '../../../shared/ui/risk-badge';
+import { resumirNacionalidad } from './alert-nationality';
 
 const PESO: Record<NivelRiesgo, number> = { Alto: 3, Medio: 2, Bajo: 1 };
 
 const MAXIMO = 15;
-const ROTACION_MS = 5000;
+const ROTACION_MS = 4500;
 
 @Component({
   selector: 'ma-alerts-feed',
-  imports: [RiskBadge],
+  imports: [NgTemplateOutlet, RiskBadge],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(mouseenter)': 'punteroDentro.set(true)',
@@ -39,8 +41,8 @@ const ROTACION_MS = 5000;
             <li [style.--i]="$index">
               <button type="button" class="feed__puesto" [attr.aria-current]="it.puesto.codigo === seleccionado() ? 'true' : null"
                 (click)="elegir.emit(it.puesto.codigo)">
-                <strong>{{ it.puesto.nombre }}</strong>
-                <span><ma-risk-badge [riesgo]="it.riesgo" /> <small>{{ it.puesto.alertas.total }} <span class="feed__registros">registros</span><span class="sr-only"> con anomalía</span></small></span>
+                <ng-container *ngTemplateOutlet="encabezado; context: { $implicit: it }" />
+                <ng-container *ngTemplateOutlet="resumen; context: { $implicit: it }" />
               </button>
             </li>
           }
@@ -68,24 +70,54 @@ const ROTACION_MS = 5000;
         <ul>
           @for (it of items(); track it.puesto.codigo) {
             <li><button type="button" class="feed__puesto" (click)="elegirDesdeLista(it.puesto.codigo)">
-              <strong>{{ it.puesto.nombre }}</strong><span>{{ it.puesto.ciudad }}</span>
-              <span><ma-risk-badge [riesgo]="it.riesgo" /> <small>{{ it.puesto.alertas.total }} registros anómalos</small></span>
+              <ng-container *ngTemplateOutlet="encabezado; context: { $implicit: it }" />
+              <span class="feed__secundario">{{ it.puesto.ciudad }}</span>
+              <ng-container *ngTemplateOutlet="resumen; context: { $implicit: it }" />
             </button></li>
           }
         </ul>
       </div>
     </section>
+    <ng-template #encabezado let-it>
+      <span class="feed__encabezado-puesto">
+        <strong class="feed__nombre-puesto">{{ it.puesto.nombre }}</strong>
+        @if (it.nacionalidad; as nacionalidad) {
+          <strong class="feed__nacionalidad">{{ nacionalidad.codigo }}</strong>
+        }
+        <ma-risk-badge [riesgo]="it.riesgo" />
+      </span>
+    </ng-template>
+    <ng-template #resumen let-it>
+      @if (it.nacionalidad; as nacionalidad) {
+        <span class="feed__flujos">
+          <span class="feed__flujo">
+            <span class="feed__tipo-flujo"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Entradas</span>
+            <strong [class.feed__cantidad-cero]="nacionalidad.entradas === 0">{{ formatoCantidad.format(nacionalidad.entradas) }}</strong>
+            <span class="sr-only">pasajeros</span>
+          </span>
+          <span class="feed__flujo">
+            <span class="feed__tipo-flujo"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Salidas</span>
+            <strong [class.feed__cantidad-cero]="nacionalidad.salidas === 0">{{ formatoCantidad.format(nacionalidad.salidas) }}</strong>
+            <span class="sr-only">pasajeros</span>
+          </span>
+        </span>
+      } @else {
+        <span class="feed__secundario">{{ it.puesto.alertas.total }} registros anómalos</span>
+      }
+    </ng-template>
   `,
   styleUrl: './alerts-feed.scss',
 })
 export class AlertsFeed {
   readonly dependencias = input.required<DependenciaMapa[]>();
+  readonly hoy = input.required<Date>();
   readonly visiblesRiesgo = input.required<NivelRiesgo[]>();
   readonly seleccionado = input<string | null>(null);
   readonly elegir = output<string>();
   readonly cargando = input(false);
   readonly error = input('');
   readonly mapaEnUso = input(false);
+  protected readonly formatoCantidad = new Intl.NumberFormat('es-PE');
 
   private readonly motion = inject(MotionService);
   protected readonly pausada = signal(this.motion.reducido());
@@ -101,13 +133,18 @@ export class AlertsFeed {
 
   protected readonly items = computed(() => {
     const visibles = this.visiblesRiesgo();
+    const hoy = this.hoy();
     return this.dependencias()
       .flatMap((puesto) => {
         const estilo = estiloMarcador(puesto);
         return estilo && visibles.includes(estilo.nivelRiesgo) ? [{ puesto, riesgo: estilo.nivelRiesgo }] : [];
       })
       .sort((a, b) => PESO[b.riesgo] - PESO[a.riesgo] || b.puesto.alertas.total - a.puesto.alertas.total)
-      .slice(0, MAXIMO);
+      .slice(0, MAXIMO)
+      .map((item) => ({
+        ...item,
+        nacionalidad: resumirNacionalidad(item.puesto.alertas.detalle ?? [], hoy),
+      }));
   });
 
   protected readonly paginas = computed(() => Math.max(1, Math.ceil(this.items().length / this.visibles())));

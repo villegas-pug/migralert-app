@@ -34,7 +34,7 @@ export class DashboardPage {
   private focoAnterior: HTMLElement | null = null;
   private regresoAAlertas = false;
   private salaEnPantallaCompleta = false;
-  private readonly hoy = inject(RELOJ)();
+  protected readonly hoy = inject(RELOJ)();
 
   protected readonly niveles = NIVELES;
   protected readonly marcadoresRiesgo = MARCADORES;

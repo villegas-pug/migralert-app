@@ -108,9 +108,8 @@ const ROTACION_MS = 4500;
           @let porcentajeEntrada = total ? nacionalidad.entradas / total * 100 : 0;
           @let porcentajeSalida = total ? nacionalidad.salidas / total * 100 : 0;
           <span class="feed__distribucion" [attr.aria-label]="'Distribución de movimientos. Entradas ' + formatoPorcentaje.format(porcentajeEntrada) + ' por ciento. Salidas ' + formatoPorcentaje.format(porcentajeSalida) + ' por ciento'">
-            <span class="feed__porcentajes" aria-hidden="true"><span>{{ formatoPorcentaje.format(porcentajeEntrada) }}%</span><span>{{ formatoPorcentaje.format(porcentajeSalida) }}%</span></span>
+            <span class="feed__porcentajes" aria-hidden="true"><span>{{ formatoPorcentaje.format(porcentajeEntrada) }}%</span><span class="feed__leyenda">Distribución de movimientos</span><span>{{ formatoPorcentaje.format(porcentajeSalida) }}%</span></span>
             <span class="feed__barra" aria-hidden="true"><span [style.width.%]="porcentajeEntrada"></span><span [style.width.%]="porcentajeSalida"></span></span>
-            <span class="feed__leyenda" aria-hidden="true">Distribución de movimientos</span>
           </span>
         </span>
       }
